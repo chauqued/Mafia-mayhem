@@ -1,367 +1,181 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from "react";
 
-/* =========================
-   TYPES
-========================= */
-
-type Skill = 'strength' | 'intelligence' | 'charisma';
+type Skill = "strength" | "intelligence" | "charisma";
 
 type Weapon = {
   name: string;
   damage: number;
-  rarity: 'common' | 'rare' | 'epic' | 'legendary';
+  rarity: string;
 };
 
-type CrewMember = {
-  role: 'thug' | 'hacker' | 'enforcer' | 'boss';
-  power: number;
-};
+export default function App() {
+  const [money, setMoney] = useState(0);
+  const [energy, setEnergy] = useState(100);
+  const [heat, setHeat] = useState(0);
+  const [level, setLevel] = useState(1);
+  const [xp, setXP] = useState(0);
 
-interface GameState {
-  money: number;
-  level: number;
-  experience: number;
+  const [inventory, setInventory] = useState<string[]>([]);
+  const [weapons, setWeapons] = useState<Weapon[]>([]);
+  const [equipped, setEquipped] = useState<Weapon | null>(null);
 
-  energy: number;
-  heat: number;
-
-  perClick: number;
-  passiveIncome: number;
-
-  territory: number;
-
-  inventory: string[];
-  weapons: Weapon[];
-  equippedWeapon: Weapon | null;
-
-  crew: CrewMember[];
-
-  skills: Record<Skill, number>;
-
-  bossHP: number;
-  bossActive: boolean;
-
-  screen: string;
-}
-
-/* =========================
-   CONSTANTS
-========================= */
-
-const weaponPool: Weapon[] = [
-  { name: 'Rusty Pistol', damage: 5, rarity: 'common' },
-  { name: 'SMG', damage: 15, rarity: 'rare' },
-  { name: 'Sniper', damage: 30, rarity: 'epic' },
-  { name: 'Golden AK', damage: 50, rarity: 'legendary' }
-];
-
-const lootItems = ['💰 Cash', '💎 Gem', '📦 Crate'];
-
-/* =========================
-   COMPONENT
-========================= */
-
-export default function MafiaRPG() {
-  const [state, setState] = useState<GameState>({
-    money: 0,
-    level: 1,
-    experience: 0,
-
-    energy: 100,
-    heat: 0,
-
-    perClick: 1,
-    passiveIncome: 0,
-
-    territory: 0,
-
-    inventory: [],
-    weapons: [],
-    equippedWeapon: null,
-
-    crew: [],
-
-    skills: {
-      strength: 0,
-      intelligence: 0,
-      charisma: 0
-    },
-
-    bossHP: 100,
-    bossActive: false,
-
-    screen: 'main'
+  const [skills, setSkills] = useState<Record<Skill, number>>({
+    strength: 0,
+    intelligence: 0,
+    charisma: 0
   });
 
-  const [tab, setTab] = useState('main');
+  const [tab, setTab] = useState("main");
 
-  /* =========================
-     SAVE SYSTEM
-  ========================= */
-
+  /* ======================
+     LOOP
+  ====================== */
   useEffect(() => {
-    const save = localStorage.getItem('mafia-save');
-    if (save) setState(JSON.parse(save));
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      localStorage.setItem('mafia-save', JSON.stringify(state));
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [state]);
-
-  /* =========================
-     PASSIVE LOOP
-  ========================= */
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setState(prev => ({
-        ...prev,
-        money: prev.money + prev.passiveIncome,
-        energy: Math.min(100, prev.energy + 1),
-        heat: Math.max(0, prev.heat - 0.3)
-      }));
+    const i = setInterval(() => {
+      setEnergy(e => Math.min(100, e + 1));
+      setHeat(h => Math.max(0, h - 0.3));
     }, 1000);
-
-    return () => clearInterval(interval);
+    return () => clearInterval(i);
   }, []);
 
-  /* =========================
+  /* ======================
      HEAT SYSTEM
-  ========================= */
-
+  ====================== */
   useEffect(() => {
-    if (state.heat > 70) {
-      alert('🚨 RAID! You lost money!');
-      setState(prev => ({
-        ...prev,
-        money: Math.max(0, prev.money - 1000),
-        heat: 20
-      }));
+    if (heat > 70) {
+      alert("🚨 Police raid!");
+      setMoney(m => Math.max(0, m - 500));
+      setHeat(20);
     }
-  }, [state.heat]);
+  }, [heat]);
 
-  /* =========================
+  /* ======================
      CLICK
-  ========================= */
+  ====================== */
+  const click = () => {
+    if (energy <= 0) return;
 
-  const handleClick = () => {
-    setState(prev => {
-      if (prev.energy <= 0) return prev;
+    const dmg = 1 + (equipped?.damage || 0);
 
-      const weaponBonus = prev.equippedWeapon?.damage || 0;
+    setMoney(m => m + dmg);
+    setEnergy(e => e - 1);
+    setHeat(h => h + 0.5);
 
-      return {
-        ...prev,
-        money: prev.money + prev.perClick + weaponBonus,
-        experience: prev.experience + 2,
-        energy: prev.energy - 1,
-        heat: prev.heat + 0.4,
-        level: Math.floor(prev.experience / 100) + 1
-      };
+    setXP(x => {
+      const newXP = x + 2;
+      setLevel(Math.floor(newXP / 100) + 1);
+      return newXP;
     });
   };
 
-  /* =========================
-     SKILLS
-  ========================= */
-
-  const upgradeSkill = (skill: Skill) => {
-    setState(prev => {
-      const cost = (prev.skills[skill] + 1) * 100;
-      if (prev.money < cost) return prev;
-
-      return {
-        ...prev,
-        money: prev.money - cost,
-        skills: {
-          ...prev.skills,
-          [skill]: prev.skills[skill] + 1
-        }
-      };
-    });
-  };
-
-  /* =========================
+  /* ======================
      LOOT
-  ========================= */
-
+  ====================== */
   const getLoot = () => {
-    const rand = Math.random();
+    const roll = Math.random();
 
-    if (rand < 0.3) {
-      const weapon = weaponPool[Math.floor(Math.random() * weaponPool.length)];
-      setState(prev => ({ ...prev, weapons: [...prev.weapons, weapon] }));
+    if (roll < 0.3) {
+      const weapon: Weapon = {
+        name: ["Pistol", "SMG", "Sniper"][Math.floor(Math.random() * 3)],
+        damage: Math.floor(Math.random() * 10) + 5,
+        rarity: ["common", "rare", "epic"][Math.floor(Math.random() * 3)]
+      };
+      setWeapons(w => [...w, weapon]);
     } else {
-      const item = lootItems[Math.floor(Math.random() * lootItems.length)];
-      setState(prev => ({ ...prev, inventory: [...prev.inventory, item] }));
+      const item = ["💰 Cash", "💎 Gem", "📦 Crate"][
+        Math.floor(Math.random() * 3)
+      ];
+      setInventory(i => [...i, item]);
     }
   };
 
-  /* =========================
-     MISSIONS
-  ========================= */
+  /* ======================
+     MISSION
+  ====================== */
+  const mission = () => {
+    if (energy < 10) return;
 
-  const runMission = () => {
-    setState(prev => {
-      if (prev.energy < 10) return prev;
+    setEnergy(e => e - 10);
+    setHeat(h => h + 5);
 
-      const success =
-        Math.random() <
-        0.5 +
-          prev.skills.intelligence * 0.05 +
-          prev.skills.charisma * 0.03;
+    const success = Math.random() < 0.6;
 
-      return {
-        ...prev,
-        energy: prev.energy - 10,
-        money: success ? prev.money + 500 : prev.money,
-        experience: prev.experience + (success ? 50 : 10),
-        heat: prev.heat + 5
-      };
-    });
-
-    getLoot();
+    if (success) {
+      setMoney(m => m + 300);
+      setXP(x => x + 50);
+      getLoot();
+    }
   };
 
-  /* =========================
-     CREW SYSTEM
-  ========================= */
+  /* ======================
+     SKILLS
+  ====================== */
+  const upgrade = (s: Skill) => {
+    const cost = (skills[s] + 1) * 100;
+    if (money < cost) return;
 
-  const hireCrew = (role: CrewMember['role']) => {
-    const cost = 200;
-
-    setState(prev => {
-      if (prev.money < cost) return prev;
-
-      return {
-        ...prev,
-        money: prev.money - cost,
-        crew: [...prev.crew, { role, power: 5 }],
-        passiveIncome: prev.passiveIncome + 5
-      };
-    });
+    setMoney(m => m - cost);
+    setSkills(prev => ({ ...prev, [s]: prev[s] + 1 }));
   };
-
-  /* =========================
-     BOSS
-  ========================= */
-
-  const attackBoss = () => {
-    setState(prev => {
-      const dmg =
-        prev.perClick +
-        (prev.equippedWeapon?.damage || 0) +
-        prev.crew.length * 2;
-
-      const newHP = prev.bossHP - dmg;
-
-      if (newHP <= 0) {
-        getLoot();
-        return {
-          ...prev,
-          bossActive: false,
-          bossHP: 100 + prev.territory * 20,
-          money: prev.money + 1000
-        };
-      }
-
-      return { ...prev, bossHP: newHP };
-    });
-  };
-
-  /* =========================
-     UI
-  ========================= */
 
   return (
-    <div style={{ padding: 20, background: '#111', color: 'white', minHeight: '100vh' }}>
-      <h1>🔥 Mafia Empire RPG</h1>
+    <div style={{ padding: 20, background: "#111", color: "white", minHeight: "100vh" }}>
+      <h1>Mafia RPG</h1>
 
-      {/* Stats */}
       <div>
-        💰 {state.money} | ⚡ {state.energy} | 🔥 {state.heat.toFixed(1)} | 🗺️ {state.territory}
+        💰 {money} | ⚡ {energy} | 🔥 {heat.toFixed(1)} | ⭐ {level}
       </div>
 
       {/* Tabs */}
-      <div style={{ margin: 10 }}>
-        {['main', 'missions', 'skills', 'inventory', 'crew', 'boss'].map(t => (
-          <button key={t} onClick={() => setTab(t)}>{t}</button>
+      <div>
+        {["main", "missions", "inventory", "skills"].map(t => (
+          <button key={t} onClick={() => setTab(t)}>
+            {t}
+          </button>
         ))}
       </div>
 
       {/* MAIN */}
-      {tab === 'main' && (
+      {tab === "main" && (
         <div>
-          <button onClick={handleClick}>CLICK (+{state.perClick})</button>
+          <button onClick={click}>CLICK</button>
         </div>
       )}
 
       {/* MISSIONS */}
-      {tab === 'missions' && (
+      {tab === "missions" && (
         <div>
-          <button onClick={runMission}>Run Mission</button>
-        </div>
-      )}
-
-      {/* SKILLS */}
-      {tab === 'skills' && (
-        <div>
-          {Object.entries(state.skills).map(([k, v]) => (
-            <div key={k}>
-              {k}: {v}
-              <button onClick={() => upgradeSkill(k as Skill)}>Upgrade</button>
-            </div>
-          ))}
+          <button onClick={mission}>Run Mission</button>
         </div>
       )}
 
       {/* INVENTORY */}
-      {tab === 'inventory' && (
+      {tab === "inventory" && (
         <div>
           <h3>Items</h3>
-          {state.inventory.map((i, idx) => <div key={idx}>{i}</div>)}
+          {inventory.map((i, idx) => <div key={idx}>{i}</div>)}
 
           <h3>Weapons</h3>
-          {state.weapons.map((w, idx) => (
-            <div key={idx}>
-              {w.name} ({w.rarity})
-              <button onClick={() => setState(prev => ({ ...prev, equippedWeapon: w }))}>
-                Equip
-              </button>
+          {weapons.map((w, i) => (
+            <div key={i}>
+              {w.name} ({w.damage})
+              <button onClick={() => setEquipped(w)}>Equip</button>
             </div>
           ))}
         </div>
       )}
 
-      {/* CREW */}
-      {tab === 'crew' && (
+      {/* SKILLS */}
+      {tab === "skills" && (
         <div>
-          <button onClick={() => hireCrew('thug')}>Hire Thug</button>
-          <button onClick={() => hireCrew('hacker')}>Hire Hacker</button>
-
-          {state.crew.map((c, i) => (
-            <div key={i}>{c.role}</div>
+          {Object.entries(skills).map(([k, v]) => (
+            <div key={k}>
+              {k}: {v}
+              <button onClick={() => upgrade(k as Skill)}>
+                Upgrade (${(v + 1) * 100})
+              </button>
+            </div>
           ))}
-        </div>
-      )}
-
-      {/* BOSS */}
-      {tab === 'boss' && (
-        <div>
-          {!state.bossActive ? (
-            <button onClick={() => setState(prev => ({ ...prev, bossActive: true }))}>
-              Start Boss
-            </button>
-          ) : (
-            <>
-
-              <div>Boss HP: {state.bossHP}</div>
-              <button onClick={attackBoss}>Attack</button>
-            </>
-          )}
         </div>
       )}
     </div>
