@@ -1,23 +1,46 @@
 import React, { useState, useEffect } from "react";
 
+/* =========================
+   TYPES
+========================= */
+
 type Skill = "strength" | "intelligence" | "charisma";
 
 type Weapon = {
+  id: number;
   name: string;
   damage: number;
-  rarity: string;
 };
 
+type Crew = {
+  id: number;
+  role: "thug" | "hacker";
+  income: number;
+};
+
+/* =========================
+   COMPONENT
+========================= */
+
 export default function App() {
+  /* =========================
+     STATE
+  ========================= */
+
   const [money, setMoney] = useState(0);
   const [energy, setEnergy] = useState(100);
   const [heat, setHeat] = useState(0);
-  const [level, setLevel] = useState(1);
+
   const [xp, setXP] = useState(0);
+  const [level, setLevel] = useState(1);
+
+  const [tab, setTab] = useState("main");
 
   const [inventory, setInventory] = useState<string[]>([]);
   const [weapons, setWeapons] = useState<Weapon[]>([]);
   const [equipped, setEquipped] = useState<Weapon | null>(null);
+
+  const [crew, setCrew] = useState<Crew[]>([]);
 
   const [skills, setSkills] = useState<Record<Skill, number>>({
     strength: 0,
@@ -25,39 +48,82 @@ export default function App() {
     charisma: 0
   });
 
-  const [tab, setTab] = useState("main");
+  /* =========================
+     LOAD / SAVE
+  ========================= */
 
-  /* ======================
-     LOOP
-  ====================== */
   useEffect(() => {
-    const i = setInterval(() => {
+    const save = localStorage.getItem("mafia_save_clean");
+    if (save) {
+      try {
+        const data = JSON.parse(save);
+        setMoney(data.money || 0);
+        setEnergy(data.energy || 100);
+        setHeat(data.heat || 0);
+        setXP(data.xp || 0);
+        setLevel(data.level || 1);
+        setInventory(data.inventory || []);
+        setWeapons(data.weapons || []);
+        setCrew(data.crew || []);
+        setSkills(data.skills || skills);
+      } catch {}
+    }
+  }, []);
+
+  useEffect(() => {
+    const save = {
+      money,
+      energy,
+      heat,
+      xp,
+      level,
+      inventory,
+      weapons,
+      crew,
+      skills
+    };
+    localStorage.setItem("mafia_save_clean", JSON.stringify(save));
+  }, [money, energy, heat, xp, level, inventory, weapons, crew, skills]);
+
+  /* =========================
+     GAME LOOP
+  ========================= */
+
+  useEffect(() => {
+    const loop = setInterval(() => {
+      setMoney(m => m + crew.reduce((a, c) => a + c.income, 0));
       setEnergy(e => Math.min(100, e + 1));
       setHeat(h => Math.max(0, h - 0.3));
     }, 1000);
-    return () => clearInterval(i);
-  }, []);
 
-  /* ======================
+    return () => clearInterval(loop);
+  }, [crew]);
+
+  /* =========================
      HEAT SYSTEM
-  ====================== */
+  ========================= */
+
   useEffect(() => {
-    if (heat > 70) {
-      alert("🚨 Police raid!");
+    if (heat > 80) {
+      alert("🚨 Police Raid!");
       setMoney(m => Math.max(0, m - 500));
       setHeat(20);
     }
   }, [heat]);
 
-  /* ======================
+  /* =========================
      CLICK
-  ====================== */
+  ========================= */
+
   const click = () => {
     if (energy <= 0) return;
 
-    const dmg = 1 + (equipped?.damage || 0);
+    const damage =
+      1 +
+      skills.strength * 2 +
+      (equipped?.damage || 0);
 
-    setMoney(m => m + dmg);
+    setMoney(m => m + damage);
     setEnergy(e => e - 1);
     setHeat(h => h + 0.5);
 
@@ -68,17 +134,18 @@ export default function App() {
     });
   };
 
-  /* ======================
+  /* =========================
      LOOT
-  ====================== */
-  const getLoot = () => {
+  ========================= */
+
+  const giveLoot = () => {
     const roll = Math.random();
 
-    if (roll < 0.3) {
+    if (roll < 0.4) {
       const weapon: Weapon = {
+        id: Date.now(),
         name: ["Pistol", "SMG", "Sniper"][Math.floor(Math.random() * 3)],
-        damage: Math.floor(Math.random() * 10) + 5,
-        rarity: ["common", "rare", "epic"][Math.floor(Math.random() * 3)]
+        damage: Math.floor(Math.random() * 10) + 5
       };
       setWeapons(w => [...w, weapon]);
     } else {
@@ -89,46 +156,74 @@ export default function App() {
     }
   };
 
-  /* ======================
-     MISSION
-  ====================== */
+  /* =========================
+     MISSIONS
+  ========================= */
+
   const mission = () => {
     if (energy < 10) return;
 
     setEnergy(e => e - 10);
     setHeat(h => h + 5);
 
-    const success = Math.random() < 0.6;
+    const success =
+      Math.random() <
+      0.5 +
+        skills.intelligence * 0.05 +
+        skills.charisma * 0.03;
 
     if (success) {
       setMoney(m => m + 300);
       setXP(x => x + 50);
-      getLoot();
+      giveLoot();
     }
   };
 
-  /* ======================
+  /* =========================
+     CREW
+  ========================= */
+
+  const hire = (role: Crew["role"]) => {
+    const cost = 200;
+    if (money < cost) return;
+
+    const newCrew: Crew = {
+      id: Date.now(),
+      role,
+      income: role === "hacker" ? 10 : 5
+    };
+
+    setMoney(m => m - cost);
+    setCrew(c => [...c, newCrew]);
+  };
+
+  /* =========================
      SKILLS
-  ====================== */
-  const upgrade = (s: Skill) => {
-    const cost = (skills[s] + 1) * 100;
+  ========================= */
+
+  const upgrade = (skill: Skill) => {
+    const cost = (skills[skill] + 1) * 100;
     if (money < cost) return;
 
     setMoney(m => m - cost);
-    setSkills(prev => ({ ...prev, [s]: prev[s] + 1 }));
+    setSkills(s => ({ ...s, [skill]: s[skill] + 1 }));
   };
+
+  /* =========================
+     UI
+  ========================= */
 
   return (
     <div style={{ padding: 20, background: "#111", color: "white", minHeight: "100vh" }}>
-      <h1>Mafia RPG</h1>
+      <h1>🔥 Mafia RPG</h1>
 
       <div>
         💰 {money} | ⚡ {energy} | 🔥 {heat.toFixed(1)} | ⭐ {level}
       </div>
 
       {/* Tabs */}
-      <div>
-        {["main", "missions", "inventory", "skills"].map(t => (
+      <div style={{ margin: 10 }}>
+        {["main", "missions", "inventory", "crew", "skills"].map(t => (
           <button key={t} onClick={() => setTab(t)}>
             {t}
           </button>
@@ -156,10 +251,24 @@ export default function App() {
           {inventory.map((i, idx) => <div key={idx}>{i}</div>)}
 
           <h3>Weapons</h3>
-          {weapons.map((w, i) => (
-            <div key={i}>
-              {w.name} ({w.damage})
+          {weapons.map(w => (
+            <div key={w.id}>
+              {w.name} (+{w.damage})
               <button onClick={() => setEquipped(w)}>Equip</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* CREW */}
+      {tab === "crew" && (
+        <div>
+          <button onClick={() => hire("thug")}>Hire Thug</button>
+          <button onClick={() => hire("hacker")}>Hire Hacker</button>
+
+          {crew.map(c => (
+            <div key={c.id}>
+              {c.role} (+{c.income}/s)
             </div>
           ))}
         </div>
