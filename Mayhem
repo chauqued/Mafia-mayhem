@@ -1,1182 +1,283 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from "react";
+
+/* ================= TYPES ================= */
+
+type Screen =
+  | "main"
+  | "minigames"
+  | "boss"
+  | "skills"
+  | "territories";
 
 interface GameState {
   money: number;
   level: number;
-  experience: number;
-  crewMembers: number;
-  mafiasTaken: number;
+  exp: number;
   perClick: number;
-  passiveIncome: number;
-  upgrades: { [key: string]: number };
-  currentScreen: 'main' | 'cardgame' | 'aimtraining' | 'slots' | 'memory' | 'dice' | 'reaction';
+  passive: number;
+
+  crew: number;
+  territories: number;
+  bossesDefeated: number;
+
+  skills: Record<string, number>;
+  screen: Screen;
 }
 
-export default function MafiaClickerRPG() {
-  const [gameState, setGameState] = useState<GameState>({
+/* ================= CONSTANTS ================= */
+
+const EXP_TO_LEVEL = 100;
+
+/* ================= COMPONENT ================= */
+
+export default function MafiaEmpire() {
+  const [game, setGame] = useState<GameState>({
     money: 0,
     level: 1,
-    experience: 0,
-    crewMembers: 0,
-    mafiasTaken: 0,
+    exp: 0,
     perClick: 1,
-    passiveIncome: 0,
-    upgrades: {},
-    currentScreen: 'main',
+    passive: 0,
+    crew: 0,
+    territories: 0,
+    bossesDefeated: 0,
+    skills: {},
+    screen: "main",
   });
 
-  const [activeTab, setActiveTab] = useState('main');
-  const [showBoss, setShowBoss] = useState(false);
   const [bossHP, setBossHP] = useState(100);
-  const [gameStarted, setGameStarted] = useState(false);
+  const [dailyClaimed, setDailyClaimed] = useState(false);
 
-  // Mini-game states
-  const [cardGameState, setCardGameState] = useState({ score: 0, streak: 0, currentCard: Math.floor(Math.random() * 13) + 1, gameOver: false, nextCard: null as number | null });
-  const [aimState, setAimState] = useState({ targetX: 0, targetY: 0, score: 0, timeLeft: 30, gameActive: true });
-  const [slotsState, setSlotsState] = useState({ reels: [0, 0, 0], spinning: false, winnings: 0, spinsRemaining: 10 });
-  const [memoryState, setMemoryState] = useState<any>({ cards: [], flipped: [], matched: [], moves: 0, gameOver: false });
-  const [diceState, setDiceState] = useState({ playerRoll: null as number | null, computerRoll: null as number | null, winnings: 0, gamesPlayed: 0, message: '' });
-  const [reactionState, setReactionState] = useState({ gameState: 'waiting' as 'waiting' | 'ready' | 'go' | 'finished', reactionTime: 0, times: [] as number[], roundsCompleted: 0, averageTime: 0, startTime: 0 });
+  /* ================= SAVE SYSTEM ================= */
 
   useEffect(() => {
-    const saved = localStorage.getItem('mafiaClickerRPG_save');
-    if (saved) setGameState(JSON.parse(saved));
+    const save = localStorage.getItem("mafia_v2");
+    if (save) setGame(JSON.parse(save));
   }, []);
 
   useEffect(() => {
-    const saveInterval = setInterval(() => {
-      localStorage.setItem('mafiaClickerRPG_save', JSON.stringify(gameState));
-    }, 10000);
-    return () => clearInterval(saveInterval);
-  }, [gameState]);
+    const interval = setInterval(() => {
+      localStorage.setItem("mafia_v2", JSON.stringify(game));
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [game]);
+
+  /* ================= PASSIVE INCOME ================= */
 
   useEffect(() => {
-    const incomeInterval = setInterval(() => {
-      setGameState(prev => ({
+    const interval = setInterval(() => {
+      setGame((prev) => ({
         ...prev,
-        money: prev.money + prev.passiveIncome
+        money: prev.money + prev.passive,
       }));
     }, 1000);
-    return () => clearInterval(incomeInterval);
+
+    return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    if (aimState.timeLeft > 0 && aimState.gameActive) {
-      const timer = setTimeout(() => setAimState(prev => ({ ...prev, timeLeft: prev.timeLeft - 1 })), 1000);
-      return () => clearTimeout(timer);
-    } else if (aimState.timeLeft === 0 && aimState.gameActive) {
-      setAimState(prev => ({ ...prev, gameActive: false }));
-    }
-  }, [aimState.timeLeft, aimState.gameActive]);
+  /* ================= CORE ================= */
 
-  useEffect(() => {
-    if (gameState.currentScreen === 'aimtraining' && aimState.gameActive) {
-      const x = Math.random() * 80 + 10;
-      const y = Math.random() * 80 + 10;
-      setAimState(prev => ({ ...prev, targetX: x, targetY: y }));
-    }
-  }, [gameState.currentScreen]);
+  const gainExp = (amount: number) => {
+    setGame((prev) => {
+      const newExp = prev.exp + amount;
+      const levelUp = Math.floor(newExp / EXP_TO_LEVEL);
 
-  useEffect(() => {
-    if (gameState.currentScreen === 'memory' && memoryState.cards.length === 0) {
-      const values = ['🔫', '💰', '💎', '🎯', '🔫', '💰', '💎', '🎯', '⭐', '🏆', '👑', '🔥', '⭐', '🏆', '👑', '🔥'];
-      const cards = values.map((value, idx) => ({ id: idx, value, flipped: false, matched: false }));
-      setMemoryState({ cards: cards.sort(() => Math.random() - 0.5), flipped: [], matched: [], moves: 0, gameOver: false });
-    }
-  }, [gameState.currentScreen]);
-
-  useEffect(() => {
-    if (reactionState.gameState === 'ready') {
-      const delay = Math.random() * 3000 + 1000;
-      const timeout = setTimeout(() => {
-        setReactionState(prev => ({ ...prev, gameState: 'go', startTime: Date.now() }));
-      }, delay);
-      return () => clearTimeout(timeout);
-    }
-  }, [reactionState.gameState]);
-
-  const formatMoney = (amount: number) => {
-    if (amount >= 1e9) return (amount / 1e9).toFixed(2) + 'B';
-    if (amount >= 1e6) return (amount / 1e6).toFixed(2) + 'M';
-    if (amount >= 1e3) return (amount / 1e3).toFixed(2) + 'K';
-    return Math.floor(amount).toString();
-  };
-
-  const handleClick = useCallback(() => {
-    setGameState(prev => {
-      const newExp = prev.experience + 1;
       return {
         ...prev,
-        money: prev.money + prev.perClick,
-        experience: newExp,
-        level: Math.floor(newExp / 100) + 1
-      };
-    });
-  }, []);
-
-  const handleUpgrade = (upgradeName: string, cost: number) => {
-    setGameState(prev => {
-      if (prev.money < cost) return prev;
-      return {
-        ...prev,
-        money: prev.money - cost,
-        perClick: prev.perClick + 1,
-        upgrades: { ...prev.upgrades, [upgradeName]: (prev.upgrades[upgradeName] || 0) + 1 }
+        exp: newExp % EXP_TO_LEVEL,
+        level: prev.level + levelUp,
       };
     });
   };
 
-  const handleCrewHire = (crewCost: number) => {
-    setGameState(prev => {
-      if (prev.money < crewCost) return prev;
-      return {
-        ...prev,
-        money: prev.money - crewCost,
-        crewMembers: prev.crewMembers + 1,
-        passiveIncome: prev.passiveIncome + 5,
-        perClick: prev.perClick + 2
-      };
-    });
+  const click = () => {
+    setGame((prev) => ({
+      ...prev,
+      money: prev.money + prev.perClick,
+    }));
+    gainExp(1);
   };
 
-  const handleBossAttack = () => {
-    const damage = gameState.perClick * (1 + gameState.crewMembers * 0.5);
-    const newHP = Math.max(0, bossHP - damage);
+  /* ================= CREW ================= */
+
+  const hireCrew = () => {
+    const cost = 50 + game.crew * 25;
+
+    if (game.money < cost) return;
+
+    setGame((prev) => ({
+      ...prev,
+      money: prev.money - cost,
+      crew: prev.crew + 1,
+      passive: prev.passive + 5,
+      perClick: prev.perClick + 1,
+    }));
+  };
+
+  /* ================= SKILLS ================= */
+
+  const buySkill = (name: string, cost: number) => {
+    if (game.money < cost) return;
+
+    setGame((prev) => ({
+      ...prev,
+      money: prev.money - cost,
+      skills: {
+        ...prev.skills,
+        [name]: (prev.skills[name] || 0) + 1,
+      },
+      perClick: prev.perClick + 2,
+    }));
+  };
+
+  /* ================= TERRITORIES ================= */
+
+  const captureTerritory = () => {
+    const cost = 500 + game.territories * 300;
+
+    if (game.money < cost) return;
+
+    setGame((prev) => ({
+      ...prev,
+      money: prev.money - cost,
+      territories: prev.territories + 1,
+      passive: prev.passive + 20,
+    }));
+  };
+
+  /* ================= BOSS ================= */
+
+  const attackBoss = () => {
+    const damage = game.perClick + game.crew * 2;
+    const newHP = bossHP - damage;
+
+    if (newHP <= 0) {
+      setGame((prev) => ({
+        ...prev,
+        bossesDefeated: prev.bossesDefeated + 1,
+        money: prev.money + 1000 * (prev.bossesDefeated + 1),
+      }));
+
+      setBossHP(150 + game.bossesDefeated * 50);
+      return;
+    }
+
     setBossHP(newHP);
-    
-    if (newHP === 0) {
-      setGameState(prev => ({
-        ...prev,
-        mafiasTaken: prev.mafiasTaken + 1,
-        money: prev.money + (1000 * (prev.mafiasTaken + 1)),
-        level: prev.level + 1,
-        experience: prev.experience + 200
-      }));
-      setShowBoss(false);
-      setBossHP(100 + gameState.mafiasTaken * 20);
-    }
   };
 
-  const endMiniGame = (reward: number) => {
-    setGameState(prev => ({
+  /* ================= DAILY ================= */
+
+  const claimDaily = () => {
+    if (dailyClaimed) return;
+
+    setGame((prev) => ({
       ...prev,
-      money: prev.money + reward,
-      experience: prev.experience + 50,
-      currentScreen: 'main'
+      money: prev.money + 500,
     }));
-    setActiveTab('main');
+
+    setDailyClaimed(true);
   };
 
-  // Card Game
-  const cardNames = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-  const handleCardGuess = (direction: 'higher' | 'lower') => {
-    const card = Math.floor(Math.random() * 13) + 1;
-    setCardGameState(prev => ({ ...prev, nextCard: card }));
+  /* ================= FORMAT ================= */
 
-    const isCorrect = 
-      (direction === 'higher' && card > cardGameState.currentCard) ||
-      (direction === 'lower' && card < cardGameState.currentCard) ||
-      (card === cardGameState.currentCard);
-
-    if (isCorrect) {
-      setCardGameState(prev => ({
-        ...prev,
-        score: prev.score + 100 * (prev.streak + 1),
-        streak: prev.streak + 1,
-        currentCard: card,
-        nextCard: null
-      }));
-    } else {
-      setCardGameState(prev => ({ ...prev, gameOver: true }));
-    }
+  const fmt = (n: number) => {
+    if (n > 1e6) return (n / 1e6).toFixed(1) + "M";
+    if (n > 1e3) return (n / 1e3).toFixed(1) + "K";
+    return Math.floor(n);
   };
 
-  // Aim Training
-  const handleTargetClick = () => {
-    if (!aimState.gameActive) return;
-    const x = Math.random() * 80 + 10;
-    const y = Math.random() * 80 + 10;
-    setAimState(prev => ({ ...prev, score: prev.score + 10, targetX: x, targetY: y }));
-  };
-
-  // Slot Machine
-  const symbols = ['🍀', '💰', '💎', '🎯', '🏆', '🔥', '👑', '⭐'];
-  const handleSpin = () => {
-    if (slotsState.spinning || slotsState.spinsRemaining === 0) return;
-    setSlotsState(prev => ({ ...prev, spinning: true }));
-
-    const spinInterval = setInterval(() => {
-      setSlotsState(prev => ({
-        ...prev,
-        reels: [
-          Math.floor(Math.random() * symbols.length),
-          Math.floor(Math.random() * symbols.length),
-          Math.floor(Math.random() * symbols.length)
-        ]
-      }));
-    }, 50);
-
-    setTimeout(() => {
-      clearInterval(spinInterval);
-      const newReels = [
-        Math.floor(Math.random() * symbols.length),
-        Math.floor(Math.random() * symbols.length),
-        Math.floor(Math.random() * symbols.length)
-      ];
-
-      let reward = 0;
-      if (newReels[0] === newReels[1] && newReels[1] === newReels[2]) {
-        reward = 500;
-      } else if (newReels[0] === newReels[1] || newReels[1] === newReels[2]) {
-        reward = 100;
-      }
-
-      setSlotsState(prev => ({
-        ...prev,
-        reels: newReels,
-        spinning: false,
-        winnings: prev.winnings + reward,
-        spinsRemaining: prev.spinsRemaining - 1
-      }));
-    }, 1500);
-  };
-
-  // Memory Game
-  const handleMemoryCardClick = (id: number) => {
-    if (memoryState.matched.includes(id) || memoryState.flipped.includes(id) || memoryState.flipped.length === 2) return;
-
-    const newFlipped = [...memoryState.flipped, id];
-    setMemoryState(prev => ({ ...prev, flipped: newFlipped }));
-
-    if (newFlipped.length === 2) {
-      setMemoryState(prev => ({ ...prev, moves: prev.moves + 1 }));
-      if (memoryState.cards[newFlipped[0]].value === memoryState.cards[newFlipped[1]].value) {
-        const newMatched = [...memoryState.matched, ...newFlipped];
-        setMemoryState(prev => ({ ...prev, matched: newMatched, flipped: [] }));
-
-        if (newMatched.length === memoryState.cards.length) {
-          setMemoryState(prev => ({ ...prev, gameOver: true }));
-        }
-      } else {
-        setTimeout(() => setMemoryState(prev => ({ ...prev, flipped: [] })), 1000);
-      }
-    }
-  };
-
-  // Dice Roller
-  const handleDiceRoll = () => {
-    const pRoll = Math.floor(Math.random() * 6) + 1;
-    const cRoll = Math.floor(Math.random() * 6) + 1;
-
-    setDiceState(prev => ({
-      ...prev,
-      playerRoll: pRoll,
-      computerRoll: cRoll,
-      gamesPlayed: prev.gamesPlayed + 1,
-      winnings: pRoll > cRoll ? prev.winnings + 200 : prev.winnings,
-      message: pRoll > cRoll ? 'You Won! 🎉' : cRoll > pRoll ? 'House Won! 😢' : "It's a Tie! 🤝"
-    }));
-  };
-
-  // Reaction Time
-  const handleReactionClick = () => {
-    if (reactionState.gameState === 'go') {
-      const time = Date.now() - reactionState.startTime;
-      const newTimes = [...reactionState.times, time];
-      setReactionState(prev => ({
-        ...prev,
-        reactionTime: time,
-        times: newTimes,
-        roundsCompleted: prev.roundsCompleted + 1,
-        averageTime: newTimes.reduce((a, b) => a + b, 0) / newTimes.length,
-        gameState: newTimes.length === 5 ? 'finished' : 'waiting'
-      }));
-    } else if (reactionState.gameState === 'ready') {
-      setReactionState(prev => ({ ...prev, gameState: 'waiting' }));
-    }
-  };
-
-  if (!gameStarted) {
-    return (
-      <div style={styles.container}>
-        <div style={styles.titleScreen}>
-          <h1 style={styles.title}>⚔️ MAFIA CLICKER EMPIRE ⚔️</h1>
-          <p style={styles.subtitle}>Rise from the streets and build your criminal empire.</p>
-          <p style={styles.description}>
-            Click to earn money, hire crew members, take down rival mafias, and master mini-games.
-          </p>
-          <button style={styles.startButton} onClick={() => setGameStarted(true)}>
-            START YOUR EMPIRE
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (gameState.currentScreen !== 'main') {
-    return (
-      <div style={styles.container}>
-        {gameState.currentScreen === 'cardgame' && (
-          <div style={styles.minigame}>
-            <h2>🃏 Card Game</h2>
-            <p>Guess if the next card will be higher or lower!</p>
-            {!cardGameState.gameOver ? (
-              <>
-                <div style={styles.stats}>
-                  <div>Score: {cardGameState.score}</div>
-                  <div>Streak: {cardGameState.streak}</div>
-                </div>
-                <div style={styles.cardDisplay}>
-                  <div style={styles.card}>{cardNames[cardGameState.currentCard - 1]}</div>
-                  {cardGameState.nextCard && <div style={styles.card}>{cardNames[cardGameState.nextCard - 1]}</div>}
-                </div>
-                {!cardGameState.nextCard && (
-                  <div style={styles.buttons}>
-                    <button style={styles.button} onClick={() => handleCardGuess('higher')}>⬆️ Higher</button>
-                    <button style={styles.button} onClick={() => handleCardGuess('lower')}>⬇️ Lower</button>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div style={styles.gameOver}>
-                <h3>Game Over!</h3>
-                <p>Final Score: {cardGameState.score}</p>
-                <p>Reward: ${Math.floor(cardGameState.score * 1.5)}</p>
-                <button style={styles.claimButton} onClick={() => endMiniGame(Math.floor(cardGameState.score * 1.5))}>Claim Reward</button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {gameState.currentScreen === 'aimtraining' && (
-          <div style={styles.minigame}>
-            <h2>🎯 Aim Training</h2>
-            <div style={styles.stats}>
-              <div>Score: {aimState.score}</div>
-              <div>Time: {aimState.timeLeft}s</div>
-            </div>
-            {aimState.gameActive ? (
-              <div style={styles.gameArea}>
-                <div
-                  style={{
-                    ...styles.target,
-                    left: `${aimState.targetX}%`,
-                    top: `${aimState.targetY}%`
-                  }}
-                  onClick={handleTargetClick}
-                >
-                  🎯
-                </div>
-              </div>
-            ) : (
-              <div style={styles.gameOver}>
-                <h3>Time's Up!</h3>
-                <p>Final Score: {aimState.score}</p>
-                <p>Reward: ${aimState.score * 5}</p>
-                <button style={styles.claimButton} onClick={() => endMiniGame(aimState.score * 5)}>Claim Reward</button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {gameState.currentScreen === 'slots' && (
-          <div style={styles.minigame}>
-            <h2>🎰 Slot Machine</h2>
-            <div style={styles.stats}>
-              <div>Winnings: ${slotsState.winnings}</div>
-              <div>Spins Left: {slotsState.spinsRemaining}</div>
-            </div>
-            <div style={styles.reelsContainer}>
-              {slotsState.reels.map((reel, idx) => (
-                <div key={idx} style={styles.reel}>{symbols[reel]}</div>
-              ))}
-            </div>
-            <button style={styles.spinButton} onClick={handleSpin} disabled={slotsState.spinning || slotsState.spinsRemaining === 0}>
-              {slotsState.spinning ? 'SPINNING...' : 'SPIN'}
-            </button>
-            {slotsState.spinsRemaining === 0 && (
-              <div style={styles.gameOver}>
-                <h3>Out of Spins!</h3>
-                <p>Total Winnings: ${slotsState.winnings}</p>
-                <button style={styles.claimButton} onClick={() => endMiniGame(slotsState.winnings)}>Claim Reward</button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {gameState.currentScreen === 'memory' && (
-          <div style={styles.minigame}>
-            <h2>🧩 Memory Game</h2>
-            <div style={styles.stats}>
-              <div>Moves: {memoryState.moves}</div>
-              <div>Matched: {Math.floor(memoryState.matched.length / 2)}</div>
-            </div>
-            <div style={styles.cardGrid}>
-              {memoryState.cards.map((card: any) => (
-                <div
-                  key={card.id}
-                  style={{
-                    ...styles.memoryCard,
-                    background: memoryState.flipped.includes(card.id) || memoryState.matched.includes(card.id) ? '#ffd700' : '#666'
-                  }}
-                  onClick={() => handleMemoryCardClick(card.id)}
-                >
-                  {memoryState.flipped.includes(card.id) || memoryState.matched.includes(card.id) ? card.value : '?'}
-                </div>
-              ))}
-            </div>
-            {memoryState.gameOver && (
-              <div style={styles.gameOver}>
-                <h3>You Won!</h3>
-                <p>Moves: {memoryState.moves}</p>
-                <p>Reward: ${Math.max(50, 500 - memoryState.moves * 10)}</p>
-                <button style={styles.claimButton} onClick={() => endMiniGame(Math.max(50, 500 - memoryState.moves * 10))}>Claim Reward</button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {gameState.currentScreen === 'dice' && (
-          <div style={styles.minigame}>
-            <h2>🎲 Dice Roller</h2>
-            <div style={styles.stats}>
-              <div>Winnings: ${diceState.winnings}</div>
-              <div>Games: {diceState.gamesPlayed}/10</div>
-            </div>
-            {diceState.gamesPlayed < 10 ? (
-              <>
-                <div style={styles.diceArea}>
-                  <div>
-                    <h3>Your Roll</h3>
-                    {diceState.playerRoll && <div style={styles.diceResult}>{diceState.playerRoll}</div>}
-                  </div>
-                  <div>VS</div>
-                  <div>
-                    <h3>House Roll</h3>
-                    {diceState.computerRoll && <div style={styles.diceResult}>{diceState.computerRoll}</div>}
-                  </div>
-                </div>
-                {diceState.message && <p style={{ fontSize: '1.3rem', color: '#00ff00' }}>{diceState.message}</p>}
-                <button style={styles.spinButton} onClick={handleDiceRoll} disabled={diceState.playerRoll !== null}>Roll Dice</button>
-                <button style={styles.nextButton} onClick={() => setDiceState(prev => ({ ...prev, playerRoll: null, computerRoll: null, message: '' }))} disabled={diceState.playerRoll === null}>Next</button>
-              </>
-            ) : (
-              <div style={styles.gameOver}>
-                <h3>Session Complete!</h3>
-                <p>Total Winnings: ${diceState.winnings}</p>
-                <button style={styles.claimButton} onClick={() => endMiniGame(diceState.winnings)}>Claim Reward</button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {gameState.currentScreen === 'reaction' && (
-          <div style={styles.minigame}>
-            <h2>⚡ Reaction Time</h2>
-            <div style={styles.stats}>
-              <div>Round: {reactionState.roundsCompleted}/5</div>
-              <div>Avg: {Math.floor(reactionState.averageTime)}ms</div>
-            </div>
-            {reactionState.gameState === 'finished' ? (
-              <div style={styles.gameOver}>
-                <h3>Results</h3>
-                <p>Average Reaction Time: {Math.floor(reactionState.averageTime)}ms</p>
-                <p>Reward: ${Math.max(50, 500 - Math.floor(reactionState.averageTime) * 2)}</p>
-                <button style={styles.claimButton} onClick={() => endMiniGame(Math.max(50, 500 - Math.floor(reactionState.averageTime) * 2))}>Claim Reward</button>
-              </div>
-            ) : (
-              <>
-                <div style={{
-                  ...styles.reactionBox,
-                  background: reactionState.gameState === 'ready' ? 'rgba(255, 165, 0, 0.3)' : reactionState.gameState === 'go' ? 'rgba(0, 255, 0, 0.3)' : 'rgba(100, 150, 255, 0.3)',
-                  borderColor: reactionState.gameState === 'ready' ? '#ffa500' : reactionState.gameState === 'go' ? '#00ff00' : '#6496ff'
-                }}>
-                  {reactionState.gameState === 'waiting' && <p>Click to start!</p>}
-                  {reactionState.gameState === 'ready' && <p>Wait for green...</p>}
-                  {reactionState.gameState === 'go' && <p>GO! CLICK NOW!</p>}
-                </div>
-                <button style={styles.clickButton} onClick={handleReactionClick}>Click</button>
-              </>
-            )}
-          </div>
-        )}
-
-        <button style={styles.backButton} onClick={() => setGameState(prev => ({ ...prev, currentScreen: 'main' }))}>← Back to Main</button>
-      </div>
-    );
-  }
+  /* ================= UI ================= */
 
   return (
     <div style={styles.container}>
-      <div style={styles.header}>
-        <div style={styles.statsBar}>
-          <div>💰 ${formatMoney(gameState.money)}</div>
-          <div>⚡ Lvl {gameState.level}</div>
-          <div>✨ EXP {gameState.experience % 100}/100</div>
-          <div>👥 Crew {gameState.crewMembers}</div>
-          <div>🎯 Mafias {gameState.mafiasTaken}</div>
-          <div>💵 +${gameState.perClick}/click</div>
-          <div>💸 +${gameState.passiveIncome}/sec</div>
-        </div>
+      <h1>💀 Mafia Empire v2</h1>
+
+      {/* TOP BAR */}
+      <div style={styles.bar}>
+        💰 {fmt(game.money)} | ⚡ Lv {game.level} | 👥 {game.crew} | 🏙️ {game.territories}
       </div>
 
-      <div style={styles.tabs}>
-        <button style={{...styles.tab, ...(activeTab === 'main' ? styles.activeTab : {})}} onClick={() => setActiveTab('main')}>Main</button>
-        <button style={{...styles.tab, ...(activeTab === 'upgrades' ? styles.activeTab : {})}} onClick={() => setActiveTab('upgrades')}>Upgrades</button>
-        <button style={{...styles.tab, ...(activeTab === 'crew' ? styles.activeTab : {})}} onClick={() => setActiveTab('crew')}>Crew</button>
-        <button style={{...styles.tab, ...(activeTab === 'minigames' ? styles.activeTab : {})}} onClick={() => setActiveTab('minigames')}>Mini-Games</button>
-        <button style={{...styles.tab, ...(activeTab === 'achievements' ? styles.activeTab : {})}} onClick={() => setActiveTab('achievements')}>Achievements</button>
+      {/* NAV */}
+      <div style={styles.nav}>
+        <button onClick={() => setGame({ ...game, screen: "main" })}>Main</button>
+        <button onClick={() => setGame({ ...game, screen: "skills" })}>Skills</button>
+        <button onClick={() => setGame({ ...game, screen: "territories" })}>Territory</button>
+        <button onClick={() => setGame({ ...game, screen: "boss" })}>Boss</button>
       </div>
 
-      <div style={styles.content}>
-        {activeTab === 'main' && (
-          <div style={styles.mainTab}>
-            {!showBoss ? (
-              <>
-                <h2>💰 Click to Earn Money 💰</h2>
-                <button style={styles.mainClickButton} onClick={handleClick}>
-                  💵 CLICK ME! 💵
-                </button>
-                <p style={styles.clickReward}>+${gameState.perClick}</p>
-                
-                <div style={styles.bossSection}>
-                  <h3>🔫 Take on the Mob Boss 🔫</h3>
-                  <p>Defeat mafias to earn massive rewards!</p>
-                  <button style={styles.bossButton} onClick={() => {
-                    setShowBoss(true);
-                    setBossHP(100 + gameState.mafiasTaken * 20);
-                  }}>
-                    ⚔️ Challenge Boss ⚔️
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div style={styles.bossEncounter}>
-                <h2>⚠️ BOSS BATTLE ⚠️</h2>
-                <div style={styles.bossHPBar}>
-                  <div style={{...styles.hpFill, width: `${(bossHP / (100 + gameState.mafiasTaken * 20)) * 100}%`}}></div>
-                </div>
-                <p>Boss HP: {Math.ceil(bossHP)} / {100 + gameState.mafiasTaken * 20}</p>
-                <button style={styles.attackButton} onClick={handleBossAttack}>🔫 ATTACK 🔫</button>
-                <button style={styles.fleeButton} onClick={() => setShowBoss(false)}>🏃 Flee</button>
-              </div>
-            )}
-          </div>
-        )}
+      {/* MAIN */}
+      {game.screen === "main" && (
+        <>
+          <button style={styles.bigBtn} onClick={click}>
+            💵 CLICK
+          </button>
 
-        {activeTab === 'upgrades' && (
-          <div style={styles.upgradesTab}>
-            <h2>🔧 Upgrades</h2>
-            <div style={styles.upgradeGrid}>
-              {[
-                { name: 'Better Gun', cost: 50, icon: '🔫' },
-                { name: 'Training', cost: 100, icon: '💪' },
-                { name: 'Fast Hands', cost: 75, icon: '⚡' },
-                { name: 'Adrenaline', cost: 150, icon: '🔥' },
-                { name: 'Professional Skills', cost: 200, icon: '🎯' },
-                { name: 'Ruthlessness', cost: 300, icon: '💀' }
-              ].map((upgrade, idx) => (
-                <div key={idx} style={styles.upgradeCard}>
-                  <span style={styles.icon}>{upgrade.icon}</span>
-                  <h3>{upgrade.name}</h3>
-                  <p>+1 Damage</p>
-                  <p>Cost: ${upgrade.cost}</p>
-                  <p>Owned: {gameState.upgrades[upgrade.name] || 0}</p>
-                  <button style={styles.buyButton} onClick={() => handleUpgrade(upgrade.name, upgrade.cost)} disabled={gameState.money < upgrade.cost}>Buy</button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+          <p>+{game.perClick} per click</p>
 
-        {activeTab === 'crew' && (
-          <div style={styles.crewTab}>
-            <h2>👥 Hire Crew Members</h2>
-            <p>Each crew member generates $5 per second and boosts your damage.</p>
-            <div style={styles.crewGrid}>
-              {[
-                { role: 'Street Thug', cost: 50, icon: '😠' },
-                { role: 'Enforcer', cost: 150, icon: '💪' },
-                { role: 'Hit Man', cost: 500, icon: '🔫' },
-                { role: 'Crime Boss', cost: 2000, icon: '👑' },
-                { role: 'Kingpin', cost: 10000, icon: '🎩' }
-              ].map((member, idx) => (
-                <div key={idx} style={styles.crewCard}>
-                  <span style={styles.crewIcon}>{member.icon}</span>
-                  <h3>{member.role}</h3>
-                  <p>Cost: ${member.cost}</p>
-                  <button style={styles.hireButton} onClick={() => handleCrewHire(member.cost)} disabled={gameState.money < member.cost}>Hire</button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+          <button onClick={hireCrew}>
+            Hire Crew (${50 + game.crew * 25})
+          </button>
 
-        {activeTab === 'minigames' && (
-          <div style={styles.minigamesTab}>
-            <h2>🎮 Mini-Games</h2>
-            <p>Win mini-games to earn extra rewards!</p>
-            <div style={styles.minigameGrid}>
-              <div style={styles.minigameCard}>
-                <h3>🃏 Card Game</h3>
-                <p>Guess higher or lower!</p>
-                <button style={styles.playButton} onClick={() => {
-                  setCardGameState({ score: 0, streak: 0, currentCard: Math.floor(Math.random() * 13) + 1, gameOver: false, nextCard: null });
-                  setGameState(prev => ({ ...prev, currentScreen: 'cardgame' }));
-                }}>Play</button>
-              </div>
-              <div style={styles.minigameCard}>
-                <h3>🎯 Aim Training</h3>
-                <p>Click targets fast!</p>
-                <button style={styles.playButton} onClick={() => {
-                  setAimState({ targetX: Math.random() * 80 + 10, targetY: Math.random() * 80 + 10, score: 0, timeLeft: 30, gameActive: true });
-                  setGameState(prev => ({ ...prev, currentScreen: 'aimtraining' }));
-                }}>Play</button>
-              </div>
-              <div style={styles.minigameCard}>
-                <h3>💎 Slot Machine</h3>
-                <p>Try your luck!</p>
-                <button style={styles.playButton} onClick={() => {
-                  setSlotsState({ reels: [0, 0, 0], spinning: false, winnings: 0, spinsRemaining: 10 });
-                  setGameState(prev => ({ ...prev, currentScreen: 'slots' }));
-                }}>Play</button>
-              </div>
-              <div style={styles.minigameCard}>
-                <h3>🧩 Memory Game</h3>
-                <p>Match pairs!</p>
-                <button style={styles.playButton} onClick={() => {
-                  setGameState(prev => ({ ...prev, currentScreen: 'memory' }));
-                }}>Play</button>
-              </div>
-              <div style={styles.minigameCard}>
-                <h3>🎲 Dice Roller</h3>
-                <p>Beat the house!</p>
-                <button style={styles.playButton} onClick={() => {
-                  setDiceState({ playerRoll: null, computerRoll: null, winnings: 0, gamesPlayed: 0, message: '' });
-                  setGameState(prev => ({ ...prev, currentScreen: 'dice' }));
-                }}>Play</button>
-              </div>
-              <div style={styles.minigameCard}>
-                <h3>⚡ Reaction Time</h3>
-                <p>Test reflexes!</p>
-                <button style={styles.playButton} onClick={() => {
-                  setReactionState({ gameState: 'waiting', reactionTime: 0, times: [], roundsCompleted: 0, averageTime: 0, startTime: 0 });
-                  setGameState(prev => ({ ...prev, currentScreen: 'reaction' }));
-                }}>Play</button>
-              </div>
-            </div>
-          </div>
-        )}
+          <button onClick={claimDaily} disabled={dailyClaimed}>
+            🎁 Daily Reward
+          </button>
+        </>
+      )}
 
-        {activeTab === 'achievements' && (
-          <div style={styles.achievementsTab}>
-            <h2>🏅 Achievements</h2>
-            <div style={styles.achievementsList}>
-              {[
-                { icon: '🏅', title: 'First Click', description: 'Make your first click' },
-                { icon: '💰', title: 'Rich', description: 'Earn $1,000' },
-                { icon: '🤑', title: 'Wealthy', description: 'Earn $100,000' },
-                { icon: '🏦', title: 'Millionaire', description: 'Earn $1,000,000' },
-                { icon: '👥', title: 'Mob Boss', description: 'Hire 10 crew members' },
-                { icon: '⚔️', title: 'Mafia Slayer', description: 'Defeat 5 mafias' },
-                { icon: '🎯', title: 'Mini-Game Master', description: 'Win 10 mini-games' },
-                { icon: '🚀', title: 'Ascended', description: 'Reach level 50' }
-              ].map((achievement, idx) => (
-                <div key={idx} style={styles.achievementItem}>
-                  <span style={styles.achievementIcon}>{achievement.icon}</span>
-                  <div>
-                    <h4 style={{ margin: 0 }}>{achievement.title}</h4>
-                    <p style={{ margin: '5px 0 0 0', color: '#aaa' }}>{achievement.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      {/* SKILLS */}
+      {game.screen === "skills" && (
+        <>
+          <h2>Skills</h2>
+          <button onClick={() => buySkill("power", 100)}>
+            Power +2 (${100})
+          </button>
+        </>
+      )}
+
+      {/* TERRITORIES */}
+      {game.screen === "territories" && (
+        <>
+          <h2>Territories</h2>
+          <button onClick={captureTerritory}>
+            Capture (${500 + game.territories * 300})
+          </button>
+        </>
+      )}
+
+      {/* BOSS */}
+      {game.screen === "boss" && (
+        <>
+          <h2>Boss Fight</h2>
+          <p>HP: {bossHP}</p>
+          <button onClick={attackBoss}>🔫 Attack</button>
+        </>
+      )}
     </div>
   );
 }
 
-const styles: { [key: string]: any } = {
+/* ================= STYLES ================= */
+
+const styles: any = {
   container: {
-    width: '100%',
-    minHeight: '100vh',
-    background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)',
-    color: 'white',
-    padding: '20px',
-    boxSizing: 'border-box',
-    fontFamily: 'Arial, sans-serif'
+    background: "#111",
+    color: "#fff",
+    minHeight: "100vh",
+    padding: 20,
+    textAlign: "center",
   },
-  titleScreen: {
-    textAlign: 'center' as const,
-    display: 'flex',
-    flexDirection: 'column' as const,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: '100vh'
+  bar: {
+    margin: 10,
   },
-  title: {
-    fontSize: '3rem',
-    marginBottom: '20px',
-    textShadow: '0 0 20px rgba(255, 255, 0, 0.5)',
-    animation: 'pulse 2s infinite'
+  nav: {
+    display: "flex",
+    gap: 10,
+    justifyContent: "center",
+    marginBottom: 20,
   },
-  subtitle: {
-    fontSize: '1.5rem',
-    color: '#ffd700',
-    marginBottom: '20px'
+  bigBtn: {
+    fontSize: 30,
+    padding: 20,
+    margin: 20,
   },
-  description: {
-    fontSize: '1.1rem',
-    color: '#ccc',
-    maxWidth: '600px',
-    marginBottom: '40px',
-    lineHeight: '1.6'
-  },
-  startButton: {
-    padding: '20px 50px',
-    fontSize: '1.5rem',
-    background: 'linear-gradient(135deg, #ffd700, #ffed4e)',
-    color: '#000',
-    border: 'none',
-    borderRadius: '10px',
-    cursor: 'pointer',
-    fontWeight: 'bold' as const,
-    boxShadow: '0 0 30px rgba(255, 215, 0, 0.6)',
-    transition: 'all 0.3s ease'
-  },
-  header: {
-    background: 'rgba(0, 0, 0, 0.5)',
-    padding: '20px',
-    borderRadius: '10px',
-    marginBottom: '20px',
-    backdropFilter: 'blur(10px)'
-  },
-  statsBar: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-    gap: '15px'
-  },
-  tabs: {
-    display: 'flex',
-    gap: '10px',
-    marginBottom: '20px',
-    flexWrap: 'wrap' as const,
-    background: 'rgba(0, 0, 0, 0.3)',
-    padding: '10px',
-    borderRadius: '10px'
-  },
-  tab: {
-    padding: '10px 20px',
-    background: 'rgba(255, 215, 0, 0.2)',
-    color: '#ffd700',
-    border: '2px solid #ffd700',
-    borderRadius: '5px',
-    cursor: 'pointer',
-    fontWeight: 'bold' as const,
-    transition: 'all 0.3s ease'
-  },
-  activeTab: {
-    background: '#ffd700',
-    color: '#000'
-  },
-  content: {
-    background: 'rgba(0, 0, 0, 0.3)',
-    padding: '30px',
-    borderRadius: '10px',
-    minHeight: '500px',
-    backdropFilter: 'blur(10px)'
-  },
-  mainTab: {
-    textAlign: 'center' as const
-  },
-  mainClickButton: {
-    width: '200px',
-    height: '200px',
-    fontSize: '2rem',
-    borderRadius: '50%',
-    background: 'linear-gradient(135deg, #ffd700, #ffed4e)',
-    border: 'none',
-    cursor: 'pointer',
-    transition: 'all 0.2s ease',
-    boxShadow: '0 0 30px rgba(255, 215, 0, 0.6)',
-    fontWeight: 'bold' as const,
-    margin: '20px auto',
-    display: 'block'
-  },
-  clickReward: {
-    fontSize: '1.5rem',
-    color: '#ffd700',
-    marginTop: '20px'
-  },
-  bossSection: {
-    marginTop: '50px',
-    padding: '30px',
-    background: 'rgba(255, 0, 0, 0.1)',
-    borderRadius: '10px',
-    border: '2px solid rgba(255, 0, 0, 0.3)'
-  },
-  bossButton: {
-    padding: '15px 40px',
-    fontSize: '1.2rem',
-    background: 'linear-gradient(135deg, #ff0000, #ff4444)',
-    color: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    marginTop: '15px',
-    fontWeight: 'bold' as const,
-    transition: 'all 0.3s ease'
-  },
-  bossEncounter: {
-    textAlign: 'center' as const
-  },
-  bossHPBar: {
-    width: '100%',
-    height: '40px',
-    background: 'rgba(0, 0, 0, 0.5)',
-    borderRadius: '20px',
-    overflow: 'hidden' as const,
-    marginBottom: '10px',
-    border: '2px solid #ff4444'
-  },
-  hpFill: {
-    height: '100%',
-    background: 'linear-gradient(90deg, #00ff00, #ffff00, #ff0000)',
-    transition: 'width 0.3s ease'
-  },
-  attackButton: {
-    padding: '15px 40px',
-    fontSize: '1.2rem',
-    background: '#00ff00',
-    color: '#000',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    margin: '10px',
-    fontWeight: 'bold' as const
-  },
-  fleeButton: {
-    padding: '15px 40px',
-    fontSize: '1.2rem',
-    background: '#ff6666',
-    color: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    margin: '10px',
-    fontWeight: 'bold' as const
-  },
-  upgradesTab: {
-    display: 'flex',
-    flexDirection: 'column' as const
-  },
-  upgradeGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-    gap: '15px'
-  },
-  upgradeCard: {
-    background: 'rgba(255, 215, 0, 0.1)',
-    padding: '15px',
-    borderRadius: '10px',
-    border: '2px solid #ffd700',
-    textAlign: 'center' as const,
-    transition: 'all 0.3s ease'
-  },
-  icon: {
-    fontSize: '2rem',
-    display: 'block',
-    marginBottom: '10px'
-  },
-  buyButton: {
-    padding: '8px 15px',
-    background: '#ffd700',
-    color: '#000',
-    border: 'none',
-    borderRadius: '5px',
-    cursor: 'pointer',
-    marginTop: '10px',
-    fontWeight: 'bold' as const
-  },
-  crewTab: {
-    display: 'flex',
-    flexDirection: 'column' as const
-  },
-  crewGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-    gap: '15px'
-  },
-  crewCard: {
-    background: 'rgba(0, 255, 0, 0.1)',
-    padding: '15px',
-    borderRadius: '10px',
-    border: '2px solid #00ff00',
-    textAlign: 'center' as const
-  },
-  crewIcon: {
-    fontSize: '2rem',
-    display: 'block',
-    marginBottom: '10px'
-  },
-  hireButton: {
-    padding: '8px 15px',
-    background: '#00ff00',
-    color: '#000',
-    border: 'none',
-    borderRadius: '5px',
-    cursor: 'pointer',
-    marginTop: '10px',
-    fontWeight: 'bold' as const
-  },
-  minigamesTab: {
-    display: 'flex',
-    flexDirection: 'column' as const
-  },
-  minigameGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-    gap: '15px'
-  },
-  minigameCard: {
-    background: 'rgba(100, 150, 255, 0.1)',
-    padding: '15px',
-    borderRadius: '10px',
-    border: '2px solid #6496ff',
-    textAlign: 'center' as const
-  },
-  playButton: {
-    padding: '8px 15px',
-    background: '#6496ff',
-    color: 'white',
-    border: 'none',
-    borderRadius: '5px',
-    cursor: 'pointer',
-    fontWeight: 'bold' as const
-  },
-  achievementsTab: {
-    display: 'flex',
-    flexDirection: 'column' as const
-  },
-  achievementsList: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-    gap: '15px'
-  },
-  achievementItem: {
-    background: 'rgba(255, 215, 0, 0.1)',
-    padding: '15px',
-    borderRadius: '8px',
-    borderLeft: '4px solid #ffd700',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '15px'
-  },
-  achievementIcon: {
-    fontSize: '2rem'
-  },
-  minigame: {
-    background: 'rgba(0, 0, 0, 0.5)',
-    padding: '40px',
-    borderRadius: '15px',
-    textAlign: 'center' as const,
-    maxWidth: '800px',
-    margin: '0 auto',
-    backdropFilter: 'blur(10px)',
-    border: '2px solid #6496ff'
-  },
-  stats: {
-    display: 'flex',
-    justifyContent: 'space-around',
-    marginBottom: '20px',
-    gap: '10px'
-  },
-  button: {
-    padding: '10px 20px',
-    background: 'linear-gradient(135deg, #00ff00, #66ff66)',
-    color: '#000',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    fontWeight: 'bold' as const,
-    margin: '5px'
-  },
-  buttons: {
-    display: 'flex',
-    gap: '10px',
-    justifyContent: 'center',
-    marginTop: '20px',
-    flexWrap: 'wrap' as const
-  },
-  cardDisplay: {
-    marginTop: '20px',
-    marginBottom: '20px',
-    display: 'flex',
-    justifyContent: 'center',
-    gap: '20px'
-  },
-  card: {
-    width: '100px',
-    height: '140px',
-    background: 'linear-gradient(135deg, #ffd700, #ffed4e)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '2.5rem',
-    borderRadius: '10px',
-    fontWeight: 'bold' as const,
-    color: '#000'
-  },
-  gameOver: {
-    background: 'rgba(255, 0, 0, 0.1)',
-    padding: '20px',
-    borderRadius: '10px',
-    marginTop: '20px',
-    border: '2px solid rgba(255, 0, 0, 0.5)'
-  },
-  claimButton: {
-    padding: '12px 25px',
-    background: 'linear-gradient(135deg, #ffd700, #ffed4e)',
-    color: '#000',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    fontWeight: 'bold' as const,
-    marginTop: '15px',
-    marginRight: '10px'
-  },
-  gameArea: {
-    position: 'relative' as const,
-    width: '100%',
-    height: '400px',
-    background: 'rgba(0, 0, 0, 0.3)',
-    border: '2px solid #6496ff',
-    borderRadius: '10px',
-    margin: '20px 0',
-    overflow: 'hidden' as const
-  },
-  target: {
-    position: 'absolute' as const,
-    width: '50px',
-    height: '50px',
-    background: 'rgba(100, 255, 100, 0.8)',
-    borderRadius: '50%',
-    cursor: 'crosshair',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '1.5rem',
-    boxShadow: '0 0 20px rgba(100, 255, 100, 0.6)'
-  },
-  reelsContainer: {
-    display: 'flex',
-    justifyContent: 'center',
-    gap: '15px',
-    margin: '30px 0'
-  },
-  reel: {
-    width: '80px',
-    height: '80px',
-    background: 'linear-gradient(135deg, #ffd700, #ffed4e)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '2rem',
-    borderRadius: '10px',
-    color: '#000',
-    fontWeight: 'bold' as const
-  },
-  spinButton: {
-    padding: '15px 40px',
-    fontSize: '1.2rem',
-    background: 'linear-gradient(135deg, #ff6b6b, #ff9999)',
-    color: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    fontWeight: 'bold' as const,
-    margin: '20px 0'
-  },
-  nextButton: {
-    padding: '10px 20px',
-    background: '#6496ff',
-    color: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    fontWeight: 'bold' as const,
-    margin: '10px'
-  },
-  cardGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(4, 1fr)',
-    gap: '10px',
-    margin: '30px 0',
-    maxWidth: '400px',
-    margin: '30px auto'
-  },
-  memoryCard: {
-    aspectRatio: '1',
-    border: '2px solid #00ff00',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    fontSize: '1.5rem',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    transition: 'all 0.3s ease'
-  },
-  diceArea: {
-    display: 'flex',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    margin: '40px 0',
-    gap: '20px'
-  },
-  diceResult: {
-    width: '100px',
-    height: '100px',
-    background: 'linear-gradient(135deg, #9d4edd, #c77dff)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '2.5rem',
-    borderRadius: '10px',
-    color: 'white',
-    fontWeight: 'bold' as const
-  },
-  reactionBox: {
-    width: '200px',
-    height: '200px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: '15px',
-    fontSize: '1.5rem',
-    fontWeight: 'bold' as const,
-    border: '3px solid',
-    margin: '30px auto'
-  },
-  clickButton: {
-    padding: '15px 40px',
-    fontSize: '1.2rem',
-    background: 'linear-gradient(135deg, #ff006e, #ff3d7f)',
-    color: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    fontWeight: 'bold' as const
-  },
-  backButton: {
-    padding: '10px 20px',
-    background: '#ff6666',
-    color: 'white',
-    border: 'none',
-    borderRadius: '5px',
-    cursor: 'pointer',
-    marginTop: '20px',
-    fontWeight: 'bold' as const
-  }
 };
