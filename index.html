@@ -3,1323 +3,1005 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>The Last Detective</title>
+<title>Mafia Mayhem</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0a0a0a;color:#e8e0d0;font-family:'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden}
-::-webkit-scrollbar{width:5px}
-::-webkit-scrollbar-track{background:#0a0a0a}
-::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+body{background:#0a0a0a;color:#e8e0d0;font-family:Georgia,serif;min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
 button{cursor:pointer;font-family:inherit}
-input{font-family:inherit}
-#app{min-height:100vh}
-
-/* TITLE */
-#title{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 20% 50%,rgba(139,0,0,.2) 0%,transparent 60%),radial-gradient(ellipse at 80% 50%,rgba(0,0,139,.1) 0%,transparent 60%),#0a0a0a;position:relative;overflow:hidden;padding:20px}
-.title-h1{font-size:clamp(50px,14vw,120px);font-weight:900;letter-spacing:6px;color:#e8e0d0;line-height:.9;text-shadow:0 0 60px rgba(139,0,0,.6),4px 4px 0 #8B0000;text-transform:uppercase}
-.title-sub{font-size:clamp(13px,2.5vw,17px);color:#a09080;font-style:italic;margin:16px 0 36px;line-height:1.6}
-.title-divider{width:min(400px,80%);height:3px;background:linear-gradient(90deg,transparent,#8B0000,#c0392b,#8B0000,transparent);margin:0 auto 24px}
-.city-skyline{position:absolute;bottom:0;left:0;right:0;height:160px;pointer-events:none}
-
+#app{min-height:100vh;display:flex;flex-direction:column}
+.mono{font-family:'Courier New',monospace}
 /* BUTTONS */
-.btn{padding:8px 16px;border:1px solid rgba(255,255,255,.12);border-radius:2px;cursor:pointer;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;transition:all .15s}
-.btn-red{background:#8B0000;color:#fff;border-color:#c0392b}
-.btn-red:hover{background:#a00000}
-.btn-blue{background:#1a3a5c;color:#fff;border-color:#2980b9}
-.btn-blue:hover{background:#1e4a70}
-.btn-green{background:#1a4a1a;color:#fff;border-color:#27ae60}
-.btn-green:hover{background:#1e5a1e}
-.btn-dark{background:#1a1a1a;color:#e8e0d0;border-color:#333}
-.btn-dark:hover{background:#222}
-.btn-gold{background:#b8860b;color:#fff;border-color:#f1c40f}
-.btn-gold:hover{background:#c9950c}
-.btn-big{padding:12px 28px;font-size:15px;letter-spacing:2px}
-.btn-xl{padding:16px 40px;font-size:18px;letter-spacing:3px;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
-
-/* TOP HUD */
-#hud{background:#111;border-bottom:2px solid #8B0000;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:50}
-.hud-name{font-size:15px;font-weight:700;letter-spacing:1px}
-.hud-level{font-size:10px;color:#8B0000;letter-spacing:1px}
-.bar-wrap{display:flex;flex-direction:column;gap:2px;min-width:130px}
-.bar-label{display:flex;justify-content:space-between;font-size:10px;color:#666;font-family:monospace}
-.bar-outer{background:#1a1a1a;height:7px;border-radius:2px;overflow:hidden}
-.bar-inner{height:100%;border-radius:2px;transition:width .3s}
-.hud-gold{margin-left:auto;font-size:15px;color:#c9a227;font-weight:700;font-family:monospace}
-.hud-gps{font-size:10px;color:#666;font-family:monospace}
-
-/* NAV */
-#nav{background:#080808;border-bottom:1px solid #1a1a1a;display:flex;overflow-x:auto;flex-shrink:0}
-.nav-tab{padding:10px 14px;background:transparent;color:#666;border:none;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
-.nav-tab.active{background:#8B0000;color:#fff;border-bottom-color:#c0392b}
-.nav-tab:hover:not(.active){color:#e8e0d0;background:rgba(139,0,0,.1)}
-.nav-link{padding:10px 13px;background:transparent;border:none;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;white-space:nowrap}
-
-/* CARDS */
-.card{background:#111;border:1px solid #1a1a1a;border-radius:4px;padding:14px}
-.card-red{border-left:3px solid #c0392b}
-.card-blue{border-left:3px solid #3498db}
-.card-gold{border-left:3px solid #f1c40f}
-.card-green{border-left:3px solid #27ae60}
-.card-purple{border-left:3px solid #9b59b6}
-.card-orange{border-left:3px solid #e67e22}
-.card-teal{border-left:3px solid #1abc9c}
-
-/* CHAPTER CARDS */
-.chap-card{background:#0d0d0d;border:2px solid #1a1a1a;border-radius:4px;overflow:hidden;transition:border-color .2s;cursor:pointer}
-.chap-card:hover{border-color:#8B0000}
-.chap-card.done{background:#0a140a;border-color:#27ae60}
-.chap-card.locked{opacity:.45;cursor:default}
-.chap-card.locked:hover{border-color:#1a1a1a}
-
+.btn{padding:9px 18px;border-radius:2px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:2px solid transparent;transition:all .15s;font-family:'Courier New',monospace;cursor:pointer}
+.btn-r{background:#8B0000;color:#fff;border-color:#c0392b}.btn-r:hover{background:#a00}
+.btn-d{background:#1a1a1a;color:#e8e0d0;border-color:#333}.btn-d:hover{background:#222}
+.btn-g{background:#0d2a0d;color:#27ae60;border-color:#27ae60}.btn-g:hover{background:#0f320f}
+.btn-gold{background:#7a5c00;color:#f1c40f;border-color:#f1c40f}
+.btn-b{padding:13px 30px;font-size:15px;letter-spacing:2px}
+.btn-xl{padding:16px 44px;font-size:18px;letter-spacing:3px;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+/* HUD */
+#hud{background:#111;border-bottom:2px solid #8B0000;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:50;flex-shrink:0}
+.hud-name{font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.hud-lv{font-size:10px;color:#8B0000;font-family:'Courier New',monospace;letter-spacing:1px}
+.hbar{display:flex;flex-direction:column;gap:2px;min-width:120px}
+.hbar-lbl{display:flex;justify-content:space-between;font-size:10px;color:#666;font-family:'Courier New',monospace}
+.bar-o{background:#1a1a1a;height:9px;border-radius:2px;overflow:hidden;border:1px solid #1a1a1a}
+.bar-i{height:100%;border-radius:2px;transition:width .4s ease}
+.hud-gold{margin-left:auto;font-size:14px;color:#c9a227;font-weight:700;font-family:'Courier New',monospace}
+/* STORY */
+#story-screen{min-height:100vh;display:flex;flex-direction:column;background:#0a0a0a}
+.story-hdr{background:#111;border-bottom:2px solid #8B0000;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0;flex-wrap:wrap}
+.story-area{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px;max-width:820px;margin:0 auto;width:100%}
+.scene-line{font-size:13px;color:#666;font-style:italic;font-family:'Courier New',monospace;border-left:3px solid #333;padding:8px 14px;line-height:1.7;animation:fi .4s}
+.dlg-box{background:#111;border:1px solid #222;border-radius:3px;overflow:hidden;animation:fi .4s}
+.spk{padding:7px 16px;font-size:11px;font-family:'Courier New',monospace;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:9px;border-bottom:1px solid #222}
+.spk-e{background:#1a0505;color:#c0392b}
+.spk-a{background:#051a05;color:#27ae60}
+.spk-p{background:#05051a;color:#3498db}
+.spk-n{background:#1a1400;color:#f39c12}
+.dlg-txt{padding:14px 18px;font-size:15px;line-height:1.8;color:#e8e0d0}
+.cursor{display:inline-block;width:2px;height:1em;background:#c0392b;margin-left:2px;animation:blink .7s infinite;vertical-align:text-bottom}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.choice{background:#0d0d0d;border:1px solid #333;color:#e8e0d0;padding:12px 18px;text-align:left;font-size:14px;border-radius:2px;transition:all .15s;cursor:pointer}
+.choice:hover{border-color:#c0392b;background:#1a0808}
 /* COMBAT */
-#combat{min-height:100vh;background:#0a0a0a;display:flex;flex-direction:column}
-.combat-arena{display:grid;grid-template-columns:1fr 1fr;flex:1;overflow:hidden}
-.fighter-panel{padding:14px;display:flex;flex-direction:column;gap:10px}
-.fighter-icon{font-size:44px;line-height:1}
-.fighter-name{font-size:16px;font-weight:700;letter-spacing:1px}
-.fighter-title{font-size:10px;color:#888;font-family:monospace}
-.skills-bar{background:#080808;border-top:2px solid #1a1a1a;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
-.skill-grid{display:flex;gap:5px;flex-wrap:wrap;overflow-y:auto;max-height:115px}
-.skill-btn{padding:7px 9px;min-width:75px;background:#111;border:1px solid #8B0000;color:#e8e0d0;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;border-radius:2px;transition:all .15s;text-align:center;position:relative}
-.skill-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 12px rgba(139,0,0,.4)}
-.skill-btn:disabled{background:#0d0d0d;border-color:#1a1a1a;color:#333;cursor:not-allowed}
-.skill-icon{font-size:16px;margin-bottom:2px}
-.skill-cd{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:18px;color:#c0392b;border-radius:2px}
-.log-panel{position:fixed;right:0;top:48px;bottom:185px;width:210px;background:rgba(8,8,8,.96);border-left:1px solid #1a1a1a;padding:8px;display:flex;flex-direction:column;z-index:10}
-.log-entry{font-size:10px;font-family:monospace;padding:2px 3px;border-bottom:1px solid #0d0d0d;animation:fadein .2s}
-.click-btn{margin-top:auto;padding:16px;background:rgba(139,0,0,.2);border:2px solid rgba(139,0,0,.5);color:#e8e0d0;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border-radius:4px;transition:all .12s;animation:pulse 2s infinite}
-.click-btn:hover{background:rgba(139,0,0,.35);border-color:rgba(192,57,43,.8)}
-.click-btn:active{transform:scale(.93)}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
-.overlay-box{background:#111;border:2px solid #27ae60;border-radius:4px;padding:28px 40px;text-align:center;max-width:420px;width:100%;animation:fadein .3s}
-.overlay-box.defeat{border-color:#8B0000;background:#1a0505}
-.overlay-title{font-size:28px;font-weight:900;letter-spacing:4px;margin-bottom:10px;text-transform:uppercase}
-
-/* SE badges */
-.se-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:2px;font-size:10px;font-family:monospace;margin:2px}
-
-/* GRID HELPERS */
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
-.grid-auto-sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-
-/* FLOAT DAMAGE */
-.float-dmg{position:fixed;pointer-events:none;font-size:22px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 6px rgba(0,0,0,.9);animation:floatup .9s ease-out forwards;z-index:300}
-
-/* ANIMATIONS */
-@keyframes floatup{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-60px) scale(.7);opacity:0}}
-@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-@keyframes shakex{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
-@keyframes comboglow{0%,100%{color:#f39c12}50%{color:#f1c40f;text-shadow:0 0 20px rgba(241,196,15,.9)}}
-@keyframes bossflicker{0%,100%{opacity:1}50%{opacity:.6}}
-@keyframes confetti{0%{top:-5%;opacity:1}100%{top:110%;opacity:.3}}
-.shake{animation:shakex .3s ease}
-
-/* RESPONSIVE */
-@media(max-width:640px){
-  .combat-arena{grid-template-columns:1fr}
-  .log-panel{display:none}
-  .skill-btn{min-width:65px}
-}
+#combat-screen{min-height:100vh;background:#0a0a0a;display:flex;flex-direction:column}
+.c-hdr{background:#111;border-bottom:2px solid #8B0000;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex-shrink:0}
+.phase-ban{padding:6px 16px;text-align:center;font-size:13px;font-style:italic;color:#c0392b;border-top:1px solid #8B0000;border-bottom:1px solid #8B0000;animation:flicker 1.5s infinite;flex-shrink:0}
+.arena{display:grid;grid-template-columns:1fr 64px 1fr;padding:16px;gap:0;flex:1;align-items:start}
+.fcard{background:#111;border:1px solid #222;border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.fcard.enemy-card{border-color:#4a0000}
+.big-ico{font-size:50px;text-align:center;line-height:1}
+.fname{font-size:16px;font-weight:900;letter-spacing:1px}
+.ftitle{font-size:10px;font-family:'Courier New',monospace;letter-spacing:2px;text-transform:uppercase;color:#888}
+.bwrap{display:flex;flex-direction:column;gap:3px}
+.blbl{display:flex;justify-content:space-between;font-size:11px;font-family:'Courier New',monospace;color:#666}
+.sg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.sbox{background:#0d0d0d;border:1px solid #111;padding:6px;text-align:center;border-radius:2px}
+.sv{font-size:15px;font-weight:700}.sl{font-size:8px;color:#555;font-family:'Courier New',monospace;letter-spacing:1px}
+.se-row{display:flex;gap:3px;flex-wrap:wrap;min-height:18px}
+.se-b{font-size:10px;padding:2px 6px;border-radius:2px;font-family:'Courier New',monospace;border:1px solid}
+.vsdiv{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6px}
+/* ACTIONS */
+.act-bar{background:#080808;border-top:2px solid #1a1a1a;padding:12px 14px;display:flex;flex-direction:column;gap:9px;flex-shrink:0}
+.tabs{display:flex;gap:5px}
+.atab{padding:6px 14px;background:#0d0d0d;border:1px solid #333;color:#666;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-family:'Courier New',monospace;border-radius:2px;transition:all .15s;cursor:pointer}
+.atab.on{background:#8B0000;border-color:#c0392b;color:#fff}
+.agrid{display:flex;gap:5px;flex-wrap:wrap}
+.abtn{padding:10px 11px;min-width:86px;background:#111;border:1px solid #8B0000;color:#e8e0d0;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-family:'Courier New',monospace;border-radius:2px;transition:all .15s;text-align:center;position:relative;cursor:pointer}
+.abtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 14px rgba(139,0,0,.4);background:#1a0808}
+.abtn:disabled{background:#0d0d0d;border-color:#111;color:#333;cursor:not-allowed}
+.ab-ico{font-size:17px;margin-bottom:3px;display:block}
+.ab-cd{font-size:8px;color:#555;margin-top:2px}
+.cd-ov{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:20px;color:#c0392b;border-radius:2px}
+.clog{background:#050505;border:1px solid #111;border-radius:2px;padding:9px;height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.ll{font-size:10px;font-family:'Courier New',monospace;padding:2px 3px;animation:fi .25s;border-radius:1px}
+/* OVERLAYS */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.obox{background:#111;border:2px solid;border-radius:4px;padding:28px 38px;text-align:center;max-width:440px;width:100%;animation:fi .35s}
+.obox.win{border-color:#27ae60}.obox.lose{border-color:#8B0000;background:#1a0505}
+.otitle{font-size:22px;font-weight:900;letter-spacing:4px;margin-bottom:8px;text-transform:uppercase}
+/* SHOP */
+.sg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.sitem{background:#111;border:1px solid #1a1a1a;border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:7px;transition:border-color .2s}
+.sitem.ok{border-color:#27ae60}.sitem.eq{border-color:#f1c40f;background:#1a1400}
+/* NOTIFS */
+.ns{position:fixed;top:14px;right:14px;z-index:400;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.notif{background:#111;border:1px solid #333;border-left:3px solid #8B0000;padding:8px 14px;font-size:12px;font-family:'Courier New',monospace;animation:fi .3s;border-radius:2px;max-width:260px}
+.fdmg{position:fixed;pointer-events:none;font-size:23px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,.9);animation:fup .95s ease-out forwards;z-index:500;font-family:'Courier New',monospace}
+/* TITLE */
+#title-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a0a0a;position:relative;overflow:hidden;text-align:center;padding:20px}
+.logo{font-size:clamp(52px,14vw,115px);font-weight:900;letter-spacing:4px;line-height:.9;text-transform:uppercase;color:#e8e0d0;text-shadow:3px 3px 0 #8B0000,7px 7px 0 rgba(139,0,0,.35)}
+/* ANIMS */
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fup{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-68px) scale(.6);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes confetti{from{top:-3%;opacity:1}to{top:108%;opacity:.2}}
+.shake{animation:shake .32s ease}
+@media(max-width:580px){.arena{grid-template-columns:1fr}.vsdiv{display:none}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div class="ns" id="ns"></div>
 <script>
-// ═══════════════════════════════════════════════════
-// SOUND ENGINE
-// ═══════════════════════════════════════════════════
+"use strict";
+// ══════════════════════════════════════════
+// AUDIO
+// ══════════════════════════════════════════
 let _ac=null;
 const AC=()=>{if(!_ac)try{_ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}return _ac};
-const tone=(f,t,d,v=.25,s=0)=>{const ac=AC();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type=t;o.frequency.setValueAtTime(f,ac.currentTime+s);g.gain.setValueAtTime(v,ac.currentTime+s);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+s+d);o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d)};
-const nz=(d,v=.15,s=0)=>{const ac=AC();if(!ac)return;const buf=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),dt=buf.getChannelData(0);for(let i=0;i<dt.length;i++)dt[i]=Math.random()*2-1;const src=ac.createBufferSource();src.buffer=buf;const g=ac.createGain();src.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(v,ac.currentTime+s);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+s+d);src.start(ac.currentTime+s)};
+const tn=(f,t,d,v=.2,s=0)=>{const ac=AC();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type=t;o.frequency.setValueAtTime(f,ac.currentTime+s);g.gain.setValueAtTime(v,ac.currentTime+s);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+s+d);o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d)};
+const nz=(d,v=.12)=>{const ac=AC();if(!ac)return;const b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),dt=b.getChannelData(0);for(let i=0;i<dt.length;i++)dt[i]=Math.random()*2-1;const src=ac.createBufferSource();src.buffer=b;const g=ac.createGain();src.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);src.start()};
 const SFX={
-  punch(){nz(.06,.2);tone(120,'square',.08,.15)},
-  hit(){nz(.08,.3);tone(80,'sawtooth',.1,.2)},
-  crit(){nz(.05,.25);tone(300,'square',.05,.3);tone(600,'square',.05,.2,.05)},
-  heal(){tone(523,'sine',.15,.2);tone(659,'sine',.15,.2,.1);tone(784,'sine',.2,.25,.2)},
-  levelup(){[261,329,392,523].forEach((f,i)=>tone(f,'triangle',.2,.3,i*.1))},
-  victory(){[392,523,659,784,1047].forEach((f,i)=>tone(f,'triangle',.25,.3,i*.11))},
-  defeat(){[300,250,200,150].forEach((f,i)=>tone(f,'sawtooth',.3,.28,i*.14))},
-  click(){tone(800,'square',.04,.08)},
-  coin(){tone(1047,'sine',.1,.18);tone(1319,'sine',.1,.13,.05)},
-  boss(){nz(.3,.4);tone(110,'sawtooth',.5,.38)},
-  dodge(){tone(880,'sine',.08,.14);tone(660,'sine',.08,.09,.06)},
-  clicker(){nz(.03,.14);tone(180+Math.random()*80,'square',.04,.09)},
-  unlock(){[523,659,784,1047].forEach((f,i)=>tone(f,'sine',.14,.22,i*.07))},
+  shoot(){nz(.05,.24);tn(170,'sawtooth',.07,.18);tn(85,'square',.1,.14,.04)},
+  hit(){nz(.09,.28);tn(72,'sawtooth',.12,.2)},
+  crit(){nz(.04,.26);tn(310,'square',.05,.28);tn(620,'square',.05,.2,.05)},
+  heal(){tn(523,'sine',.14,.18);tn(659,'sine',.14,.18,.1);tn(784,'sine',.18,.22,.2)},
+  lvup(){[261,329,392,523,659].forEach((f,i)=>tn(f,'triangle',.22,.26,i*.09))},
+  win(){[392,523,659,784,1047].forEach((f,i)=>tn(f,'triangle',.26,.28,i*.1))},
+  lose(){[290,230,180,130].forEach((f,i)=>tn(f,'sawtooth',.34,.26,i*.14))},
+  click(){tn(850,'square',.04,.07)},
+  coin(){tn(1047,'sine',.1,.16);tn(1319,'sine',.1,.12,.05)},
+  boss(){nz(.32,.4);tn(95,'sawtooth',.52,.36)},
+  dodge(){tn(880,'sine',.08,.14);tn(640,'sine',.08,.1,.06)},
+  txt(){tn(1100,'square',.022,.035)},
+  unlock(){[523,659,784,1047].forEach((f,i)=>tn(f,'sine',.14,.18,i*.07))},
 };
-const initAudio=()=>{const ac=AC();if(ac&&ac.state==='suspended')ac.resume()};
+const iA=()=>{const ac=AC();if(ac?.state==='suspended')ac.resume()};
 
-// ═══════════════════════════════════════════════════
-// DATA
-// ═══════════════════════════════════════════════════
+// ══════════════════════════════════════════
+// GAME DATA
+// ══════════════════════════════════════════
+const GUNS={
+  fists:   {id:'fists',  name:'Bare Fists',            icon:'👊',atk:0, crit:0,   sp:null,       desc:'Your own two hands.',                     price:0, free:true},
+  sat22:   {id:'sat22',  name:'.22 Saturday Special',  icon:'🔫',atk:6, crit:.02, sp:null,       desc:'Cheap and unreliable. Still a gun.',      price:80},
+  snub38:  {id:'snub38', name:'.38 Snub-Nose',          icon:'🔫',atk:13,crit:.04, sp:null,       desc:'Classic six-shooter. Fits in a pocket.',  price:200},
+  m1911:   {id:'m1911',  name:'M1911 Pistol',           icon:'🔫',atk:22,crit:.06, sp:null,       desc:'Military-grade semi-auto. Dependable.',   price:450},
+  sawdoff: {id:'sawdoff',name:'Sawn-Off Shotgun',       icon:'🔫',atk:36,crit:.02, sp:'blast',    desc:'One pull. Massive damage. Armor pierce.', price:900},
+  uzi:     {id:'uzi',    name:'Uzi SMG',                icon:'🔫',atk:17,crit:.07, sp:'burst2',   desc:'Fires twice each turn.',                  price:1200},
+  deagle:  {id:'deagle', name:'Desert Eagle .50',       icon:'🔫',atk:42,crit:.14, sp:null,       desc:'Enormous stopping power. Very high crit.',price:2500},
+  ak47:    {id:'ak47',   name:'AK-47',                  icon:'🔫',atk:30,crit:.05, sp:'burst3',   desc:'3-round burst. Soviet reliability.',      price:3800},
+  sniper:  {id:'sniper', name:'Dragunov Sniper',        icon:'🎯',atk:62,crit:.18, sp:'acrit',    desc:'Always crits. Long-range precision.',     price:6000},
+  minigun: {id:'minigun',name:'M134 Minigun',           icon:'🔫',atk:22,crit:.04, sp:'burst4',   desc:'4 shots per turn. Pure suppression.',     price:9000},
+  rpg:     {id:'rpg',    name:'RPG-7',                  icon:'💥',atk:95,crit:.08, sp:'blast',    desc:'Rocket launcher. Ignores most armor.',    price:16000},
+};
+const ARMOR={
+  street:   {id:'street',  name:'Street Clothes', icon:'👕',def:0, hp:0,  desc:'What you walked in with.',         price:0,free:true},
+  jacket:   {id:'jacket',  name:'Leather Jacket', icon:'🧥',def:5, hp:0,  desc:'+5 Defense.',                      price:120},
+  vest:     {id:'vest',    name:'Kevlar Vest',     icon:'🦺',def:13,hp:20, desc:'+13 Def +20 HP.',                  price:380},
+  tactical: {id:'tactical',name:'Tactical Armor', icon:'🪖',def:24,hp:45, desc:'+24 Def +45 HP.',                  price:1000},
+  military: {id:'military',name:'Military Plate', icon:'🛡️',def:40,hp:90, desc:'+40 Def +90 HP.',                  price:2800},
+  exo:      {id:'exo',     name:'Exo-Suit',        icon:'🤖',def:65,hp:180,desc:'+65 Def +180 HP. Experimental.',  price:9000},
+};
+const CONS={
+  bandage:    {id:'bandage',   name:'Bandage',       icon:'🩹',eff:'heal',   val:35, desc:'Restore 35 HP.',           price:15},
+  medkit:     {id:'medkit',    name:'Med Kit',        icon:'🏥',eff:'heal',   val:90, desc:'Restore 90 HP.',           price:40},
+  fullheal:   {id:'fullheal',  name:'Field Surgery',  icon:'⚕️',eff:'fullheal',      desc:'Fully restore HP.',         price:120},
+  adrenaline: {id:'adrenaline',name:'Adrenaline',     icon:'💉',eff:'atkbuf', val:18,dur:3,desc:'+18 Atk for 3 turns.',price:60},
+  smoke:      {id:'smoke',     name:'Smoke Grenade',  icon:'💨',eff:'dodge',  dur:1, desc:'Dodge next attack.',        price:45},
+  antidote:   {id:'antidote',  name:'Antidote',       icon:'🧪',eff:'cure',         desc:'Cures burn/poison.',         price:30},
+};
 const SKILLS={
-  punch:{id:'punch',name:'Street Jab',icon:'👊',desc:'Reliable punch.',type:'attack',dmg:1.0,cd:0,unlock:1},
-  dodge:{id:'dodge',name:'Quick Dodge',icon:'💨',desc:'70% dodge next hit.',type:'defense',effect:'dodge',chance:.7,cd:2,unlock:1},
-  focus:{id:'focus',name:'Focus',icon:'🎯',desc:'Next attack always crits.',type:'buff',effect:'focused',dur:1,cd:3,unlock:1},
-  haymaker:{id:'haymaker',name:'Haymaker',icon:'💥',desc:'2.5x damage.',type:'attack',dmg:2.5,cd:4,unlock:3},
-  smoke_bomb:{id:'smoke_bomb',name:'Smoke Bomb',icon:'🌫️',desc:'Stun 1 turn.',type:'special',effect:'stunned',dur:1,cd:5,unlock:4},
-  interrogate:{id:'interrogate',name:'Interrogate',icon:'🔍',desc:'-30% enemy defense for 3 turns.',type:'debuff',effect:'weakened',val:.3,dur:3,cd:4,unlock:5},
-  lead_pipe:{id:'lead_pipe',name:'Lead Pipe',icon:'🔧',desc:'1.8x + 25% stun.',type:'attack',dmg:1.8,bonus:'stun',bonusV:.25,cd:3,unlock:6},
-  shield:{id:'shield',name:'Bulletproof Vest',icon:'🛡️',desc:'Absorb next hit.',type:'defense',effect:'shielded',dur:1,cd:5,unlock:7},
-  heal:{id:'heal',name:'Second Wind',icon:'❤️',desc:'Heal 25% max HP.',type:'heal',pct:.25,cd:7,unlock:8},
-  sniper:{id:'sniper',name:'Sniper Shot',icon:'🔫',desc:'3.5x, always crits.',type:'attack',dmg:3.5,alwaysCrit:true,cd:6,unlock:9},
-  combo:{id:'combo',name:'Combo Strike',icon:'⚡',desc:'3 hits × 0.8x.',type:'multi',hits:3,dmg:.8,cd:4,unlock:10},
-  grenade:{id:'grenade',name:'Flash Grenade',icon:'💣',desc:'2x + blind 1 turn.',type:'attack',dmg:2.0,bonus:'blind',bonusDur:1,cd:5,unlock:12},
-  interrogation_room:{id:'interrogation_room',name:'Interrogation',icon:'🚨',desc:'4x. Needs 3 combo.',type:'attack',dmg:4.0,needsCombo:3,cd:6,unlock:15},
-  poison:{id:'poison',name:'Lethal Dose',icon:'💉',desc:'Poison: 15%/turn × 3.',type:'dot',effect:'poisoned',dotPct:.15,dur:3,cd:5,unlock:17},
-  final_stand:{id:'final_stand',name:'Final Stand',icon:'☠️',desc:'5x. HP < 30% only.',type:'attack',dmg:5.0,needsLowHp:true,cd:8,unlock:20},
+  headshot:   {id:'headshot',  name:'Headshot',    icon:'🎯',tp:'atk',  mult:2.2, cd:4,ul:3, desc:'2.2x + 40% stun.',  bon:'stun',bp:.4},
+  suppress:   {id:'suppress',  name:'Suppression', icon:'📢',tp:'deb',  eff:'sup',val:.4,dur:2,cd:4,ul:4,desc:'Cut enemy ATK 40% for 2 turns.'},
+  dodge_r:    {id:'dodge_r',   name:'Dodge Roll',  icon:'🤸',tp:'def',  ch:.85,   cd:3,ul:5, desc:'85% dodge next hit.'},
+  fullauto:   {id:'fullauto',  name:'Full Auto',   icon:'⚡',tp:'multi',hits:3,mult:.75,cd:5,ul:6,desc:'3 shots 0.75x each.'},
+  takedown:   {id:'takedown',  name:'Takedown',    icon:'💪',tp:'atk',  mult:1.8, cd:3,ul:7, desc:'1.8x + disarm.',    bon:'disarm',bp:1},
+  molotov:    {id:'molotov',   name:'Molotov',     icon:'🍾',tp:'dot',  eff:'burn',dpct:.12,dur:3,cd:5,ul:8,desc:'Burns 12% HP/turn x3.'},
+  interrogate:{id:'interrogate',name:'Interrogate',icon:'🔍',tp:'deb',  eff:'weak',val:.35,dur:3,cd:4,ul:9,desc:'-35% enemy DEF 3 turns.'},
+  flashbang:  {id:'flashbang', name:'Flashbang',   icon:'💡',tp:'spec', eff:'blind',dur:2, cd:5,ul:10,desc:'Blind enemy 2 turns.'},
+  secondwind: {id:'secondwind',name:'Second Wind', icon:'❤️',tp:'heal', pct:.30,  cd:6,ul:11,desc:'Heal 30% max HP.'},
+  spraypray:  {id:'spraypray', name:'Spray & Pray',icon:'🔫',tp:'multi',hits:5,mult:.55,cd:6,ul:14,desc:'5 shots 0.55x each.'},
+  execution:  {id:'execution', name:'Execution',   icon:'💀',tp:'atk',  mult:4.5, cd:7,ul:15,desc:'4.5x. Needs 4+ combo.',nc:4},
+  finalstand: {id:'finalstand',name:'Final Stand', icon:'☠️',tp:'atk',  mult:6.0, cd:9,ul:20,desc:'6x. HP below 25% only.',nlh:true},
 };
+const XP=[0,120,300,540,840,1200,1650,2200,2900,3700,4700,5900,7300,9000,11000,13500,16500,20000,24000,29000];
 
-const ITEMS={
-  bandage:{name:'Bandage',icon:'🩹',type:'consumable',effect:'heal',val:20,desc:'Restore 20 HP.',price:10},
-  medkit:{name:'Med Kit',icon:'🏥',type:'consumable',effect:'heal',val:60,desc:'Restore 60 HP.',price:30},
-  full_restore:{name:'Full Restore',icon:'💊',type:'consumable',effect:'fullheal',desc:'Fully restore HP.',price:80},
-  energy_drink:{name:'Energy Drink',icon:'⚡',type:'consumable',effect:'speed',val:5,dur:3,desc:'+5 Speed 3 turns.',price:25},
-  strength_pill:{name:'Adrenaline Shot',icon:'💪',type:'consumable',effect:'atkboost',val:10,dur:3,desc:'+10 Atk 3 turns.',price:45},
-  antidote:{name:'Antidote',icon:'🧪',type:'consumable',effect:'curepoison',desc:'Cure poison.',price:20},
-  smoke_pellet:{name:'Smoke Pellet',icon:'💨',type:'consumable',effect:'dodgenext',desc:'Dodge next hit.',price:35},
-  brass_knuckles:{name:'Brass Knuckles',icon:'👊',type:'weapon',atk:5,desc:'+5 Attack.',price:40},
-  pocket_knife:{name:'Pocket Knife',icon:'🔪',type:'weapon',atk:8,spd:2,desc:'+8 Atk +2 Spd.',price:55},
-  baton:{name:'Police Baton',icon:'🪓',type:'weapon',atk:10,desc:'+10 Attack.',price:70},
-  revolver:{name:"Don's Revolver",icon:'🔫',type:'weapon',atk:18,crit:.05,desc:'+18 Atk +5% Crit.',price:150},
-  volkov_pistol:{name:"Volkov's Pistol",icon:'🔫',type:'weapon',atk:28,desc:'+28 Attack.',price:350},
-  katana:{name:'Kurosawa Katana',icon:'⚔️',type:'weapon',atk:40,crit:.1,spd:5,desc:'+40 Atk +10% Crit.',price:500},
-  machete:{name:"El Diablo's Machete",icon:'🗡️',type:'weapon',atk:50,desc:'+50 Attack.',price:600},
-  leather_jacket:{name:'Leather Jacket',icon:'🧥',type:'armor',def:5,desc:'+5 Defense.',price:50},
-  kevlar:{name:'Kevlar Vest',icon:'🦺',type:'armor',def:12,desc:'+12 Defense.',price:120},
-  fedora:{name:'Detective Fedora',icon:'🎩',type:'armor',def:2,desc:'+2 Defense.',price:60},
-  jade:{name:'Jade Pendant',icon:'💚',type:'armor',def:8,hp:20,desc:'+8 Def +20 HP.',price:200},
-  comm_badge:{name:"Commissioner's Badge",icon:'🎖️',type:'armor',def:20,hp:50,desc:'+20 Def +50 HP.',price:700},
-  crown:{name:"Moretti's Crown",icon:'👑',type:'armor',def:30,hp:100,atk:15,desc:'+30 Def +100 HP +15 Atk.',price:9999},
-  medal:{name:'City Hero Medal',icon:'🏅',type:'special',desc:'You saved the city.',price:0},
-};
-const SHOP=['bandage','medkit','full_restore','energy_drink','strength_pill','leather_jacket','kevlar','brass_knuckles','pocket_knife','baton','antidote','smoke_pellet'];
+// ══════════════════════════════════════════
+// CHAPTERS — story + enemies + boss
+// ══════════════════════════════════════════
+const CH=[
+{id:1,name:'DEAD MAN\'S DEAL',sub:'The city bleeds from a thousand cuts.',col:'#8B0000',
+ intro:[
+  {t:'s',tx:'City of Redport, 1987. The mob runs everything — the docks, the numbers, the politicians. You\'re Marco Vitale, ex-cop turned freelance problem solver. Tonight, someone knocked on your door.'},
+  {t:'d',spk:'ROSA',sd:'a',ic:'👩',tx:'"Marco. They took my brother. The Mancini crew. He owes money he doesn\'t have — they\'re going to make an example of him."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Where are they holding him?"'},
+  {t:'d',spk:'ROSA',sd:'a',ic:'👩',tx:'"The warehouse on Fourth and Canal. Please, Marco. He\'s just a kid."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"I\'ll get him out. But Rosa — after this, he leaves the city for a week."'},
+  {t:'c',tx:'You load your piece and head for the warehouse.',cs:[{tx:'Move in fast and loud.'},{tx:'Scout the perimeter first.'}]},
+ ],
+ vict:[
+  {t:'d',spk:'ROSA',sd:'a',ic:'👩',tx:'"He\'s safe. Marco, I can\'t believe it. Thank you."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"The Mancinis will come back around. Get him out of the city."'},
+  {t:'d',spk:'ROSA',sd:'a',ic:'👩',tx:'"I found something in the warehouse. Papers. Names — politicians, a judge. There\'s someone above the Mancinis running all of this."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Give me the papers."'},
+ ],
+ enemies:[
+  {id:'t1',name:'Mancini Thug',icon:'🥊',hp:65,atk:10,def:3,xp:30,gold:15,lore:'Muscle for hire. Nothing personal.'},
+  {id:'t2',name:'Mancini Enforcer',icon:'🔫',hp:90,atk:14,def:5,xp:45,gold:22,lore:'Ten years in the game. Should have quit at five.'},
+ ],
+ boss:{id:'sal',name:'Salvatore Mancini',icon:'🎩',title:'Street Captain',hp:240,atk:18,def:8,xp:200,gold:80,lore:'Small fish with enormous ego.',
+  il:'"You made a big mistake coming here, pal."',p2hp:120,p2m:'"Fine — you want a fight?! FINE!"',dl:'"All right, all right! Just stop — I\'ll talk!"',drops:[{id:'snub38',c:1}]},
+ rew:{gold:100,skill:null}},
 
-const CHAPTERS=[
- {id:1,name:'Ch.I: Street Rats',sub:'The city\'s gutters run deep.',theme:'#8B0000',minLv:1,
-  story:'Petty thieves answer to Carlo \'Pockets\' Mancini. You\'ve tracked them to the east side. Time to knock.',
-  enemies:[
-   {id:'t1',name:'Alley Thug',icon:'🥊',hp:35,atk:8,def:2,xp:25,gold:8,lore:'A desperate man with a desperate fist.',drops:[{id:'bandage',c:.3}]},
-   {id:'t2',name:'Chain Wielder',icon:'⛓️',hp:45,atk:11,def:3,xp:35,gold:12,lore:'Loves his chain more than his mother.',drops:[]},
-   {id:'t3',name:'Knife Artist',icon:'🔪',hp:38,atk:14,def:1,xp:40,gold:15,lore:'Fast fingers, faster blades.',drops:[{id:'pocket_knife',c:.25}]},
-  ],
-  boss:{id:'carlo',name:"Carlo 'Pockets' Mancini",icon:'🎩',title:'Street Boss',hp:200,atk:18,def:8,xp:200,gold:80,lore:'Started as a pickpocket at 7. Now runs 12 blocks.',p2hp:100,p2msg:'"You think you can walk into MY neighborhood?!"',drops:[{id:'brass_knuckles',c:1}]},
-  reward:{gold:50,skill:null,item:'fedora'}},
+{id:2,name:'THE WATERFRONT',sub:'Follow the money. It leads to blood.',col:'#1a3a5c',
+ intro:[
+  {t:'s',tx:'The papers lead to the Redport docks — Marinelli family territory for three generations. They run contraband and cash through here every night.'},
+  {t:'d',spk:'RIZZO',sd:'n',ic:'🚬',tx:'"You want intel on the Marinellis? That\'ll cost you. Nothing\'s free on these docks."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"I\'ve got something better than money. One of your captains is talking to the feds. I know which one."'},
+  {t:'d',spk:'RIZZO',sd:'n',ic:'🚬',tx:'"...Tony Marinelli runs the docks personally tonight. Big weapons shipment. He\'ll be there."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Enough to start a war?"'},
+  {t:'d',spk:'RIZZO',sd:'n',ic:'🚬',tx:'"That\'s precisely the idea."'},
+ ],
+ vict:[
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"The shipment\'s at the bottom of the harbor. Talk."'},
+  {t:'d',spk:'TONY',sd:'e',ic:'🐟',tx:'"You don\'t know what you\'ve started. There\'s someone above all of us."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Give me a name."'},
+  {t:'d',spk:'TONY',sd:'e',ic:'🐟',tx:'"...Conti. Don Gennaro Conti. Knowing his name just made you a dead man."'},
+ ],
+ enemies:[
+  {id:'d1',name:'Dock Rat',icon:'⚓',hp:105,atk:15,def:6,xp:60,gold:26,lore:'Spent his life on these docks doing bad things.'},
+  {id:'d2',name:'Smuggler',icon:'📦',hp:130,atk:19,def:7,xp:78,gold:32,lore:'Knows what\'s in every crate.'},
+  {id:'d3',name:'Port Guard',icon:'🚢',hp:155,atk:21,def:10,xp:90,gold:38,lore:'Corrupt to the bone.'},
+ ],
+ boss:{id:'tony',name:"Tony 'The Fish' Marinelli",icon:'🐟',title:'Dock Kingpin',hp:400,atk:25,def:12,xp:380,gold:155,lore:'Runs the docks with an iron fist.',
+  il:'"No one touches my docks. No one who lives to tell it."',p2hp:200,p2m:'"You want a war?! I\'ll give you one!"',dl:'"All right — stop. I\'ll tell you about Conti."',drops:[{id:'snub38',c:1}]},
+ rew:{gold:155,skill:'headshot'}},
 
- {id:2,name:'Ch.II: The Waterfront',sub:'The docks smell of fish and blood.',theme:'#1a3a5c',minLv:3,
-  story:'The Marinelli family controls the docks. A shipment is coming in tonight. You\'re going to meet it.',
-  enemies:[
-   {id:'d1',name:'Dock Enforcer',icon:'⚓',hp:60,atk:13,def:5,xp:50,gold:18,lore:'Big enough to lift a container.',drops:[]},
-   {id:'d2',name:'Smuggler',icon:'📦',hp:55,atk:16,def:4,xp:55,gold:22,lore:'Knows every hidden compartment.',drops:[]},
-   {id:'d3',name:'Harbor Guard',icon:'🚢',hp:75,atk:15,def:8,xp:65,gold:25,lore:'Paid to look the other way.',drops:[]},
-   {id:'d4',name:'Marinelli Hitman',icon:'🎯',hp:80,atk:20,def:6,xp:80,gold:30,lore:'Flown in just for you.',drops:[]},
-  ],
-  boss:{id:'tony',name:"Tony 'The Fish' Marinelli",icon:'🐟',title:'Dock Kingpin',hp:320,atk:22,def:10,xp:380,gold:140,lore:'Three generations of Marinellis have owned these docks.',p2hp:160,p2msg:'"You have NO idea who you\'re messing with!"',drops:[]},
-  reward:{gold:100,skill:'haymaker',item:null}},
+{id:3,name:'LITTLE ITALY',sub:'Old loyalties die hard. But they do die.',col:'#5c1a1a',
+ intro:[
+  {t:'s',tx:'Don Gennaro Conti. Old money. His family built half this city and owns the other half. He runs the restaurant district as a front for loan-sharking and contract work.'},
+  {t:'d',spk:'CONSIGLIERE',sd:'e',ic:'📜',tx:'"Don Conti will see you now, Mr. Vitale. He has been expecting you."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"He was expecting me?"'},
+  {t:'d',spk:'DON CONTI',sd:'e',ic:'🎭',tx:'"Word travels fast. Sit. Eat. We will have a conversation — and then I am afraid I must have you killed."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"I appreciate the honesty."'},
+  {t:'d',spk:'DON CONTI',sd:'e',ic:'🎭',tx:'"You disrupted two of my operations in two weeks. The boy I could forgive. The docks — those weapons were spoken for."'},
+  {t:'c',tx:'What do you say to the Don?',cs:[{tx:'"Who ordered the weapons?"'},{tx:'"You\'re the one who\'s dead."'}]},
+ ],
+ vict:[
+  {t:'d',spk:'DON CONTI',sd:'e',ic:'🎭',tx:'"You are either very brave or very stupid."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"The weapons. Who were they for?"'},
+  {t:'d',spk:'DON CONTI',sd:'e',ic:'🎭',tx:'"The Volkov Bratva. Russians. New in town and buying everyone. But they answer to someone local — a man called The Architect."'},
+  {t:'d',spk:'DON CONTI',sd:'e',ic:'🎭',tx:'"No one knows his face. He designed the whole network. If you want to burn this city clean, you must find him."'},
+ ],
+ enemies:[
+  {id:'c1',name:'Restaurant Knife',icon:'🍽️',hp:165,atk:22,def:10,xp:90,gold:42,lore:'The kitchen staff here has a particular skill set.'},
+  {id:'c2',name:'Loan Shark',icon:'💰',hp:195,atk:27,def:12,xp:112,gold:50,lore:'Collects debts — and fingers.'},
+  {id:'c3',name:'Conti Soldier',icon:'🔫',hp:225,atk:31,def:14,xp:135,gold:58,lore:'Sworn to the family since birth.'},
+ ],
+ boss:{id:'don',name:'Don Gennaro Conti',icon:'🎭',title:'The Old Don',hp:580,atk:33,def:17,xp:560,gold:230,lore:'Seventy-two years old. Hands still steady.',
+  il:'"You come into my house and point a gun at me. Incredible."',p2hp:290,p2m:'"ENOUGH. Kill him."',dl:'"Find The Architect. He built the cage we are all trapped in."',drops:[{id:'m1911',c:1}]},
+ rew:{gold:230,skill:'suppress'}},
 
- {id:3,name:'Ch.III: Little Italy',sub:'The old neighborhood never forgets.',theme:'#5c1a1a',minLv:6,
-  story:'The Conti family runs loan-sharking out of the restaurant district. Target: Don Gennaro Conti.',
-  enemies:[
-   {id:'c1',name:'Waiter with a Knife',icon:'🍽️',hp:80,atk:18,def:7,xp:75,gold:28,lore:'Service with a stabbing.',drops:[]},
-   {id:'c2',name:'Loan Shark',icon:'💰',hp:90,atk:20,def:8,xp:85,gold:35,lore:'He collects debts — and fingers.',drops:[]},
-   {id:'c3',name:'Kitchen Guard',icon:'🔥',hp:100,atk:22,def:10,xp:95,gold:38,lore:'Burns are just seasoning.',drops:[]},
-   {id:'c4',name:'Consigliere',icon:'📜',hp:110,atk:25,def:12,xp:110,gold:45,lore:'The brains. Until now.',drops:[]},
-  ],
-  boss:{id:'don',name:'Don Gennaro Conti',icon:'🕵️',title:'Don of Little Italy',hp:480,atk:28,def:15,xp:550,gold:220,lore:'72 years old, hands steady as steel.',p2hp:240,p2msg:'"I survived two wars and the feds. You\'re nothing."',drops:[{id:'revolver',c:1}]},
-  reward:{gold:180,skill:'smoke_bomb',item:null}},
+{id:4,name:'THE CASINO',sub:'The house always wins. Until tonight.',col:'#2d1a5c',
+ intro:[
+  {t:'s',tx:'The Golden Ace Casino. A money laundering operation disguised as entertainment. Sonny Russo runs it for The Architect, washing millions every month.'},
+  {t:'d',spk:'DET. MILLS',sd:'a',ic:'🚔',tx:'"Marco. Russo is the key to the Architect. But half the force is on his payroll — I can\'t go in. You go in as a high roller. I cover the exits."'},
+  {t:'d',spk:'SONNY RUSSO',sd:'e',ic:'🎲',tx:'"Mr. Vitale! I heard you\'ve been asking around about me. How flattering."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Just a tourist."'},
+  {t:'d',spk:'SONNY RUSSO',sd:'e',ic:'🎲',tx:'"Of course. Security — escort our guest to the back room."'},
+ ],
+ vict:[
+  {t:'d',spk:'SONNY RUSSO',sd:'e',ic:'🎲',tx:'"The Architect — I wire money weekly through a cutout."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Who\'s the cutout?"'},
+  {t:'d',spk:'SONNY RUSSO',sd:'e',ic:'🎲',tx:'"Commissioner Black. He runs the transfers. Take him down, you find the account."'},
+  {t:'d',spk:'DET. MILLS',sd:'a',ic:'🚔',tx:'"Commissioner Black. Thirty-five years on the force... all of it dirty."'},
+ ],
+ enemies:[
+  {id:'ca1',name:'Casino Muscle',icon:'💪',hp:250,atk:31,def:15,xp:132,gold:62,lore:'Bouncer with no morals.'},
+  {id:'ca2',name:'Pit Boss',icon:'🎰',hp:290,atk:35,def:17,xp:155,gold:68,lore:'Manages the floor and the bodies.'},
+  {id:'ca3',name:'Armed Dealer',icon:'🃏',hp:270,atk:39,def:14,xp:165,gold:72,lore:'One hand on the cards, one on the gun.'},
+  {id:'ca4',name:'Underground Champ',icon:'🥋',hp:335,atk:41,def:19,xp:185,gold:80,lore:'Undefeated in 47 fights.'},
+ ],
+ boss:{id:'sonny',name:"Sonny 'Jackpot' Russo",icon:'🎲',title:'Casino King',hp:720,atk:39,def:21,xp:820,gold:335,lore:'Inherited the casino at 28. Tripled the laundering.',
+  il:'"The house always wins, detective. Always."',p2hp:360,p2m:'"You want to see what REAL losing looks like?!"',dl:'"Commissioner Black runs the transfers. Now get out."',drops:[{id:'sawdoff',c:1}]},
+ rew:{gold:335,skill:'dodge_r'}},
 
- {id:4,name:'Ch.IV: The Casino',sub:'Fortune favors the bold. Or the alive.',theme:'#2d1a5c',minLv:9,
-  story:'The Golden Ace Casino — money laundering, rigged games, underground fights. You\'re going in.',
-  enemies:[
-   {id:'ca1',name:'Pit Boss',icon:'🎰',hp:120,atk:24,def:12,xp:120,gold:50,lore:'He\'s seen every cheat. He\'s become one.',drops:[]},
-   {id:'ca2',name:'Casino Muscle',icon:'💪',hp:140,atk:26,def:15,xp:130,gold:55,lore:'500 pounds of persuasion.',drops:[]},
-   {id:'ca3',name:'Card Sharp',icon:'🃏',hp:110,atk:28,def:9,xp:125,gold:52,lore:'Cards sharper than your wit.',drops:[]},
-   {id:'ca4',name:'Armed Dealer',icon:'🎯',hp:130,atk:30,def:11,xp:140,gold:58,lore:'He deals in bullets now.',drops:[]},
-   {id:'ca5',name:'Underground Fighter',icon:'🥋',hp:160,atk:32,def:13,xp:160,gold:65,lore:'Undefeated in 47 fights. Tonight makes 48.',drops:[]},
-  ],
-  boss:{id:'sonny',name:"Sonny 'Jackpot' Russo",icon:'🎲',title:'Casino King',hp:650,atk:35,def:18,xp:800,gold:320,lore:'His laugh is as fake as his slot machine odds.',p2hp:325,p2msg:'"NOBODY beats the house! NOBODY!"',drops:[]},
-  reward:{gold:280,skill:'interrogate',item:null}},
+{id:5,name:'RED WINTER',sub:'Ice in the veins. Blood on the floor.',col:'#1a1a4a',
+ intro:[
+  {t:'s',tx:'The Volkov Bratva arrived from Moscow eight months ago. Viktor Volkov is methodical, ruthless — and currently holding three city councilmen hostage.'},
+  {t:'d',spk:'VOLKOV',sd:'e',ic:'❄️',tx:'"Mr. Vitale. I know what you have done to our business partners. I have three councilmen. Interfere — they die. One per hour."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Where are they, Viktor?"'},
+  {t:'d',spk:'VOLKOV',sd:'e',ic:'❄️',tx:'"Come find them. I will be waiting."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Then I won\'t waste any time."'},
+ ],
+ vict:[
+  {t:'d',spk:'VIKTOR VOLKOV',sd:'e',ic:'❄️',tx:'"You are... not what I expected."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"The Architect. Tell me what you know."'},
+  {t:'d',spk:'VIKTOR VOLKOV',sd:'e',ic:'❄️',tx:'"I only had a phone number and a location. The old Moretti estate. That is where the strings lead."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Moretti."'},
+  {t:'d',spk:'VIKTOR VOLKOV',sd:'e',ic:'❄️',tx:'"Salvatore Moretti. Commissioner Black enters the estate freely. He is your key."'},
+ ],
+ enemies:[
+  {id:'b1',name:'Bratva Soldier',icon:'🪖',hp:330,atk:39,def:18,xp:195,gold:88,lore:'Trained in Siberia. Deployed in Hell.'},
+  {id:'b2',name:'Ice Chemist',icon:'🧪',hp:310,atk:37,def:16,xp:205,gold:90,lore:'He makes things that shouldn\'t exist.'},
+  {id:'b3',name:'Sniper Nadia',icon:'🔭',hp:290,atk:58,def:10,xp:238,gold:98,lore:'She hasn\'t missed once. Not yet.'},
+  {id:'b4',name:'Captain Alexei',icon:'⭐',hp:390,atk:47,def:25,xp:265,gold:112,lore:'Volkov\'s right hand. Professional.'},
+ ],
+ boss:{id:'volkov',name:'Viktor Volkov',icon:'❄️',title:'Pakhan — Bratva',hp:980,atk:57,def:29,xp:1550,gold:680,lore:'15 years Soviet intelligence. 10 in a Siberian prison.',
+  il:'"Men like you are called martyrs in my country. Because they die for nothing."',p2hp:490,p2m:'"You want to die fighting? Fine. This is how we do it."',dl:'"The Moretti estate. Black is the key. Go. Finish this."',drops:[{id:'uzi',c:1}]},
+ rew:{gold:680,skill:'fullauto'}},
 
- {id:5,name:'Ch.V: Chinatown',sub:'Ancient shadows in a modern city.',theme:'#1a4a1a',minLv:12,
-  story:'The Jade Triad controls Chinatown. Dragon Li has connections everywhere — including the police.',
-  enemies:[
-   {id:'tr1',name:'Triad Soldier',icon:'🐉',hp:160,atk:30,def:14,xp:160,gold:65,lore:'Loyalty tattooed in dragon ink.',drops:[]},
-   {id:'tr2',name:'Street Herbalist',icon:'🌿',hp:140,atk:28,def:12,xp:150,gold:62,lore:'Her remedies are anything but healing.',drops:[{id:'antidote',c:.4}]},
-   {id:'tr3',name:'Jade Guard',icon:'💎',hp:200,atk:33,def:20,xp:190,gold:80,lore:'Harder than the jade he guards.',drops:[]},
-   {id:'tr4',name:'Shadow Assassin',icon:'🥷',hp:150,atk:40,def:8,xp:200,gold:85,lore:"You don't see her coming.",drops:[{id:'smoke_pellet',c:.3}]},
-   {id:'tr5',name:'Dragon Enforcer',icon:'🔥',hp:220,atk:38,def:16,xp:220,gold:90,lore:"The Dragon's right hand. Left too.",drops:[]},
-  ],
-  boss:{id:'dragon',name:'Dragon Li',icon:'🐲',title:'Master of the Jade Triad',hp:900,atk:44,def:22,xp:1100,gold:480,lore:'Born in Hong Kong, trained since age 4.',p2hp:450,p2msg:'"Suffer the dragon\'s wrath."',drops:[{id:'jade',c:1}]},
-  reward:{gold:400,skill:'lead_pipe',item:null}},
+{id:6,name:'CHINATOWN RISING',sub:'Ancient code. Modern blood.',col:'#1a4a1a',
+ intro:[
+  {t:'s',tx:'Dragon Li controls Chinatown and six precincts\' worth of police protection. He arrived from Hong Kong with nothing but a knife and a plan.'},
+  {t:'d',spk:'DRAGON LI',sd:'e',ic:'🐲',tx:'"Vitale. I have watched your progress with admiration. You dismantled the crude elements of this city\'s underworld. But The Architect still stands."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"And so do you."'},
+  {t:'d',spk:'DRAGON LI',sd:'e',ic:'🐲',tx:'"The Architect would control me too — but I refused. So he sent you here to remove me."'},
+  {t:'c',tx:'What\'s your answer?',cs:[{tx:'"He didn\'t send me. This is personal."'},{tx:'"Maybe. Doesn\'t change what happens next."'}]},
+ ],
+ vict:[
+  {t:'d',spk:'DRAGON LI',sd:'e',ic:'🐲',tx:'"Impressive." *slow breath* "His name is Moretti. Salvatore Moretti. He communicates through intermediaries only. The estate is a fortress."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Commissioner Black gets in freely."'},
+  {t:'d',spk:'DRAGON LI',sd:'e',ic:'🐲',tx:'"Then Black is your key. Take him. But know this — Moretti planned for you. He has always known you were coming."'},
+ ],
+ enemies:[
+  {id:'tr1',name:'Triad Soldier',icon:'🐉',hp:370,atk:43,def:21,xp:235,gold:102,lore:'Dragon ink covers every scar.'},
+  {id:'tr2',name:'Shadow Assassin',icon:'🥷',hp:330,atk:57,def:12,xp:265,gold:112,lore:'You won\'t see her until it\'s too late.'},
+  {id:'tr3',name:'Jade Enforcer',icon:'💎',hp:455,atk:47,def:29,xp:285,gold:122,lore:'Hard as the jade he\'s named for.'},
+  {id:'tr4',name:'Dragon\'s Fist',icon:'🔥',hp:415,atk:53,def:23,xp:308,gold:132,lore:'Li\'s personal guard. Never failed him.'},
+ ],
+ boss:{id:'dragon',name:'Dragon Li',icon:'🐲',title:'Master — Jade Triad',hp:1250,atk:62,def:31,xp:2100,gold:920,lore:'Trained since age 4. Never lost. Until tonight.',
+  il:'"I don\'t enjoy killing skilled men. But I will do what I must."',p2hp:625,p2m:'"You force me to stop holding back. That is your final mistake."',dl:'"Black is the key. End this."',drops:[{id:'deagle',c:1}]},
+ rew:{gold:920,skill:'takedown'}},
 
- {id:6,name:'Ch.VI: Red Winter',sub:'Cold as Siberia. Twice as deadly.',theme:'#1a1a4a',minLv:15,
-  story:'The Volkov Bratva arrived six months ago and started a war with everyone. Viktor Volkov holds a councilman hostage.',
-  enemies:[
-   {id:'b1',name:'Bratva Soldier',icon:'🪖',hp:200,atk:36,def:17,xp:200,gold:85,lore:'Former Spetsnaz. Very former.',drops:[]},
-   {id:'b2',name:'Ice Chemist',icon:'🧪',hp:180,atk:34,def:14,xp:210,gold:88,lore:'He creates things no one should.',drops:[]},
-   {id:'b3',name:'Enforcer Yuri',icon:'🧊',hp:260,atk:42,def:22,xp:240,gold:100,lore:'The Fridge. Obvious why.',drops:[]},
-   {id:'b4',name:'Sniper Nadia',icon:'🔭',hp:220,atk:50,def:10,xp:260,gold:110,lore:'She never misses. Until tonight.',drops:[]},
-   {id:'b5',name:'Captain Alexei',icon:'⭐',hp:300,atk:46,def:24,xp:290,gold:120,lore:"Volkov's most trusted. Trusted wrong.",drops:[]},
-  ],
-  boss:{id:'volkov',name:'Viktor Volkov',icon:'❄️',title:'Pakhan of the Bratva',hp:1200,atk:55,def:28,xp:1500,gold:650,lore:'10 years in a Siberian prison. It made him cold.',p2hp:600,p2msg:'"In Russia, even winter fears me."',drops:[{id:'volkov_pistol',c:1}]},
-  reward:{gold:600,skill:'shield',item:null}},
+{id:7,name:'CARTEL DE LA MUERTE',sub:'The desert comes to the city.',col:'#3a2a00',
+ intro:[
+  {t:'s',tx:'El Diablo\'s cartel turned three neighborhoods into war zones. Two cops dead. A dozen civilians. The feds look away because The Architect pays them to.'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"El Diablo. I know you can hear me."'},
+  {t:'d',spk:'EL DIABLO',sd:'e',ic:'😈',tx:'"Marco Vitale. The man who made the whole city afraid. I respect that."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"It ends tonight."'},
+  {t:'d',spk:'EL DIABLO',sd:'e',ic:'😈',tx:'"I\'ve been told that before. By better men. Their names are on crosses south of the border."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Add mine to the list. Let\'s go."'},
+ ],
+ vict:[
+  {t:'d',spk:'EL DIABLO',sd:'e',ic:'😈',tx:'*ragged breathing* "You\'re something else, Vitale."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Moretti. Did he ever contact you directly?"'},
+  {t:'d',spk:'EL DIABLO',sd:'e',ic:'😈',tx:'"Once. He said he\'d built this city for forty years. That we were all pieces on his board." *exhales* "Black first. Black opens the door."'},
+ ],
+ enemies:[
+  {id:'cr1',name:'Sicario',icon:'🌵',hp:430,atk:51,def:22,xp:305,gold:142,lore:'Born into the cartel. Never knew another life.'},
+  {id:'cr2',name:'El Halcón',icon:'🦅',hp:390,atk:62,def:16,xp:328,gold:150,lore:'Eyes like a hawk. Trigger like one too.'},
+  {id:'cr3',name:'Explosives Expert',icon:'💥',hp:470,atk:57,def:20,xp:358,gold:162,lore:'Never met a problem C4 couldn\'t solve.'},
+  {id:'cr4',name:'Cartel Captain',icon:'🎭',hp:535,atk:67,def:29,xp:398,gold:178,lore:'Ran 200 men. Lost them all tonight.'},
+ ],
+ boss:{id:'diablo',name:'El Diablo',icon:'😈',title:'Jefe — Cartel',hp:1650,atk:74,def:38,xp:2900,gold:1250,lore:'No one knows his real name. No one who asked has lived.',
+  il:'"I respect you. Which is why I\'ll kill you personally."',p2hp:825,p2m:'"NOW we stop playing games!"',dl:'"Black. Then Moretti. Finish it."',drops:[{id:'ak47',c:1}]},
+ rew:{gold:1250,skill:'molotov'}},
 
- {id:7,name:'Ch.VII: Rising Sun',sub:'Honor in crime. Crime in honor.',theme:'#4a1a1a',minLv:18,
-  story:'The Kurosawa Yakuza control the financial district. Oyabun Kenji has corrupted three judges.',
-  enemies:[
-   {id:'y1',name:'Yakuza Kobun',icon:'⚔️',hp:250,atk:44,def:20,xp:260,gold:110,lore:'Loyalty tattooed shoulder to ankle.',drops:[]},
-   {id:'y2',name:'Kunoichi',icon:'🌸',hp:220,atk:52,def:14,xp:280,gold:120,lore:'A flower with razor thorns.',drops:[]},
-   {id:'y3',name:'Sumo Guard',icon:'🏋️',hp:380,atk:48,def:35,xp:300,gold:130,lore:'Retired sumo. Un-retired violence.',drops:[]},
-   {id:'y4',name:'Tech Yakuza',icon:'💻',hp:280,atk:50,def:18,xp:310,gold:135,lore:'Old clan. New tools.',drops:[]},
-   {id:'y5',name:'Waka-gashira',icon:'🗡️',hp:420,atk:58,def:26,xp:360,gold:155,lore:'Second in command. First in kills.',drops:[]},
-  ],
-  boss:{id:'kenji',name:'Oyabun Kenji Kurosawa',icon:'⛩️',title:'Oyabun of Kurosawa-gumi',hp:1600,atk:65,def:32,xp:2000,gold:880,lore:'Sentenced to death in absentia in two countries.',p2hp:800,p2msg:'"You forced me to abandon restraint. Final mistake."',drops:[{id:'katana',c:1}]},
-  reward:{gold:800,skill:'sniper',item:null}},
+{id:8,name:'THE RISING SUN',sub:'Honor dies. The deal survives.',col:'#4a1a1a',
+ intro:[
+  {t:'s',tx:'Oyabun Kenji Kurosawa. Three judges in his pocket. Half the city council. The Yakuza arrived with silk gloves and left fingerprints in blood.'},
+  {t:'d',spk:'KENJI',sd:'e',ic:'⛩️',tx:'"Mr. Vitale. You dismantled the crude elements of this city. I respect that. But you are now in my district."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"One more stop before Moretti."'},
+  {t:'d',spk:'KENJI',sd:'e',ic:'⛩️',tx:'"Then we begin."'},
+ ],
+ vict:[
+  {t:'d',spk:'KENJI',sd:'e',ic:'⛩️',tx:'"I am beaten. Fairly." *bow* "Commissioner Black attends the estate every Thursday. Take him. Use him as your key."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"What do you know about Moretti himself?"'},
+  {t:'d',spk:'KENJI',sd:'e',ic:'⛩️',tx:'"He believes he owns this city. He is my grandfather\'s age — and he has never been wrong. Until tonight, perhaps."'},
+ ],
+ enemies:[
+  {id:'y1',name:'Yakuza Kobun',icon:'⚔️',hp:495,atk:60,def:27,xp:378,gold:168,lore:'Loyalty written in blood.'},
+  {id:'y2',name:'Kunoichi',icon:'🌸',hp:435,atk:74,def:18,xp:408,gold:182,lore:'A flower made of razors.'},
+  {id:'y3',name:'Sumo Guard',icon:'🏋️',hp:640,atk:64,def:46,xp:450,gold:202,lore:'Retired sumo. Very un-retired violence.'},
+  {id:'y4',name:'Waka-gashira',icon:'🗡️',hp:580,atk:77,def:34,xp:492,gold:225,lore:'Second in command. First in kills.'},
+ ],
+ boss:{id:'kenji',name:'Oyabun Kenji Kurosawa',icon:'⛩️',title:'Oyabun — Kurosawa-gumi',hp:2100,atk:83,def:42,xp:3600,gold:1900,lore:'Sentenced to death in two countries. Never touched.',
+  il:'"I haven\'t drawn this blade in seven years. You will be the last to see it."',p2hp:1050,p2m:'"You forced me to stop holding back. That is your fatal achievement."',dl:'"Commissioner Black. Thursday. The Moretti estate."',drops:[{id:'sniper',c:1}]},
+ rew:{gold:1900,skill:'interrogate'}},
 
- {id:8,name:'Ch.VIII: Cartel',sub:'Where the desert meets the gutter.',theme:'#3a2a00',minLv:21,
-  story:"El Diablo's cartel controls three neighborhoods. Two cops dead. One detective left. You.",
-  enemies:[
-   {id:'ca1',name:'Sicario',icon:'🌵',hp:300,atk:55,def:22,xp:320,gold:140,lore:'Born into the cartel. Never knew another life.',drops:[]},
-   {id:'ca2',name:'El Halcón',icon:'🦅',hp:280,atk:60,def:16,xp:340,gold:148,lore:'The lookout. Now looks like a problem.',drops:[]},
-   {id:'ca3',name:'Tunnel Rat',icon:'🐀',hp:260,atk:58,def:20,xp:330,gold:145,lore:'Knows every tunnel, every escape.',drops:[]},
-   {id:'ca4',name:'Explosives Expert',icon:'💥',hp:320,atk:65,def:18,xp:360,gold:158,lore:"Never met a problem he couldn't solve with C4.",drops:[]},
-   {id:'ca5',name:'Cartel Captain',icon:'🎭',hp:400,atk:70,def:30,xp:420,gold:175,lore:'Managed 200 men. Never lost a shipment. Until you.',drops:[]},
-  ],
-  boss:{id:'diablo',name:'El Diablo',icon:'😈',title:'Jefe del Cartel',hp:2000,atk:80,def:38,xp:2800,gold:1200,lore:"No one knows his real name. No one who asked has lived.",p2hp:1000,p2msg:'"NOW we play for real."',drops:[{id:'machete',c:1}]},
-  reward:{gold:1100,skill:'heal',item:null}},
+{id:9,name:'DIRTY BADGE',sub:'The law is the criminal.',col:'#0a0a2a',
+ intro:[
+  {t:'s',tx:'Commissioner Harlan Black. 35 years on the force. He tipped off every raid. Sold every witness. Funneled it all to The Architect.'},
+  {t:'d',spk:'DET. MILLS',sd:'a',ic:'🚔',tx:'"Marco. Two years building a file on Black. Every time I get close it disappears. We take him tonight — at the estate."'},
+  {t:'d',spk:'COMM. BLACK',sd:'e',ic:'🎖️',tx:'"Mr. Vitale. I thought you\'d be dead by now. I gave everyone permission to do it."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"And here I am."'},
+  {t:'d',spk:'COMM. BLACK',sd:'e',ic:'🎖️',tx:'"Indeed. If you want Moretti, you go through me and every man I have left."'},
+ ],
+ vict:[
+  {t:'d',spk:'COMM. BLACK',sd:'e',ic:'🎖️',tx:'"I built my career on that man\'s money. Thirty-five years..."'},
+  {t:'d',spk:'DET. MILLS',sd:'a',ic:'🚔',tx:'"Harlan Black — you are under arrest." *voice breaks* "You were my mentor."'},
+  {t:'d',spk:'COMM. BLACK',sd:'e',ic:'🎖️',tx:'"The east wing. He\'s in the study. He\'s been waiting for you, Marco. He planned for this. Even for you."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Let him plan."'},
+ ],
+ enemies:[
+  {id:'p1',name:'Corrupt Detective',icon:'🕵️',hp:575,atk:67,def:31,xp:468,gold:215,lore:'Career built on dirty money.'},
+  {id:'p2',name:'Dirty SWAT',icon:'🪖',hp:660,atk:77,def:44,xp:530,gold:245,lore:'Elite training. Zero loyalty.'},
+  {id:'p3',name:'Black\'s Sniper',icon:'🔭',hp:515,atk:91,def:14,xp:592,gold:265,lore:'Best shot in the department. Worst targets.'},
+  {id:'p4',name:'Chief of Corruption',icon:'⭐',hp:720,atk:82,def:40,xp:635,gold:285,lore:'Twenty years on the take.'},
+ ],
+ boss:{id:'black',name:'Commissioner Harlan Black',icon:'🎖️',title:'The Corrupt Commissioner',hp:2700,atk:93,def:50,xp:4700,gold:2300,lore:'35 years. Every dollar dirty. Every trust betrayed.',
+  il:'"I AM the law in this city. And you are a ghost I haven\'t erased yet."',p2hp:1350,p2m:'"I\'ll BURN everything before I let you reach him!"',dl:'"East wing. Study. He\'s waiting. He thinks this is all part of his plan."',drops:[{id:'minigun',c:1}]},
+ rew:{gold:2300,skill:'flashbang'}},
 
- {id:9,name:'Ch.IX: The Badge',sub:'The worst criminals wear blue.',theme:'#0a0a2a',minLv:24,
-  story:'Commissioner Harlan Black tipped off every raid. Sold every witness. This ends at police HQ.',
-  enemies:[
-   {id:'p1',name:'Dirty Cop',icon:'👮',hp:380,atk:66,def:28,xp:400,gold:175,lore:'Swore an oath, filed it away.',drops:[]},
-   {id:'p2',name:'Crooked Detective',icon:'🕵️',hp:360,atk:72,def:25,xp:420,gold:182,lore:'Investigates crimes he planned.',drops:[]},
-   {id:'p3',name:'SWAT Turncoat',icon:'🪖',hp:460,atk:78,def:38,xp:460,gold:200,lore:'Elite training. Corrupt soul.',drops:[]},
-   {id:'p4',name:'Chief of Corruption',icon:'⭐',hp:500,atk:82,def:35,xp:500,gold:220,lore:'Twenty years on the force. Twenty on the take.',drops:[]},
-  ],
-  boss:{id:'black',name:'Commissioner Harlan Black',icon:'🎖️',title:'The Corrupt Commissioner',hp:2500,atk:90,def:45,xp:3500,gold:1600,lore:'35 years on the force. Betrayed everyone who trusted him.',p2hp:1250,p2msg:'"You think you can ARREST ME?! I AM the law!"',drops:[{id:'comm_badge',c:1}]},
-  reward:{gold:1500,skill:'combo',item:null}},
-
- {id:10,name:'Ch.X: The Godfather',sub:'All roads lead here.',theme:'#111',minLv:27,
-  story:"Behind every mob — one man. Salvatore 'The Architect' Moretti. He's been watching you the whole time.",
-  enemies:[
-   {id:'e1',name:'Moretti Elite Guard',icon:'🕴️',hp:500,atk:85,def:40,xp:550,gold:240,lore:'Only the best protect the Architect.',drops:[]},
-   {id:'e2',name:'Shadow Operative',icon:'👤',hp:460,atk:95,def:30,xp:580,gold:255,lore:'Off the books. Off the grid.',drops:[]},
-   {id:'e3',name:'The Moretti Twins',icon:'👥',hp:600,atk:88,def:44,xp:620,gold:270,lore:'Two minds, one devastation.',drops:[]},
-   {id:'e4',name:'The Fixer',icon:'🔧',hp:550,atk:92,def:42,xp:600,gold:265,lore:"He fixes problems. You're the last one.",drops:[]},
-  ],
-  boss:{id:'moretti',name:"Salvatore 'The Architect' Moretti",icon:'👑',title:'Godfather of the City',hp:4000,atk:110,def:55,xp:6000,gold:3000,lore:"Never fired a gun in his life. He never had to.",p2hp:2000,p2msg:'"This game ends the same way — with me winning."',p3hp:800,p3msg:'"...Impossible. You\'re actually impossible."',drops:[{id:'crown',c:1},{id:'medal',c:1}]},
-  reward:{gold:5000,skill:'final_stand',item:'medal'}},
+{id:10,name:'THE ARCHITECT',sub:'The end of everything. Or the beginning.',col:'#111',
+ intro:[
+  {t:'s',tx:'The Moretti estate. A fortress built over forty years. Salvatore Moretti is seventy-two years old, immaculately dressed, and has been the invisible hand behind every crime in Redport for two generations.'},
+  {t:'d',spk:'MORETTI\'S GUARD',sd:'e',ic:'🕴️',tx:'"He said to let you through. All the way to the study."'},
+  {t:'d',spk:'SALVATORE MORETTI',sd:'e',ic:'👑',tx:'"Marco Vitale. I\'ve been watching your progress for months. Remarkable. Please — sit."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"I\'m not here to sit."'},
+  {t:'d',spk:'SALVATORE MORETTI',sd:'e',ic:'👑',tx:'"Then hear this first. Everything you\'ve done — dismantling my pieces — I planned it. They were becoming liabilities. You were my instrument of cleanup."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Who sent Rosa to my door?"'},
+  {t:'d',spk:'SALVATORE MORETTI',sd:'e',ic:'👑',tx:'"I did. Every step you took — I placed the next stone. You were never hunting me, Marco. You were working for me."'},
+  {t:'c',tx:'The truth hits like a bullet.',cs:[{tx:'"It doesn\'t matter. It ends now."'},{tx:'"Then you made one mistake — I\'m not done yet."'}]},
+ ],
+ vict:[
+  {t:'d',spk:'SALVATORE MORETTI',sd:'e',ic:'👑',tx:'*long silence* "Forty years. You dismantled it in... how long?"'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"About three months."'},
+  {t:'d',spk:'SALVATORE MORETTI',sd:'e',ic:'👑',tx:'"Magnificent. I planned for you — but not for what you\'d make me feel. Standing here at the end, I find I am... proud of you."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Save it for the judge."'},
+  {t:'d',spk:'DET. MILLS',sd:'a',ic:'🚔',tx:'"Salvatore Moretti — under arrest. For forty years of everything." *looks around* "My God, Marco. There are files here. The whole city\'s dirty history."'},
+  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Then start burning it clean."'},
+  {t:'s',tx:'The city of Redport. For the first time in forty years, the invisible strings go slack. The machine is broken. The Architect is in handcuffs. And Marco Vitale drives home alone, in the rain, wondering what comes next.'},
+  {t:'s',tx:'He doesn\'t have an answer yet. But for the first time in a long time — that feels like freedom.'},
+ ],
+ enemies:[
+  {id:'e1',name:'Moretti Elite',icon:'🕴️',hp:660,atk:82,def:40,xp:595,gold:265,lore:'The best money can buy.'},
+  {id:'e2',name:'The Fixer',icon:'🔧',hp:720,atk:90,def:44,xp:655,gold:290,lore:'Problems disappear when he shows up.'},
+  {id:'e3',name:'Shadow Operative',icon:'👤',hp:638,atk:97,def:31,xp:695,gold:308,lore:'Off the books. Off the grid.'},
+  {id:'e4',name:'The Moretti Twins',icon:'👥',hp:840,atk:87,def:48,xp:738,gold:328,lore:'Two minds. One devastation.'},
+ ],
+ boss:{id:'moretti',name:"Salvatore 'The Architect' Moretti",icon:'👑',title:'The Godfather',hp:5000,atk:108,def:58,xp:9000,gold:6000,lore:'Never fired a gun in forty years. He never had to.',
+  il:'"I bear you no malice. This is simply the end of the game. And in every game — the Architect wins."',
+  p2hp:2500,p2m:'"Extraordinary. But every extraordinary story ends the same way."',
+  p3hp:800,p3m:'"...I didn\'t plan for this. In forty years — I\'ve never had to improvise. This is new."',
+  dl:'"Checkmate. Well played, Marco. Well played indeed."',drops:[{id:'rpg',c:1}]},
+ rew:{gold:6000,skill:'finalstand'}},
 ];
 
-const INFORMANTS=[
-  {id:'rat',name:'Street Rat',icon:'🐀',gps:.5,cost:50,ch:1,desc:'Picks up loose change'},
-  {id:'docker',name:'Dock Worker',icon:'⚓',gps:1.2,cost:150,ch:2,desc:'Skims off smuggling runs'},
-  {id:'waiter',name:'Crooked Waiter',icon:'🍽️',gps:2.5,cost:400,ch:3,desc:'Pockets restaurant tips'},
-  {id:'dealer',name:'Card Dealer',icon:'🃏',gps:5,cost:1000,ch:4,desc:'Rigs the casino nightly'},
-  {id:'triad',name:'Triad Turncoat',icon:'🌿',gps:10,cost:2500,ch:5,desc:'Sells rival intel'},
-  {id:'bratva',name:'Bratva Defector',icon:'❄️',gps:20,cost:6000,ch:6,desc:'Taps Russian lines'},
-  {id:'yakuza',name:'Yakuza Whistleblower',icon:'⛩️',gps:40,cost:14000,ch:7,desc:'Leaks the clan ledger'},
-  {id:'sicario',name:'Turncoat Sicario',icon:'🌵',gps:80,cost:32000,ch:8,desc:'Cartel courier'},
-  {id:'cop',name:'Dirty Cop',icon:'🚔',gps:160,cost:70000,ch:9,desc:'Keeps you off the books'},
-  {id:'shadow',name:"Moretti's Shadow",icon:'👤',gps:350,cost:150000,ch:10,desc:"The Architect's spy"},
-];
-const CLICK_UPGRADES=[
-  {id:'knux',name:'Knuckleduster',icon:'👊',bonus:3,label:'+3/click',cost:80,max:10},
-  {id:'boots',name:'Steel-Toe Boots',icon:'👢',bonus:5,label:'+5/click',cost:250,max:8},
-  {id:'rage',name:'Rage Pills',icon:'💊',bonus:8,label:'+8/click',cost:700,max:6},
-  {id:'iron',name:'Iron Fist',icon:'🥊',bonus:15,label:'+15/click',cost:2000,max:5},
-  {id:'badge',name:'Detective Badge',icon:'🎖️',bonus:25,label:'+25/click',cost:6000,max:3},
-];
-const XP_TABLE=[0,100,250,450,700,1000,1400,1900,2500,3200,4000,5000,6200,7600,9200,11000,13000,15500,18500,22000,26000,31000,37000,44000,52000,61000,72000,85000,100000,120000];
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+const SK='mm_v3';
+let G=null;
 
-// ═══════════════════════════════════════════════════
-// GAME STATE
-// ═══════════════════════════════════════════════════
-const SAVE_KEY='ld_save_v5';
-let G={
-  phase:'title',
-  player:{name:'Vincent Cross',title:'The Last Detective',maxHp:100,hp:100,atk:12,def:5,spd:10,crit:.08,lv:1,xp:0,xpNext:100,gold:50,combo:0,skills:['punch','dodge','focus'],weapon:null,armor:null},
-  inv:{bandage:3,medkit:1,leather_jacket:1},
-  chapDone:[],bossDead:{},ach:[],informants:{},clickUpgrades:{},
-  stats:{wins:0,losses:0,dmgDealt:0,dmgTaken:0,goldEarned:0,maxCombo:0,noBoss:0,fastWins:0,clicks:0,minigames:0},
-  combat:null,enemy:null,notifications:[],
-};
-
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(G));}catch(e){}}
-function load(){try{const d=localStorage.getItem(SAVE_KEY);if(d){G={...JSON.parse(d),notifications:[]};return true;}}catch(e){}return false;}
-
-function getXpNext(lv){return lv<XP_TABLE.length?XP_TABLE[lv]:(lv*lv*80);}
-function getStats(){
-  let a=G.player.atk,d=G.player.def,s=G.player.spd,c=G.player.crit,h=G.player.maxHp;
-  if(G.player.weapon){const w=ITEMS[G.player.weapon];if(w){a+=(w.atk||0);s+=(w.spd||0);c+=(w.crit||0);}}
-  if(G.player.armor){const ar=ITEMS[G.player.armor];if(ar){d+=(ar.def||0);h+=(ar.hp||0);if(ar.atk)a+=ar.atk;}}
-  if(G.combat?.pse){
-    G.combat.pse.forEach(e=>{if(e.type==='atkboost')a+=e.val;if(e.type==='speed')s+=e.val;});
-  }
-  return{atk:a,def:d,spd:s,crit:c,maxHp:h};
+function newG(){
+  return{phase:'title',currentCh:0,chapsDone:[],
+   player:{name:'Marco Vitale',title:'Freelance Detective',maxHp:100,hp:100,baseAtk:14,baseDef:5,lv:1,xp:0,xpNext:120,gold:100,combo:0,skills:[],gun:'fists',armor:'street'},
+   inv:{bandage:3},stats:{wins:0,losses:0,dmgDealt:0,dmgTaken:0,goldEarned:0,maxCombo:0},
+   storyCh:0,storyStep:0,combat:null,enemy:null,combatQ:null};
 }
-function getClickPwr(){
-  let b=G.player.atk;
-  CLICK_UPGRADES.forEach(u=>{b+=(G.clickUpgrades[u.id]||0)*u.bonus;});
-  return b;
-}
-function calcDmg(atk,def,mult=1,always=false){
-  const base=Math.max(1,atk-Math.floor(def*.6));
-  const isCrit=always||Math.random()<.1;
-  return{dmg:Math.max(1,Math.round(base*mult*(isCrit?1.8:1)*(0.9+Math.random()*.2))),crit:isCrit};
-}
-function addSE(arr,fx){return[...(arr||[]).filter(x=>x.type!==fx.type),fx];}
-function tickSE(arr){return(arr||[]).map(e=>({...e,dur:e.dur-1})).filter(e=>e.dur>0);}
+function sv(){try{localStorage.setItem(SK,JSON.stringify(G));}catch(e){}}
+function ld(){try{const d=localStorage.getItem(SK);if(d){G=JSON.parse(d);return true;}}catch(e){}return false;}
 
-function notify(txt){G.notifications=[...G.notifications,{id:Date.now(),txt}];setTimeout(()=>{G.notifications=G.notifications.filter(n=>n.txt!==txt);render();},3000);}
-
-function levelUp(){
+// ══════════════════════════════════════════
+// ENGINE
+// ══════════════════════════════════════════
+function xpN(lv){return lv<XP.length?XP[lv]:lv*lv*100;}
+function pSt(){
+  const p=G.player;let a=p.baseAtk,d=p.baseDef,h=p.maxHp,c=.08+(GUNS[p.gun]?.crit||0);
+  const gu=GUNS[p.gun];if(gu)a+=gu.atk;
+  const ar=ARMOR[p.armor];if(ar){d+=ar.def;h+=ar.hp;}
+  if(G.combat?.pse)G.combat.pse.forEach(e=>{if(e.tp==='ab')a+=e.val;});
+  return{atk:a,def:d,hp:h,crit:c};
+}
+function doLvUp(){
   const msgs=[];
-  while(G.player.xp>=getXpNext(G.player.lv)){
-    G.player.xp-=getXpNext(G.player.lv);G.player.lv++;
-    G.player.maxHp+=15;G.player.hp=Math.min(G.player.hp+15,G.player.maxHp);
-    G.player.atk+=2;G.player.def+=1;G.player.spd+=1;
-    msgs.push(`⬆️ Level Up! Lv.${G.player.lv}!`);SFX.levelup();
-    Object.values(SKILLS).filter(s=>s.unlock===G.player.lv).forEach(s=>{
-      if(!G.player.skills.includes(s.id)){G.player.skills.push(s.id);msgs.push(`🔓 ${s.icon} ${s.name}!`);SFX.unlock();}
+  while(G.player.xp>=xpN(G.player.lv)){
+    G.player.xp-=xpN(G.player.lv);G.player.lv++;
+    G.player.maxHp+=18;G.player.hp=Math.min(G.player.hp+18,G.player.maxHp);
+    G.player.baseAtk+=2;G.player.baseDef+=1;
+    msgs.push(`⬆️ Level Up! Now Lv.${G.player.lv}!`);SFX.lvup();
+    Object.values(SKILLS).filter(s=>s.ul===G.player.lv&&!G.player.skills.includes(s.id)).forEach(s=>{
+      G.player.skills.push(s.id);msgs.push(`🔓 ${s.icon} ${s.name} unlocked!`);SFX.unlock();
     });
   }
-  G.player.xpNext=getXpNext(G.player.lv);
-  return msgs;
+  G.player.xpNext=xpN(G.player.lv);return msgs;
+}
+function addFX(arr,fx){return[...(arr||[]).filter(x=>x.tp!==fx.tp),fx];}
+function tickFX(arr){return(arr||[]).map(e=>({...e,dur:e.dur-1})).filter(e=>e.dur>0);}
+function cDmg(atk,def,mult=1,ac=false){
+  const b=Math.max(1,atk-Math.floor(def*.55));
+  const cr=ac||Math.random()<.1;
+  return{dmg:Math.max(1,Math.round(b*mult*(cr?1.9:1)*(.88+Math.random()*.24))),crit:cr};
 }
 
-function checkAch(){
-  const add=(id,cond)=>{if(!G.ach.includes(id)&&cond){G.ach.push(id);notify(`🏆 Achievement: ${id.replace(/_/g,' ')}`);}};
-  add('first_blood',G.stats.wins>=1);add('combo_king',G.stats.maxCombo>=5);
-  add('chapter_1',G.chapDone.includes(1));add('chapter_5',G.chapDone.includes(5));add('chapter_10',G.chapDone.includes(10));
-  add('millionaire',G.stats.goldEarned>=10000);add('level_10',G.player.lv>=10);add('level_20',G.player.lv>=20);add('level_30',G.player.lv>=30);
-  add('no_damage',G.stats.noBoss>=1);add('minigame_master',G.stats.minigames>=3);add('speedrun',G.stats.fastWins>=1);add('clicker',G.stats.clicks>=100);
-}
-
-// ═══════════════════════════════════════════════════
+// ══════════════════════════════════════════
 // COMBAT ENGINE
-// ═══════════════════════════════════════════════════
-function startCombat(chIdx,eIdx,isBoss){
-  const ch=CHAPTERS[chIdx];
-  const enemy=isBoss?{...ch.boss}:{...ch.enemies[eIdx]};
-  G.enemy={...enemy,maxHp:enemy.hp,se:[],p2active:false,p3active:false};
-  G.combat={phase:'player',log:[`⚔️ ${enemy.name} appears!`,`"${enemy.lore}"`],pse:[],isBoss,chIdx,cds:{},noDmg:true,turns:0,combo:0,xpGained:0,goldGained:0,drops:[]};
+// ══════════════════════════════════════════
+function startBattle(eData,isBoss,chIdx){
+  iA();
+  G.enemy={...eData,maxHp:eData.hp,hp:eData.hp,se:[],p2a:false,p3a:false};
+  G.combat={phase:'player',isBoss,chIdx,
+    log:[isBoss?`⚠️ BOSS FIGHT: ${eData.name}`:`⚔️ ${eData.name}!`,`"${eData.lore}"`],
+    pse:[],cds:{},noDmg:true,turns:0,combo:0,xpG:0,goldG:0};
+  if(isBoss&&eData.il)G.combat.log.push(`💬 ${eData.il}`);
   G.phase='combat';render();
 }
-
-function doClickAttack(){
-  initAudio();SFX.clicker();
-  const cp=getClickPwr();
-  G.enemy.hp=Math.max(0,G.enemy.hp-cp);
-  G.combat.log.push(`👊 Click: ${cp} dmg!`);
-  G.combat.combo++;G.stats.clicks++;G.stats.dmgDealt+=cp;
-  floatDmg(cp,'#ffd700','enemy');
-  if(G.enemy.hp<=0){enemyDied();return;}
-  render();
+function startChFight(ci){G.combatQ={ci,ei:0,boss:false};startBattle(CH[ci].enemies[0],false,ci);}
+function nextFight(){
+  const q=G.combatQ,ch=CH[q.ci];q.ei++;
+  if(q.ei<ch.enemies.length)startBattle(ch.enemies[q.ei],false,q.ci);
+  else{q.boss=true;startBattle(ch.boss,true,q.ci);}
 }
 
-function doSkill(id){
-  initAudio();SFX.click();
-  const sk=SKILLS[id];
-  if(!sk||G.combat.phase!=='player')return;
-  const cd=G.combat.cds[id]||0;
-  if(cd>0){logAdd(`⏳ ${sk.name} on cooldown.`);render();return;}
-  if(sk.needsCombo&&G.combat.combo<sk.needsCombo){logAdd(`❌ Need ${sk.needsCombo} combo.`);render();return;}
-  if(sk.needsLowHp&&G.player.hp>G.player.maxHp*.3){logAdd(`❌ Need HP < 30%.`);render();return;}
-
-  const ps=getStats();
-  const focused=G.combat.pse.find(e=>e.type==='focused');
-  if(focused)ps.crit=1;
-
-  // tick cooldowns
-  Object.keys(G.combat.cds).forEach(k=>{if(G.combat.cds[k]>0)G.combat.cds[k]--;});
-  G.combat.cds[id]=sk.cd;
-
-  let dealt=0;
-  if(sk.type==='attack'){
-    const wk=G.enemy.se?.find(e=>e.type==='weakened')?1.3:1;
-    const{dmg,crit}=calcDmg(ps.atk,G.enemy.def,sk.dmg,sk.alwaysCrit);
-    const fin=Math.round(dmg*wk);dealt=fin;
-    G.enemy.hp=Math.max(0,G.enemy.hp-fin);
-    logAdd(`${crit?'💥 CRIT! ':''}${sk.icon} ${sk.name}: ${fin} dmg`);
-    G.combat.combo++;
-    if(sk.bonus==='stun'&&Math.random()<sk.bonusV){G.enemy.se=addSE(G.enemy.se,{type:'stunned',dur:1});logAdd('😵 Stunned!');}
-    if(sk.bonus==='blind'){G.enemy.se=addSE(G.enemy.se,{type:'blinded',dur:sk.bonusDur||1});logAdd('👁️ Blinded!');}
-    floatDmg(fin,crit?'#f1c40f':'#ff6b6b','enemy');
-  }else if(sk.type==='multi'){
-    let tot=0;for(let i=0;i<sk.hits;i++){const{dmg}=calcDmg(ps.atk,G.enemy.def,sk.dmg);tot+=dmg;G.enemy.hp=Math.max(0,G.enemy.hp-dmg);}
-    dealt=tot;logAdd(`${sk.icon} ${sk.hits}× ${sk.name}: ${tot} dmg`);G.combat.combo+=sk.hits;floatDmg(tot,'#ff6b6b','enemy');
-  }else if(sk.type==='defense'){
-    if(sk.effect==='dodge')G.combat.pse=addSE(G.combat.pse,{type:'dodge',chance:sk.chance,dur:1});
-    else G.combat.pse=addSE(G.combat.pse,{type:'shielded',dur:1});
-    logAdd(`${sk.icon} ${sk.name} active!`);SFX.click();
-  }else if(sk.type==='buff'){
-    G.combat.pse=addSE(G.combat.pse,{type:sk.effect,dur:sk.dur});logAdd(`${sk.icon} ${sk.name}!`);
-  }else if(sk.type==='debuff'){
-    G.enemy.se=addSE(G.enemy.se,{type:sk.effect,val:sk.val,dur:sk.dur});logAdd(`${sk.icon} ${G.enemy.name} weakened!`);
-  }else if(sk.type==='special'){
-    G.enemy.se=addSE(G.enemy.se,{type:sk.effect,dur:sk.dur});logAdd(`${sk.icon} Stunned!`);SFX.stun&&SFX.stun();
-  }else if(sk.type==='heal'){
-    const hp=Math.round(G.player.maxHp*sk.pct);G.player.hp=Math.min(G.player.maxHp,G.player.hp+hp);
-    logAdd(`${sk.icon} +${hp} HP!`);SFX.heal();floatDmg('+'+hp,'#2ecc71','player');
-  }else if(sk.type==='dot'){
-    G.enemy.se=addSE(G.enemy.se,{type:sk.effect,dotPct:sk.dotPct,dur:sk.dur});logAdd(`${sk.icon} Poisoned!`);
+function act(type,id){
+  iA();
+  if(!G.combat||G.combat.phase!=='player')return;
+  const ps=pSt();let dealt=0;
+  if(type==='shoot'){
+    const gun=GUNS[G.player.gun],sp=gun?.sp;
+    if(sp==='burst2'||sp==='burst3'||sp==='burst4'){
+      const h=sp==='burst2'?2:sp==='burst3'?3:4;let tot=0;
+      for(let i=0;i<h;i++){
+        const wk=G.enemy.se?.find(e=>e.tp==='weak')?1+(G.enemy.se.find(e=>e.tp==='weak').val||0):1;
+        const{dmg}=cDmg(ps.atk,G.enemy.def,wk);tot+=dmg;G.enemy.hp=Math.max(0,G.enemy.hp-dmg);
+      }
+      dealt=tot;logA(`🔫 ${gun.name}: ${h}× burst — ${tot} dmg!`);G.combat.combo+=h;
+    }else if(sp==='blast'){
+      const{dmg,crit}=cDmg(ps.atk,G.enemy.def*.42,1.5);dealt=dmg;G.enemy.hp=Math.max(0,G.enemy.hp-dmg);
+      logA(`💥${crit?'CRIT! ':''}${gun.name}: ${dmg} dmg (BLAST)`);G.combat.combo++;if(crit)SFX.crit();
+    }else{
+      const wk=G.enemy.se?.find(e=>e.tp==='weak')?1+(G.enemy.se.find(e=>e.tp==='weak').val||0):1;
+      const{dmg,crit}=cDmg(ps.atk,G.enemy.def,wk,sp==='acrit');
+      dealt=dmg;G.enemy.hp=Math.max(0,G.enemy.hp-dmg);
+      logA(`🔫${crit?'💥CRIT! ':''}${gun.name}: ${dmg} dmg`);G.combat.combo++;if(crit)SFX.crit();
+    }
+    SFX.shoot();fdmg(dealt,dealt>60?'#f1c40f':'#ff6b6b','e');
+  }else if(type==='skill'){
+    const sk=SKILLS[id];if(!sk)return;
+    if((G.combat.cds[id]||0)>0){logA(`⏳ ${sk.name} still on cooldown.`);render();return;}
+    if(sk.nc&&G.combat.combo<sk.nc){logA(`❌ ${sk.name} needs ${sk.nc} combo.`);render();return;}
+    if(sk.nlh&&G.player.hp>G.player.maxHp*.25){logA(`❌ ${sk.name} needs HP below 25%.`);render();return;}
+    Object.keys(G.combat.cds).forEach(k=>{if(G.combat.cds[k]>0)G.combat.cds[k]--;});
+    G.combat.cds[id]=sk.cd;
+    if(sk.tp==='atk'){
+      const wk=G.enemy.se?.find(e=>e.tp==='weak')?1+(G.enemy.se.find(e=>e.tp==='weak').val||0):1;
+      const{dmg,crit}=cDmg(ps.atk,G.enemy.def,sk.mult*wk);dealt=dmg;G.enemy.hp=Math.max(0,G.enemy.hp-dmg);
+      logA(`${sk.icon}${crit?'💥CRIT! ':''}${sk.name}: ${dmg} dmg`);G.combat.combo++;if(crit)SFX.crit();
+      if(sk.bon==='stun'&&Math.random()<sk.bp){G.enemy.se=addFX(G.enemy.se,{tp:'stun',dur:1});logA('😵 Stunned!');}
+      if(sk.bon==='disarm'){G.enemy.se=addFX(G.enemy.se,{tp:'disarm',dur:1});logA('🔇 Disarmed!');}
+      SFX.shoot();fdmg(dealt,'#f1c40f','e');
+    }else if(sk.tp==='multi'){
+      let tot=0;for(let i=0;i<sk.hits;i++){const{dmg}=cDmg(ps.atk,G.enemy.def,sk.mult);tot+=dmg;G.enemy.hp=Math.max(0,G.enemy.hp-dmg);}
+      dealt=tot;logA(`${sk.icon}${sk.name}: ${sk.hits}× = ${tot} dmg`);G.combat.combo+=sk.hits;SFX.shoot();fdmg(tot,'#f39c12','e');
+    }else if(sk.tp==='def'){
+      G.combat.pse=addFX(G.combat.pse,{tp:'dodge',ch:sk.ch,dur:1});logA(`${sk.icon}${sk.name}: Ready!`);SFX.dodge();
+    }else if(sk.tp==='deb'){
+      G.enemy.se=addFX(G.enemy.se,{tp:sk.eff,val:sk.val,dur:sk.dur});logA(`${sk.icon}${sk.name}: Applied!`);
+    }else if(sk.tp==='spec'){
+      G.enemy.se=addFX(G.enemy.se,{tp:sk.eff,dur:sk.dur});logA(`${sk.icon}${sk.name}: ${sk.eff}!`);SFX.boss();
+    }else if(sk.tp==='heal'){
+      const a=Math.round(G.player.maxHp*sk.pct);G.player.hp=Math.min(G.player.maxHp,G.player.hp+a);
+      logA(`${sk.icon}${sk.name}: +${a} HP!`);SFX.heal();fdmg('+'+a,'#2ecc71','p');
+    }else if(sk.tp==='dot'){
+      G.enemy.se=addFX(G.enemy.se,{tp:sk.eff,dpct:sk.dpct,dur:sk.dur});logA(`${sk.icon}${sk.name}: Burning!`);
+    }
+  }else if(type==='item'){
+    const it=CONS[id];if(!it||!G.inv[id]||G.inv[id]<=0)return;
+    G.inv[id]--;if(!G.inv[id])delete G.inv[id];
+    if(it.eff==='heal'){G.player.hp=Math.min(G.player.maxHp,G.player.hp+it.val);logA(`${it.icon}+${it.val} HP`);SFX.heal();fdmg('+'+it.val,'#2ecc71','p');}
+    else if(it.eff==='fullheal'){G.player.hp=G.player.maxHp;logA(`${it.icon}Full HP!`);SFX.heal();}
+    else if(it.eff==='atkbuf'){G.combat.pse=addFX(G.combat.pse,{tp:'ab',val:it.val,dur:it.dur});logA(`${it.icon}+${it.val} ATK!`);}
+    else if(it.eff==='dodge'){G.combat.pse=addFX(G.combat.pse,{tp:'dodge',ch:1,dur:1});logA(`${it.icon}Dodge ready!`);}
+    else if(it.eff==='cure'){G.combat.pse=G.combat.pse.filter(e=>e.tp!=='burn');logA(`${it.icon}Cured!`);}
+    render();return;
   }
-
-  G.combat.pse=G.combat.pse.filter(e=>e.type!=='focused');
   G.stats.dmgDealt+=dealt;
-
-  if(G.enemy.hp<=0){enemyDied();return;}
-  enemyTurn();
+  if(G.enemy.hp<=0){eDied();return;}
+  eTurn();
 }
 
-function enemyTurn(){
+function eTurn(){
   const e=G.enemy;
-  if(e.p2hp&&e.hp<=e.p2hp&&!e.p2active){e.p2active=true;logAdd(`⚡ PHASE 2: ${e.p2msg||'Enraged!'}`);SFX.boss();}
-  if(e.p3hp&&e.hp<=e.p3hp&&!e.p3active){e.p3active=true;logAdd(`💀 FINAL PHASE: ${e.p3msg||'Desperate!'}`);SFX.boss();}
-  if(e.se?.find(x=>x.type==='stunned')){logAdd(`😵 ${e.name} is stunned!`);postEnemyTurn();return;}
-  if(e.se?.find(x=>x.type==='blinded')){logAdd(`👁️ ${e.name} misses!`);postEnemyTurn();return;}
-  let mult=1+(e.p2active?.3:0)+(e.p3active?.3:0)+((e.hp/e.maxHp<.3)?.2:0);
-  const isCrit=Math.random()<.1;
-  const dmg=Math.round(Math.max(1,e.atk-3)*(0.85+Math.random()*.3)*mult*(isCrit?1.5:1));
-  logAdd(isCrit?`💥 ${e.name} CRITS for ${dmg}!`:`${e.name} attacks for ${dmg}.`);
-  // check dodge/shield
-  const sh=G.combat.pse.find(x=>x.type==='shielded');
-  const dg=G.combat.pse.find(x=>x.type==='dodge');
-  if(sh){logAdd('🛡️ Shield blocks!');G.combat.pse=G.combat.pse.filter(x=>x.type!=='shielded');SFX.dodge();}
-  else if(dg&&Math.random()<dg.chance){logAdd('💨 Dodged!');G.combat.pse=G.combat.pse.filter(x=>x.type!=='dodge');SFX.dodge();}
+  if(e.p2hp&&e.hp<=e.p2hp&&!e.p2a){e.p2a=true;logA(`⚡ PHASE 2: ${e.p2m||'Enraged!'}`);SFX.boss();}
+  if(e.p3hp&&e.hp<=e.p3hp&&!e.p3a){e.p3a=true;logA(`💀 FINAL: ${e.p3m||'Last stand!'}`);SFX.boss();}
+  const dot=e.se?.find(x=>x.tp==='burn');
+  if(dot){const dd=Math.round(e.maxHp*dot.dpct);e.hp=Math.max(0,e.hp-dd);logA(`🔥${e.name}: ${dd} burn dmg!`);if(e.hp<=0){eDied();return;}}
+  if(e.se?.find(x=>x.tp==='stun')){logA(`😵${e.name} is stunned — can't move!`);postE();return;}
+  if(e.se?.find(x=>x.tp==='blind')){logA(`👁️${e.name} is blinded — misses!`);postE();return;}
+  if(e.se?.find(x=>x.tp==='disarm')){logA(`🔇${e.name} is disarmed — misses!`);postE();return;}
+  let m=1+(e.p2a?.3:0)+(e.p3a?.35:0)+((e.hp/e.maxHp<.3)?.2:0);
+  if(e.se?.find(x=>x.tp==='sup'))m*=.6;
+  const crit=Math.random()<.1;
+  const dmg=Math.round(Math.max(1,e.atk-2)*(.85+Math.random()*.3)*m*(crit?1.7:1));
+  logA(crit?`💥${e.name} CRITS for ${dmg}!`:`${e.name} attacks for ${dmg}.`);
+  const dg=G.combat.pse.find(x=>x.tp==='dodge');
+  if(dg&&Math.random()<dg.ch){logA('💨 You dodge!');G.combat.pse=G.combat.pse.filter(x=>x.tp!=='dodge');SFX.dodge();}
   else{
-    const ps=getStats();const red=Math.max(1,dmg-Math.floor(ps.def*.4));
-    G.player.hp=Math.max(0,G.player.hp-red);G.combat.noDmg=false;G.stats.dmgTaken+=red;
-    SFX.hit();floatDmg('-'+red,'#ff4444','player');
+    const ps=pSt();const r=Math.max(1,dmg-Math.floor(ps.def*.45));
+    G.player.hp=Math.max(0,G.player.hp-r);G.combat.noDmg=false;G.stats.dmgTaken+=r;
+    SFX.hit();fdmg('-'+r,'#ff4444','p');
+    const pp=document.getElementById('pp');if(pp){pp.classList.add('shake');setTimeout(()=>pp.classList.remove('shake'),320);}
   }
-  // dot on enemy
-  const dot=e.se?.find(x=>x.type==='poisoned');
-  if(dot){const dd=Math.round(e.maxHp*dot.dotPct);G.enemy.hp=Math.max(0,G.enemy.hp-dd);logAdd(`☠️ Poison: ${dd} dmg`);}
-  postEnemyTurn();
+  postE();
 }
-
-function postEnemyTurn(){
-  G.combat.pse=tickSE(G.combat.pse);
-  G.enemy.se=tickSE(G.enemy.se);
-  G.combat.turns++;G.combat.combo=G.combat.combo>0?G.combat.combo:0;
-  if(G.player.hp<=0){
-    logAdd('💀 Defeated...');G.combat.phase='defeat';G.stats.losses++;SFX.defeat();
-  }
+function postE(){
+  G.combat.pse=tickFX(G.combat.pse);G.enemy.se=tickFX(G.enemy.se);G.combat.turns++;
+  if(G.player.hp<=0){logA('💀 You\'ve been beaten down...');G.combat.phase='defeat';G.stats.losses++;SFX.lose();}
   render();
 }
-
-function enemyDied(){
-  const xp=G.enemy.xp||50,gold=G.enemy.gold||20;
-  logAdd(`🏆 ${G.enemy.name} DEFEATED!`);
-  G.player.xp+=xp;G.player.gold+=gold;G.stats.goldEarned+=gold;G.player.combo=0;
-  const msgs=levelUp();msgs.forEach(m=>logAdd(m));
-  // drops
-  (G.enemy.drops||[]).forEach(d=>{if(Math.random()<d.c){G.inv[d.id]=(G.inv[d.id]||0)+1;logAdd(`📦 ${ITEMS[d.id]?.name||d.id}`);}});
-  G.stats.wins++;
+function eDied(){
+  logA(`✅ ${G.enemy.name} is down!`);
+  G.player.xp+=G.enemy.xp;G.player.gold+=G.enemy.gold;G.stats.goldEarned+=G.enemy.gold;
   G.stats.maxCombo=Math.max(G.stats.maxCombo,G.combat.combo);
-  if(G.combat.noDmg&&G.combat.isBoss)G.stats.noBoss++;
-  if(G.combat.turns<5)G.stats.fastWins++;
-  G.combat.xpGained=xp;G.combat.goldGained=gold;G.combat.phase='victory';
-  if(G.combat.isBoss)G.bossDead[G.enemy.id]=true;
-  checkAch();SFX.victory();render();
+  if(G.enemy.drops)G.enemy.drops.forEach(d=>{
+    if(Math.random()<d.c){
+      const g=GUNS[d.id];if(g&&!G.player.gun===d.id)logA(`📦 Dropped: ${g.name}!`);
+    }
+  });
+  doLvUp().forEach(m=>logA(m));
+  G.stats.wins++;G.combat.xpG=G.enemy.xp;G.combat.goldG=G.enemy.gold;G.combat.phase='victory';
+  SFX.win();render();
+}
+function logA(m){if(G.combat)G.combat.log.push(m);}
+function fdmg(txt,col,side){
+  const el=document.createElement('div');el.className='fdmg';el.textContent=txt;el.style.color=col;
+  el.style.left=side==='e'?`${38+Math.random()*26}%`:`${5+Math.random()*20}%`;
+  el.style.top=`${22+Math.random()*30}%`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),960);
 }
 
-function logAdd(msg){G.combat&&G.combat.log.push(msg);}
-
-function useItem(id){
-  const item=ITEMS[id];if(!item||!G.inv[id]||G.inv[id]<=0)return;
-  G.inv[id]--;if(!G.inv[id])delete G.inv[id];
-  initAudio();
-  if(item.effect==='heal'){G.player.hp=Math.min(G.player.maxHp,G.player.hp+item.val);SFX.heal();if(G.combat)logAdd(`${item.icon} +${item.val} HP`);}
-  else if(item.effect==='fullheal'){G.player.hp=G.player.maxHp;SFX.heal();if(G.combat)logAdd(`${item.icon} Full HP!`);}
-  else if(item.effect==='curepoison'&&G.combat){G.combat.pse=G.combat.pse.filter(e=>e.type!=='poisoned');logAdd(`${item.icon} Poison cured!`);}
-  else if(item.effect==='dodgenext'&&G.combat){G.combat.pse=addSE(G.combat.pse,{type:'dodge',chance:1,dur:1});logAdd(`${item.icon} Next hit dodged!`);}
-  else if(item.effect==='atkboost'&&G.combat){G.combat.pse=addSE(G.combat.pse,{type:'atkboost',val:item.val,dur:item.dur});logAdd(`${item.icon} +${item.val} ATK!`);}
-  render();
+// ══════════════════════════════════════════
+// STORY ENGINE
+// ══════════════════════════════════════════
+let _ti=null;
+function advStory(){if(_ti)clearInterval(_ti);G.storyStep++;render();}
+function doChoice(){SFX.click();G.storyStep++;render();}
+function goFight(){SFX.click();startChFight(G.storyCh);}
+function afterVStory(){
+  SFX.click();
+  if(G.storyCh>=9){G.phase='win';render();}
+  else{G.currentCh=Math.min(9,G.storyCh+1);G.phase='map';ntf(`✅ Chapter ${G.storyCh+1} complete!`,'#27ae60');render();}
 }
 
-// ═══════════════════════════════════════════════════
-// FLOAT DAMAGE
-// ═══════════════════════════════════════════════════
-function floatDmg(text,color,side){
-  const el=document.createElement('div');
-  el.className='float-dmg';el.textContent=text;el.style.color=color;
-  const x=side==='enemy'?`${35+Math.random()*30}%`:`${5+Math.random()*20}%`;
-  const y=`${20+Math.random()*35}%`;
-  el.style.left=x;el.style.top=y;
-  document.body.appendChild(el);
-  setTimeout(()=>el.remove(),900);
-}
-
-// ═══════════════════════════════════════════════════
-// PASSIVE INCOME
-// ═══════════════════════════════════════════════════
-setInterval(()=>{
-  if(G.phase==='title')return;
-  let gps=0;INFORMANTS.forEach(i=>{gps+=(G.informants[i.id]||0)*i.gps;});
-  if(gps>0){G.player.gold+=gps/10;G.stats.goldEarned+=gps/10;
-    const hudGold=document.getElementById('hud-gold');
-    if(hudGold)hudGold.textContent=`💰 ${Math.floor(G.player.gold).toLocaleString()}`;
-  }
-},100);
-
-// ═══════════════════════════════════════════════════
-// RENDER ENGINE
-// ═══════════════════════════════════════════════════
-function setPhase(p){G.phase=p;render();}
-
+// ══════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════
+let aTab='skills',sTab='guns';
 function render(){
-  const app=document.getElementById('app');
-  if(G.phase==='title'){app.innerHTML=renderTitle();bindTitle();return;}
-  if(G.phase==='combat'){app.innerHTML=renderCombat();bindCombat();scrollLog();return;}
-  // HUD + NAV for all other screens
-  let content='';
-  if(G.phase==='map')content=renderMap();
-  else if(G.phase==='shop')content=renderShop();
-  else if(G.phase==='wanted')content=renderWanted();
-  else if(G.phase==='network')content=renderNetwork();
-  else if(G.phase==='minigame')content=renderMiniHub();
-  else if(G.phase==='victory')content=renderVictory();
-  else if(G.phase==='safe')content=renderSafe();
-  else if(G.phase==='cards')content=renderCards();
-  else if(G.phase==='chase')content=renderChase();
-  else if(G.phase==='shooter')content=renderShooter();
-  app.innerHTML=renderHUD()+renderNav()+`<div id="main-content">${content}</div>`+renderNotifs();
-  bindAll();
+  const a=document.getElementById('app');if(!a)return;
+  switch(G.phase){
+    case'title':a.innerHTML=rTitle();break;
+    case'story':case'vstory':a.innerHTML=rStory();bStory();break;
+    case'combat':a.innerHTML=rCombat();bCombat();break;
+    case'map':a.innerHTML=rHUD()+rMap();break;
+    case'shop':a.innerHTML=rHUD()+rShop();break;
+    case'win':a.innerHTML=rWin();break;
+  }
 }
 
-function renderHUD(){
-  const p=G.player;const hpPct=(p.hp/p.maxHp)*100;const xpPct=(p.xp/(p.xpNext||1))*100;
-  const hpColor=hpPct>50?'#27ae60':hpPct>25?'#f39c12':'#c0392b';
-  const gps=INFORMANTS.reduce((s,i)=>s+(G.informants[i.id]||0)*i.gps,0);
+// ── TITLE ────────────────────────────────
+function rTitle(){
+  const hs=!!localStorage.getItem(SK);
+  return`<div id="title-screen">
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(139,0,0,.025) 2px,rgba(139,0,0,.025) 4px);pointer-events:none"></div>
+  <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#8B0000,transparent)"></div>
+  <div style="font-size:clamp(10px,2vw,13px);letter-spacing:.45em;color:#8B0000;font-family:'Courier New',monospace;text-transform:uppercase;margin-bottom:14px">A Mob Story · Redport 1987</div>
+  <div class="logo">Mafia<br>Mayhem</div>
+  <div style="width:min(360px,78%);height:2px;background:linear-gradient(90deg,transparent,#8B0000,#c0392b,#8B0000,transparent);margin:18px auto"></div>
+  <p style="font-style:italic;color:#888;font-size:clamp(13px,2.5vw,17px);max-width:460px;line-height:1.75;margin-bottom:32px">"In this city, everyone works for someone.<br>The question is — who works for you?"</p>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-r btn-xl" onclick="iA();SFX.click();G=newG();G.phase='story';G.storyCh=0;G.storyStep=0;render()">🔍 NEW GAME</button>
+    ${hs?`<button class="btn btn-d btn-xl" onclick="iA();SFX.click();if(ld())render();else{G=newG();render()}">📁 CONTINUE</button>`:''}
+  </div>
+  <div style="position:absolute;bottom:18px;font-size:11px;font-family:'Courier New',monospace;color:#2a2a2a;letter-spacing:.2em">10 CHAPTERS · 11 GUNS · FULL STORY · TURN-BASED</div>
+  </div>`;
+}
+
+// ── STORY ────────────────────────────────
+function rStory(){
+  const isV=G.phase==='vstory';const ch=CH[G.storyCh];const beats=isV?ch.vict:ch.intro;const step=G.storyStep;
+  let h=`<div id="story-screen">
+  <div class="story-hdr">
+    <div style="font-size:11px;font-family:'Courier New',monospace;color:#555;letter-spacing:2px">CHAPTER ${G.storyCh+1} OF 10</div>
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#c0392b">${ch.name}</div>
+    <div style="font-size:13px;color:#888;font-style:italic;margin-left:auto">${ch.sub}</div>
+  </div>
+  <div class="story-area" id="sa">`;
+  for(let i=0;i<Math.min(step,beats.length);i++)h+=rBeat(beats[i],true);
+  if(step<beats.length)h+=rBeat(beats[step],false);
+  h+=`</div>`;
+  if(step<beats.length){
+    const b=beats[step];
+    if(b.t!=='c')h+=`<div style="padding:12px 22px;display:flex;justify-content:flex-end;flex-shrink:0"><button class="btn btn-r" onclick="advStory()">CONTINUE ›</button></div>`;
+  }else{
+    h+=`<div style="padding:12px 22px;display:flex;justify-content:flex-end;flex-shrink:0">
+      <button class="btn btn-r btn-b" onclick="${isV?'afterVStory()':'goFight()'}">
+        ${isV?(G.storyCh>=9?'🏆 EPILOGUE':`CHAPTER ${G.storyCh+2} ›`):'⚔️ BEGIN FIGHT'}
+      </button></div>`;
+  }
+  return h+`</div>`;
+}
+function rBeat(b,done){
+  if(b.t==='s')return`<div class="scene-line">[ ${b.tx} ]</div>`;
+  if(b.t==='d'){
+    const sc=b.sd==='e'?'spk-e':b.sd==='a'?'spk-a':b.sd==='p'?'spk-p':'spk-n';
+    return`<div class="dlg-box"><div class="spk ${sc}">${b.ic||'👤'} ${b.spk}</div>
+      <div class="dlg-txt">${done?b.tx:`<span id="ts"></span><span class="cursor"></span>`}</div></div>`;
+  }
+  if(b.t==='c')return`<div class="dlg-box"><div class="spk spk-n">📌 ${b.tx}</div>
+    <div class="dlg-txt"><div class="choices">${b.cs.map(c=>`<button class="choice" onclick="doChoice()">${c.tx}</button>`).join('')}</div></div></div>`;
+  return'';
+}
+function bStory(){
+  const isV=G.phase==='vstory';const ch=CH[G.storyCh];const beats=isV?ch.vict:ch.intro;const b=beats[G.storyStep];
+  if(!b||b.t!=='d')return;
+  const span=document.getElementById('ts');if(!span)return;
+  let i=0;const full=b.tx;
+  if(_ti)clearInterval(_ti);
+  _ti=setInterval(()=>{
+    if(i<full.length){span.textContent+=full[i];i++;if(i%3===0)SFX.txt();}
+    else{clearInterval(_ti);const c=span.parentElement?.querySelector('.cursor');if(c)c.remove();}
+  },26);
+  const sa=document.getElementById('sa');
+  if(sa)sa.onclick=()=>{if(i<full.length){clearInterval(_ti);span.textContent=full;i=full.length;const c=span.parentElement?.querySelector('.cursor');if(c)c.remove();}};
+  setTimeout(()=>{const s=document.getElementById('sa');if(s)s.scrollTop=s.scrollHeight;},80);
+}
+
+// ── HUD ──────────────────────────────────
+function rHUD(){
+  const p=G.player,ps=pSt();
+  const hp=(p.hp/ps.hp)*100,xp=(p.xp/p.xpNext)*100,hc=hp>55?'#27ae60':hp>28?'#f39c12':'#c0392b';
   return`<div id="hud">
-    <div><div class="hud-name">🕵️ ${p.name}</div><div class="hud-level">LV.${p.lv} ${p.title}</div></div>
-    <div class="bar-wrap"><div class="bar-label"><span style="color:#888">HP</span><span style="color:${hpPct<30?'#c0392b':'#888'}">${p.hp}/${p.maxHp}</span></div><div class="bar-outer"><div class="bar-inner" style="width:${hpPct}%;background:${hpColor}"></div></div></div>
-    <div class="bar-wrap"><div class="bar-label"><span style="color:#888">XP</span><span style="color:#9b59b6">${p.xp}/${p.xpNext}</span></div><div class="bar-outer"><div class="bar-inner" style="width:${xpPct}%;background:#9b59b6;box-shadow:0 0 5px rgba(155,89,182,.5)"></div></div></div>
-    <div class="hud-gold" id="hud-gold">💰 ${Math.floor(p.gold).toLocaleString()}${gps>0?`<div class="hud-gps">+${gps.toFixed(1)}/s</div>`:''}</div>
-    <button class="btn btn-blue" onclick="initAudio();SFX.coin();save();notify('💾 Saved!')">💾 SAVE</button>
+  <div><div class="hud-name">🕵️ ${p.name}</div><div class="hud-lv">LV.${p.lv} · ${p.title}</div></div>
+  <div class="hbar">
+    <div class="hbar-lbl"><span>HP</span><span style="color:${hp<30?'#c0392b':'inherit'}">${p.hp}/${ps.hp}</span></div>
+    <div class="bar-o"><div class="bar-i" style="width:${hp}%;background:${hc};box-shadow:0 0 6px ${hc}55"></div></div>
+  </div>
+  <div class="hbar">
+    <div class="hbar-lbl"><span style="color:#666">XP</span><span style="color:#9b59b6">${p.xp}/${p.xpNext}</span></div>
+    <div class="bar-o"><div class="bar-i" style="width:${xp}%;background:#9b59b6"></div></div>
+  </div>
+  <div style="font-size:11px;font-family:'Courier New',monospace;color:#888">🔫 ${GUNS[p.gun]?.name?.split(' ')[0]||'Fists'}</div>
+  <div class="hud-gold">💰 ${Math.floor(p.gold).toLocaleString()}</div>
+  <button class="btn btn-d" style="font-size:11px;padding:6px 11px" onclick="sv();ntf('💾 Game saved.','#27ae60')">SAVE</button>
+  <button class="btn btn-d" style="font-size:11px;padding:6px 11px" onclick="G.phase='shop';sTab='guns';render()">🛒 SHOP</button>
   </div>`;
 }
 
-function renderNav(){
-  const tabs=[['map','🗺️ CITY'],['stats','📊 STATS'],['gear','🎒 GEAR'],['skills','⚔️ SKILLS'],['feats','🏆 FEATS']];
-  const mapTabs=['map','stats','gear','skills','feats'];
-  const cur=mapTabs.includes(G.phase)?G.phase:'map';
-  return`<div id="nav">
-    ${tabs.map(([id,lbl])=>`<button class="nav-tab${cur===id?' active':''}" onclick="setPhase('${id}')">${lbl}</button>`).join('')}
-    <button class="nav-link" style="color:#c0392b" onclick="setPhase('wanted')">🚨 WANTED</button>
-    <button class="nav-link" style="color:#f39c12" onclick="setPhase('network')">🤝 NETWORK</button>
-    <button class="nav-link" style="color:#9b59b6" onclick="setPhase('minigame')">🎮 JOBS</button>
-    <button class="nav-link" style="color:#27ae60" onclick="setPhase('shop')">🛒 SHOP</button>
-  </div>`;
-}
-
-function renderNotifs(){
-  if(!G.notifications.length)return'';
-  return`<div style="position:fixed;top:14px;right:14px;z-index:1000;display:flex;flex-direction:column;gap:6px">
-    ${G.notifications.slice(-3).map(n=>`<div class="card" style="padding:9px 14px;font-size:12px;font-weight:600;letter-spacing:1px;animation:fadein .3s;cursor:pointer" onclick="G.notifications=G.notifications.filter(x=>x.id!==${n.id});render()">${n.txt}</div>`).join('')}
-  </div>`;
-}
-
-// ═══════════════════════════════════════════════════
-// MAP SCREEN
-// ═══════════════════════════════════════════════════
-function renderMap(){
-  const done=G.chapDone.length;
-  const prog=Math.round((done/10)*100);
-  return`<div style="padding:14px">
-    <div class="card" style="display:flex;gap:14px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
-      <div style="font-family:monospace;font-size:12px;color:#888">PROGRESS: <span style="color:#27ae60">${done}/10</span></div>
-      <div style="flex:1;background:#1a1a1a;height:6px;border-radius:2px;min-width:100px"><div style="width:${prog}%;height:100%;background:linear-gradient(90deg,#8B0000,#27ae60);border-radius:2px;transition:width .5s"></div></div>
-      <div style="font-size:11px;font-family:monospace;color:#555">${done===10?'🏆 CITY LIBERATED':`${10-done} chapters remain`}</div>
-    </div>
-    <div class="grid-auto">
-      ${CHAPTERS.map((ch,i)=>renderChapCard(ch,i)).join('')}
-    </div>
-  </div>`;
-}
-
-function renderChapCard(ch,i){
-  const done=G.chapDone.includes(i+1);const unlocked=G.player.lv>=ch.minLv;
-  return`<div class="chap-card${done?' done':''}${!unlocked?' locked':''}" onclick="toggleChap(${i})" id="chap-${i}">
-    <div style="padding:12px;display:flex;gap:10px;align-items:center">
-      <div style="width:4px;height:44px;background:${done?'#27ae60':ch.theme};border-radius:2px;flex-shrink:0"></div>
-      <div style="font-size:28px">${ch.boss.icon}</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:13px;font-weight:700;color:${done?'#27ae60':'#e8e0d0'}">${ch.name}</div>
-        <div style="font-size:11px;color:#666;font-family:monospace">${ch.sub}</div>
-      </div>
-      <div style="font-size:10px;padding:3px 8px;background:${done?'#27ae60':'#1a1a1a'};color:${done?'#000':'#888'};font-family:monospace;border-radius:2px;flex-shrink:0">${done?'✓':unlocked?'▶':`LV${ch.minLv}`}</div>
-    </div>
-    <div id="chap-exp-${i}" style="display:none;border-top:1px solid #1a1a1a;padding:12px">
-      <p style="font-style:italic;color:#888;font-size:12px;margin-bottom:10px;line-height:1.5">${ch.story}</p>
-      <div style="margin-bottom:8px">
-        <div style="font-size:11px;color:#555;font-family:monospace;margin-bottom:5px;letter-spacing:1px">ENEMIES</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap">
-          ${ch.enemies.map((e,ei)=>`<button class="btn btn-dark" style="font-size:11px;padding:3px 8px" onclick="event.stopPropagation();startCombat(${i},${ei},false)">${e.icon} ${e.name}</button>`).join('')}
+// ── MAP ──────────────────────────────────
+function rMap(){
+  const ci=G.currentCh,ch=CH[ci];
+  let h=`<div style="flex:1;padding:18px;max-width:820px;margin:0 auto;width:100%">
+  <div style="margin-bottom:22px">
+    <div style="font-size:10px;font-family:'Courier New',monospace;color:#555;letter-spacing:2px;margin-bottom:8px">CURRENT OBJECTIVE</div>
+    <div style="background:#111;border:1px solid #8B0000;border-left:4px solid #8B0000;padding:16px 20px;border-radius:3px">
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <div style="font-size:38px">${ch.boss.icon}</div>
+        <div>
+          <div style="font-size:10px;font-family:'Courier New',monospace;color:#555;letter-spacing:2px">CHAPTER ${ci+1} OF 10</div>
+          <div style="font-size:19px;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin:3px 0">${ch.name}</div>
+          <div style="font-size:13px;color:#888;font-style:italic">${ch.sub}</div>
+        </div>
+        <div style="margin-left:auto;display:flex;flex-direction:column;gap:7px">
+          <button class="btn btn-r btn-b" onclick="G.storyCh=${ci};G.storyStep=0;G.phase='story';render()">▶ STORY + FIGHT</button>
+          <button class="btn btn-d" style="font-size:12px" onclick="startChFight(${ci})">⚔️ SKIP TO FIGHT</button>
         </div>
       </div>
-      <button class="btn btn-red" style="width:100%;padding:9px;font-size:13px;letter-spacing:2px;background:${ch.theme}44;border-color:${ch.theme}88" onclick="event.stopPropagation();startCombat(${i},0,true)">⚔️ BOSS: ${ch.boss.name}</button>
-      ${done?'<div style="text-align:center;font-family:monospace;font-size:11px;color:#27ae60;margin-top:6px">✓ Complete</div>':''}
     </div>
   </div>`;
-}
 
-let expandedChap=null;
-function toggleChap(i){
-  if(G.player.lv<CHAPTERS[i].minLv)return;
-  const el=document.getElementById(`chap-exp-${i}`);
-  if(!el)return;
-  if(expandedChap===i){el.style.display='none';expandedChap=null;}
-  else{if(expandedChap!==null){const prev=document.getElementById(`chap-exp-${expandedChap}`);if(prev)prev.style.display='none';}el.style.display='block';expandedChap=i;}
-}
+  if(G.chapsDone.length>0){
+    h+=`<div style="margin-bottom:16px">
+      <div style="font-size:10px;font-family:'Courier New',monospace;color:#555;letter-spacing:2px;margin-bottom:8px">COMPLETED (${G.chapsDone.length}/10)</div>`;
+    G.chapsDone.slice().reverse().forEach(idx=>{
+      const c=CH[idx];
+      h+=`<div style="background:#0d1a0d;border:1px solid #1a3a1a;border-radius:3px;padding:9px 16px;display:flex;align-items:center;gap:12px;margin-bottom:6px;opacity:.75">
+        <div style="font-size:22px">${c.boss.icon}</div>
+        <div><div style="font-size:12px;font-weight:700;letter-spacing:1px">${c.name}</div><div style="font-size:11px;color:#555;font-family:'Courier New',monospace">${c.sub}</div></div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <div style="font-size:11px;color:#27ae60;font-family:'Courier New',monospace">✓ DONE</div>
+          <button class="btn btn-d" style="font-size:10px;padding:4px 10px" onclick="G.storyCh=${idx};G.storyStep=0;G.phase='story';render()">REPLAY</button>
+        </div>
+      </div>`;
+    });
+    h+=`</div>`;
+  }
 
-function renderStats(){
-  const ps=getStats();const gps=INFORMANTS.reduce((s,i)=>s+(G.informants[i.id]||0)*i.gps,0);
-  const stats=[['⚔️ Attack',ps.atk,'#c0392b'],['🛡️ Defense',ps.def,'#3498db'],['⚡ Speed',ps.spd,'#f39c12'],['💥 Crit',Math.round(ps.crit*100)+'%','#9b59b6'],['❤️ Max HP',ps.maxHp,'#e74c3c'],['👊 Click',getClickPwr(),'#e67e22'],['💰 Gold',Math.floor(G.player.gold).toLocaleString(),'#f1c40f'],['🤝 Gold/s',gps.toFixed(1),'#1abc9c']];
-  return`<div style="padding:14px;max-width:580px">
-    <div class="grid-2" style="margin-bottom:14px">
-      ${stats.map(([l,v,c])=>`<div class="card" style="border-left:3px solid ${c}"><div style="font-size:10px;color:#555;font-family:monospace;margin-bottom:3px">${l}</div><div style="font-size:20px;color:${c}">${v}</div></div>`).join('')}
+  const prog=Math.round((G.chapsDone.length/10)*100);
+  h+=`<div style="background:#111;border:1px solid #1a1a1a;border-radius:3px;padding:12px 16px">
+    <div style="display:flex;justify-content:space-between;font-family:'Courier New',monospace;font-size:10px;color:#555;margin-bottom:5px">
+      <span>CASE PROGRESS</span><span style="color:#27ae60">${G.chapsDone.length}/10 CHAPTERS</span>
     </div>
-    <div class="card">
-      <div style="font-size:12px;letter-spacing:2px;color:#555;margin-bottom:8px">RECORD</div>
-      ${[['Wins',G.stats.wins],['Losses',G.stats.losses],['Damage Dealt',G.stats.dmgDealt.toLocaleString()],['Total Clicks',G.stats.clicks.toLocaleString()],['Max Combo',G.stats.maxCombo],['Gold Earned',Math.floor(G.stats.goldEarned).toLocaleString()]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #0d0d0d;font-family:monospace;font-size:12px"><span style="color:#666">${l}</span><span>${v}</span></div>`).join('')}
+    <div class="bar-o" style="height:8px"><div class="bar-i" style="width:${prog}%;background:linear-gradient(90deg,#8B0000,#c0392b)"></div></div>
+  </div></div>`;
+  return h;
+}
+
+// ── COMBAT ───────────────────────────────
+const SIC={stun:'😵',blind:'👁️',weak:'📉',burn:'🔥',sup:'📢',disarm:'🔇',ab:'💪',dodge:'💨'};
+const SCC={stun:'#e67e22',blind:'#9b59b6',weak:'#c0392b',burn:'#e74c3c',sup:'#3498db',disarm:'#f39c12',ab:'#e74c3c',dodge:'#1abc9c'};
+function rSE(arr){return(arr||[]).map(e=>{const c=SCC[e.tp]||'#888';return`<span class="se-b" style="color:${c};border-color:${c}22;background:${c}11">${SIC[e.tp]||'?'} ${e.tp}${e.dur?` (${e.dur})`:''}</span>`;}).join('');}
+
+function rCombat(){
+  const p=G.player,e=G.enemy,cs=G.combat;if(!e||!cs)return'';
+  const ps=pSt();
+  const hpP=Math.max(0,(p.hp/ps.hp)*100),ehpP=Math.max(0,(e.hp/e.maxHp)*100);
+  const hc=hpP>55?'#27ae60':hpP>28?'#f39c12':'#c0392b';const ec=ehpP<30?'#8B0000':ehpP<60?'#e67e22':'#c0392b';
+  const ch=CH[cs.chIdx];const combo=cs.combo||0;
+  let ov='';if(cs.phase==='victory')ov=rVOv();else if(cs.phase==='defeat')ov=rDOv();
+  return`<div id="combat-screen">
+  <div class="c-hdr">
+    <div style="font-size:11px;font-family:'Courier New',monospace;letter-spacing:2px;color:${cs.isBoss?'#c0392b':'#666'}">${cs.isBoss?'⚠️ BOSS':'⚔️ FIGHT'} — CH.${cs.chIdx+1} — TURN ${cs.turns+1}</div>
+    ${combo>0?`<div style="font-size:14px;font-weight:700;color:${combo>=4?'#f1c40f':'#f39c12'};font-family:'Courier New',monospace">⚡ COMBO ×${combo}</div>`:''}
+    <div style="margin-left:auto;font-family:'Courier New',monospace;font-size:13px;color:#c9a227;font-weight:700">💰 ${Math.floor(p.gold).toLocaleString()}</div>
+  </div>
+  ${e.p2a&&!e.p3a?`<div class="phase-ban">⚡ PHASE 2 — ${e.p2m||''}</div>`:''}
+  ${e.p3a?`<div class="phase-ban" style="color:#e67e22;border-color:#e67e22">💀 FINAL PHASE — ${e.p3m||''}</div>`:''}
+  <div class="arena">
+    <div class="fcard" id="pp">
+      <div style="display:flex;gap:11px;align-items:center"><div class="big-ico">🕵️</div>
+        <div><div class="fname">${p.name}</div><div class="ftitle">LV.${p.lv} — ${p.title}</div></div></div>
+      <div class="bwrap"><div class="blbl"><span>HP</span><span style="color:${hpP<30?'#c0392b':'inherit'}">${p.hp}/${ps.hp}</span></div>
+        <div class="bar-o"><div class="bar-i" style="width:${hpP}%;background:${hc};box-shadow:0 0 7px ${hc}55"></div></div></div>
+      <div class="sg">${[['⚔️','ATK',ps.atk],['🛡️','DEF',ps.def],['🔫',GUNS[p.gun]?.name?.split(' ')[0]||'Fists',GUNS[p.gun]?.atk||0]].map(([ic,lb,v])=>`<div class="sbox"><div class="sv">${v}</div><div class="sl">${lb}</div></div>`).join('')}</div>
+      <div class="se-row">${rSE(cs.pse)}</div>
     </div>
-  </div>`;
-}
-
-function renderGear(){
-  const entries=Object.entries(G.inv).filter(([,q])=>q>0);
-  return`<div style="padding:14px">
-    <div style="font-family:monospace;font-size:11px;color:#555;margin-bottom:10px">EQUIPPED: ${G.player.weapon?`🔫 ${ITEMS[G.player.weapon]?.name}`:'🔫 None'} | ${G.player.armor?`🦺 ${ITEMS[G.player.armor]?.name}`:'🦺 None'}</div>
-    <div class="grid-auto">
-      ${entries.map(([id,qty])=>{const item=ITEMS[id];if(!item)return'';const eq=G.player.weapon===id||G.player.armor===id;
-      return`<div class="card${eq?' card-green':''}">
-        <div style="font-size:26px;margin-bottom:5px">${item.icon}</div>
-        <div style="font-size:13px;font-weight:700">${item.name}${qty>1?` <span style="color:#888;font-size:11px">×${qty}</span>`:''}</div>
-        <div style="font-size:10px;color:#666;font-family:monospace;margin:4px 0 8px;line-height:1.4">${item.desc}</div>
-        ${(item.type==='weapon'||item.type==='armor')?`<button class="btn ${eq?'btn-green':'btn-dark'}" style="width:100%;font-size:11px" onclick="equipItem('${id}')">${eq?'✓ EQUIPPED':'EQUIP'}</button>`:''}
-        ${item.type==='consumable'?`<button class="btn btn-dark" style="width:100%;font-size:11px" onclick="useItem('${id}');render()">USE</button>`:''}
-      </div>`;}).join('')}
-      ${!entries.length?'<div style="color:#333;font-family:monospace;font-size:13px;padding:20px">Empty. Visit the shop!</div>':''}
+    <div class="vsdiv">
+      <div style="font-size:26px;font-weight:900;color:#8B0000">VS</div>
+      <div style="width:2px;height:50px;background:linear-gradient(180deg,transparent,#8B0000,transparent);margin:7px auto"></div>
+      <div style="font-size:9px;color:#555;font-family:'Courier New',monospace;letter-spacing:2px;text-align:center">TURN<br>${cs.turns+1}</div>
     </div>
-  </div>`;
-}
-
-function equipItem(id){
-  const item=ITEMS[id];if(!item)return;
-  if(item.type==='weapon')G.player.weapon=G.player.weapon===id?null:id;
-  if(item.type==='armor')G.player.armor=G.player.armor===id?null:id;
-  render();
-}
-
-function renderSkillsTab(){
-  return`<div style="padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px">
-    ${Object.values(SKILLS).map(sk=>{const owned=G.player.skills.includes(sk.id);return`<div class="card" style="border:1px solid ${owned?'#8B0000':'#1a1a1a'};opacity:${owned?1:.4}">
-      <div style="display:flex;gap:10px;align-items:flex-start">
-        <div style="font-size:26px;line-height:1">${sk.icon}</div>
-        <div style="flex:1"><div style="font-size:13px;font-weight:700;color:${owned?'#e8e0d0':'#555'}">${sk.name}</div>
-        <div style="font-size:10px;color:#666;font-family:monospace;margin-top:3px;line-height:1.4">${sk.desc}</div>
-        <div style="font-size:9px;color:${owned?'#8B0000':'#333'};font-family:monospace;margin-top:5px">${owned?`✓ UNLOCKED · CD:${sk.cd||'None'}`:`🔒 Lv.${sk.unlock}`}</div></div>
-      </div>
-    </div>`;}).join('')}
-  </div>`;
-}
-
-function renderFeats(){
-  const achs=[{id:'first_blood',icon:'🩸',name:'First Blood',desc:'Win first battle'},{id:'combo_king',icon:'⚡',name:'Combo King',desc:'5-hit combo'},{id:'chapter_1',icon:'🏙️',name:'Street Cleared',desc:'Complete Ch.1'},{id:'chapter_5',icon:'🐉',name:'Dragon Slayer',desc:'Complete Ch.5'},{id:'chapter_10',icon:'🔍',name:'The Last Detective',desc:'All 10 chapters'},{id:'millionaire',icon:'💰',name:'Millionaire',desc:'Earn 10,000 gold'},{id:'level_10',icon:'⭐',name:'Veteran',desc:'Reach Lv.10'},{id:'level_20',icon:'🌟',name:'Elite',desc:'Reach Lv.20'},{id:'level_30',icon:'💫',name:'Legend',desc:'Reach Lv.30'},{id:'no_damage',icon:'🛡️',name:'Untouchable',desc:'Beat boss with no damage'},{id:'minigame_master',icon:'🎮',name:'Side Hustle',desc:'Win all minigames'},{id:'speedrun',icon:'⏱️',name:'Speed Demon',desc:'Win in < 5 turns'},{id:'clicker',icon:'👊',name:'Click Champion',desc:'100 click attacks'}];
-  return`<div style="padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">
-    ${achs.map(a=>{const d=G.ach.includes(a.id);return`<div class="card" style="border:1px solid ${d?'#27ae60':'#1a1a1a'};background:${d?'#0d1a0d':'#0a0a0a'};opacity:${d?1:.45};display:flex;gap:10px;align-items:center">
-      <div style="font-size:26px;filter:${d?'none':'grayscale(1)'}">${a.icon}</div>
-      <div><div style="font-size:12px;font-weight:700;color:${d?'#27ae60':'#555'}">${a.name}</div><div style="font-size:10px;color:#444;font-family:monospace;margin-top:2px">${a.desc}</div>${d?'<div style="font-size:9px;color:#27ae60;margin-top:3px;font-family:monospace">✓ ACHIEVED</div>':''}</div>
-    </div>`;}).join('')}
-  </div>`;
-}
-
-// Override renderMap to include sub-tabs
-function renderMapWrapper(){
-  const mapTabs=['map','stats','gear','skills','feats'];
-  const cur=G.phase;
-  if(cur==='map')return renderMap();
-  if(cur==='stats')return renderStats();
-  if(cur==='gear')return renderGear();
-  if(cur==='skills')return renderSkillsTab();
-  if(cur==='feats')return renderFeats();
-  return '';
-}
-
-// ═══════════════════════════════════════════════════
-// COMBAT SCREEN
-// ═══════════════════════════════════════════════════
-const SE_ICON={stunned:'😵',blinded:'👁️',weakened:'📉',poisoned:'☠️',focused:'🎯',shielded:'🛡️',dodge:'💨',atkboost:'💪',speed:'⚡'};
-const SE_COLOR={stunned:'#e67e22',blinded:'#9b59b6',weakened:'#c0392b',poisoned:'#27ae60',focused:'#f1c40f',shielded:'#3498db',dodge:'#1abc9c',atkboost:'#e74c3c',speed:'#f39c12'};
-
-function renderSEBadges(arr){
-  return(arr||[]).map(e=>{const c=SE_COLOR[e.type]||'#888';return`<span class="se-badge" style="background:${c}22;border:1px solid ${c};color:${c}">${SE_ICON[e.type]||'?'} ${e.type}${e.dur?` (${e.dur})`:''}</span>`;}).join('');
-}
-
-function renderCombat(){
-  const p=G.player,e=G.enemy,cs=G.combat;
-  if(!e||!cs)return'';
-  const hpPct=(p.hp/p.maxHp)*100,ehpPct=(e.hp/e.maxHp)*100;
-  const hpColor=hpPct>50?'#27ae60':hpPct>25?'#f39c12':'#c0392b';
-  const ehpColor=ehpPct<30?'#8B0000':ehpPct<60?'#e67e22':'#c0392b';
-  const ch=cs.isBoss&&cs.chIdx!=null?CHAPTERS[cs.chIdx]?.theme||'#8B0000':'#8B0000';
-  const ps=getStats();const combo=cs.combo||0;
-  const consumables=Object.entries(G.inv).filter(([id,q])=>q>0&&ITEMS[id]?.type==='consumable');
-
-  const overlay=cs.phase==='victory'?renderVictoryOverlay():cs.phase==='defeat'?renderDefeatOverlay():'';
-
-  return`<div id="combat">
-    <div style="background:#111;border-bottom:2px solid ${cs.isBoss?ch:'#333'};padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:40">
-      <button class="btn btn-dark" onclick="setPhase('map')">← RETREAT</button>
-      <div style="font-size:12px;font-weight:700;letter-spacing:2px;color:${cs.isBoss?'#c0392b':'#888'}">${cs.isBoss?'⚠️ BOSS':'⚔️ COMBAT'} — Turn ${cs.turns+1}</div>
-      ${combo>0?`<div style="font-size:17px;font-weight:700;color:${combo>=5?'#f1c40f':'#f39c12'};animation:${combo>=3?'comboglow 1s infinite':'none'}">⚡ COMBO ×${combo}</div>`:''}
-      <div style="margin-left:auto;font-family:monospace;font-size:12px;color:#f1c40f">💰 ${Math.floor(p.gold).toLocaleString()}</div>
-      <div style="font-family:monospace;font-size:11px;color:#888">👊 ${getClickPwr()}/click</div>
+    <div class="fcard enemy-card" id="ep" style="border-color:${ch?.col||'#4a0000'}44">
+      <div style="display:flex;gap:11px;align-items:center"><div class="big-ico">${e.icon}</div>
+        <div><div class="fname" style="color:${cs.isBoss?'#c0392b':'#e8e0d0'}">${e.name}</div>
+        ${cs.isBoss&&e.title?`<div class="ftitle" style="color:${ch?.col||'#c0392b'}">${e.title}</div>`:''}</div></div>
+      <div class="bwrap"><div class="blbl"><span style="color:#888">HP</span><span style="color:#c0392b">${Math.max(0,e.hp)}/${e.maxHp}</span></div>
+        <div class="bar-o"><div class="bar-i" style="width:${ehpP}%;background:${ec};box-shadow:0 0 7px ${ec}55"></div></div></div>
+      ${cs.isBoss&&e.p2hp?`<div style="display:flex;gap:3px"><div style="flex:1;height:3px;background:${e.hp>e.p2hp?ch?.col||'#c0392b':'#1a1a1a'};transition:background .5s;border-radius:1px"></div>${e.p3hp?`<div style="flex:1;height:3px;background:${e.hp>e.p3hp?'#e67e22':'#1a1a1a'};border-radius:1px"></div>`:''}</div>`:''}
+      <div class="se-row">${rSE(e.se)}</div>
+      <div style="font-style:italic;color:#555;font-size:12px;line-height:1.5">"${e.lore}"</div>
     </div>
-    ${e.p2active&&!e.p3active?`<div style="background:#1a0000;border-bottom:1px solid #8B0000;padding:5px;text-align:center;color:#c0392b;font-size:12px;font-style:italic;animation:bossflicker 1.5s infinite">⚡ PHASE 2 — ${e.p2msg||''}</div>`:''}
-    ${e.p3active?`<div style="background:#1a0a00;border-bottom:1px solid #e67e22;padding:5px;text-align:center;color:#e67e22;font-size:12px;font-style:italic">💀 FINAL PHASE — ${e.p3msg||''}</div>`:''}
-    <div class="combat-arena">
-      <div class="fighter-panel" style="background:#0d0d0d;border-right:1px solid #1a1a1a" id="player-panel">
-        <div style="display:flex;gap:10px;align-items:center"><div class="fighter-icon">🕵️</div><div><div class="fighter-name">${p.name}</div><div class="fighter-title">Lv.${p.lv} ${p.title}</div></div></div>
-        <div><div style="display:flex;justify-content:space-between;font-family:monospace;font-size:11px;margin-bottom:3px"><span style="color:#888">HP</span><span style="color:${hpPct<30?'#c0392b':'#e8e0d0'}">${p.hp}/${p.maxHp}</span></div><div class="bar-outer"><div class="bar-inner" style="width:${hpPct}%;background:${hpColor};box-shadow:0 0 6px ${hpColor}66"></div></div></div>
-        <div class="grid-3">${[['⚔️','ATK',ps.atk],['🛡️','DEF',ps.def],['⚡','SPD',ps.spd]].map(([ic,lb,v])=>`<div style="background:#111;border:1px solid #1a1a1a;padding:5px;text-align:center;border-radius:2px"><div style="font-size:13px">${ic}</div><div style="font-size:14px;font-weight:700">${v}</div><div style="font-size:8px;color:#555;font-family:monospace">${lb}</div></div>`).join('')}</div>
-        ${cs.pse?.length?`<div style="display:flex;gap:3px;flex-wrap:wrap">${renderSEBadges(cs.pse)}</div>`:''}
-        ${p.weapon?`<div style="font-family:monospace;font-size:10px;color:#555">🔫 ${ITEMS[p.weapon]?.name}</div>`:''}
-        ${p.armor?`<div style="font-family:monospace;font-size:10px;color:#555">🦺 ${ITEMS[p.armor]?.name}</div>`:''}
-      </div>
-      <div class="fighter-panel" style="background:${cs.isBoss?ch+'11':'#0d0d0d'};border-left:1px solid ${cs.isBoss?ch+'44':'#1a1a1a'}" id="enemy-panel">
-        <div style="display:flex;gap:10px;align-items:center"><div class="fighter-icon">${e.icon}</div><div><div class="fighter-name" style="color:${cs.isBoss?'#c0392b':'#e8e0d0'}">${e.name}</div>${cs.isBoss&&e.title?`<div class="fighter-title" style="color:${ch}">${e.title}</div>`:''}</div></div>
-        <div><div style="display:flex;justify-content:space-between;font-family:monospace;font-size:11px;margin-bottom:3px"><span style="color:#888">HP</span><span style="color:#c0392b">${Math.max(0,e.hp)}/${e.maxHp}</span></div><div class="bar-outer"><div class="bar-inner" style="width:${ehpPct}%;background:${ehpColor};box-shadow:0 0 6px ${ehpColor}66"></div></div></div>
-        ${cs.isBoss&&e.p2hp?`<div style="display:flex;gap:3px"><div style="flex:1;height:3px;background:${e.hp>e.p2hp?ch:'#1a1a1a'};border-radius:1px;transition:background .5s"></div>${e.p3hp?`<div style="flex:1;height:3px;background:${e.hp>e.p3hp?'#e67e22':'#1a1a1a'};border-radius:1px"></div>`:''}</div>`:''}
-        ${e.se?.length?`<div style="display:flex;gap:3px;flex-wrap:wrap">${renderSEBadges(e.se)}</div>`:''}
-        <div style="font-style:italic;color:#555;font-size:11px;line-height:1.5">"${e.lore}"</div>
-        ${cs.phase==='player'?`<button class="click-btn" onclick="doClickAttack()">👊<div style="font-size:12px;margin-top:4px;font-family:monospace;letter-spacing:1px">CLICK TO HIT (${getClickPwr()} dmg)</div></button>`:''}
-      </div>
+  </div>
+  <div class="act-bar">
+    <div class="tabs">
+      <button class="atab ${aTab==='shoot'?'on':''}" onclick="aTab='shoot';render()">🔫 SHOOT</button>
+      <button class="atab ${aTab==='skills'?'on':''}" onclick="aTab='skills';render()">⚡ SKILLS</button>
+      <button class="atab ${aTab==='items'?'on':''}" onclick="aTab='items';render()">🎒 ITEMS</button>
+      <div style="margin-left:auto;font-family:'Courier New',monospace;font-size:9px;color:#555">T${cs.turns+1}·C${combo}</div>
     </div>
-    <div class="skills-bar">
-      <div style="display:flex;gap:6px;align-items:center">
-        <button class="btn btn-dark" style="font-size:11px" id="tab-skills-btn" onclick="showCombatTab('skills')">⚔️ SKILLS</button>
-        <button class="btn btn-dark" style="font-size:11px" id="tab-items-btn" onclick="showCombatTab('items')">🎒 ITEMS (${consumables.length})</button>
-        <div style="margin-left:auto;font-family:monospace;font-size:10px;color:#555">Turn ${cs.turns+1} · Combo ${combo}</div>
-      </div>
-      <div id="skill-grid-wrap" class="skill-grid">
-        ${G.player.skills.map(sid=>{const sk=SKILLS[sid];if(!sk)return'';
-          const cd=cs.cds[sid]||0,onCd=cd>0,rc=sk.needsCombo&&combo<sk.needsCombo,rl=sk.needsLowHp&&p.hp>p.maxHp*.3;
-          const dis=cs.phase!=='player'||onCd||rc||rl;
-          return`<button class="skill-btn${dis?' ':''}" ${dis?'disabled':''} onclick="${!dis?`doSkill('${sid}')`:''}" title="${sk.desc}">
-            <div class="skill-icon">${sk.icon}</div>
-            <div>${sk.name}</div>
-            <div style="font-size:8px;color:${onCd?'#c0392b':rc?'#e67e22':'#555'};font-family:monospace;margin-top:1px">${onCd?`CD:${cd}`:rc?`⚡${sk.needsCombo}`:rl?'LOW HP':sk.cd>0?`CD:${sk.cd}`:'READY'}</div>
-            ${onCd?`<div class="skill-cd">${cd}</div>`:''}
-          </button>`;}).join('')}
-      </div>
-      <div id="items-grid-wrap" style="display:none" class="skill-grid">
-        ${consumables.length?consumables.map(([id,qty])=>{const item=ITEMS[id];return`<button class="skill-btn" onclick="useItem('${id}');render()"><div class="skill-icon">${item.icon}</div><div>${item.name}</div><div style="font-size:8px;color:#888;font-family:monospace">×${qty}</div></button>`;}).join(''):'<div style="color:#444;font-family:monospace;font-size:12px;padding:8px">No items.</div>'}
-      </div>
-    </div>
-    <div class="log-panel">
-      <div style="font-size:9px;color:#444;font-family:monospace;letter-spacing:2px;margin-bottom:4px">COMBAT LOG</div>
-      <div id="combat-log" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:1px">
-        ${(cs.log||[]).map((entry,i)=>{
-          const isNew=i>=(cs.log.length-3);
-          const good=entry.includes('HP')||entry.includes('Dodged')||entry.includes('Level')||entry.includes('blocks')||entry.includes('missed');
-          const bad=entry.includes('attacks for')||entry.includes('CRITS')||entry.includes('Defeated');
-          const spec=entry.includes('CRIT')||entry.includes('PHASE')||entry.includes('DEFEATED')||entry.includes('Level');
-          return`<div class="log-entry" style="color:${spec?'#f1c40f':good?'#2ecc71':bad?'#c0392b':'#666'};background:${spec&&isNew?'rgba(241,196,15,.04)':'transparent'}">${entry}</div>`;
-        }).join('')}
-      </div>
-    </div>
-    ${overlay}
-  </div>`;
+    ${aTab==='shoot'?rShTab(cs):aTab==='skills'?rSkTab(cs):rItTab()}
+    <div class="clog" id="cl">${cs.log.map((l,i)=>{
+      const n=i>=cs.log.length-4,g=l.includes('HP')||l.includes('dodge')||l.includes('Level')||l.includes('✅');
+      const b=l.includes('attacks for')||l.includes('CRITS')||l.includes('beaten');
+      const s=l.includes('CRIT')||l.includes('PHASE')||l.includes('Level')||l.includes('down!')||l.includes('BOSS');
+      return`<div class="ll" style="color:${s?'#f1c40f':g?'#2ecc71':b?'#c0392b':'#555'};background:${s&&n?'rgba(241,196,15,.04)':'transparent'}">${l}</div>`;
+    }).join('')}</div>
+  </div>
+  ${ov}</div>`;
 }
-
-function renderVictoryOverlay(){
-  const cs=G.combat;
-  const showClaim=cs.isBoss&&cs.chIdx!=null&&!G.chapDone.includes(cs.chIdx+1);
-  return`<div class="overlay"><div class="overlay-box">
-    <div style="font-size:44px;margin-bottom:6px">🏆</div>
-    <div class="overlay-title" style="color:#27ae60">VICTORY!</div>
-    <div style="font-style:italic;color:#888;margin-bottom:12px;font-size:13px">${G.enemy.name} has fallen.</div>
-    <div style="display:flex;gap:16px;justify-content:center;font-family:monospace;font-size:13px;margin-bottom:12px">
-      <span style="color:#9b59b6">⭐ +${cs.xpGained} XP</span><span style="color:#f1c40f">💰 +${cs.goldGained} Gold</span>
+function rShTab(cs){
+  const d=cs.phase!=='player';const gun=GUNS[G.player.gun];
+  return`<div class="agrid"><button class="abtn" ${d?'disabled':''} onclick="act('shoot',null)" style="min-width:130px;padding:13px 22px;font-size:14px;letter-spacing:2px">
+    <span class="ab-ico">🔫</span>SHOOT
+    <div style="font-size:9px;color:#888;margin-top:3px;font-family:'Courier New',monospace">${gun?.name||'Bare Fists'}${gun?.sp?` [${gun.sp.replace('_',' ').toUpperCase()}]`:''}</div>
+  </button></div>`;
+}
+function rSkTab(cs){
+  const d=cs.phase!=='player',combo=cs.combo||0;
+  if(!G.player.skills.length)return`<div style="color:#555;font-family:'Courier New',monospace;font-size:12px;padding:8px">No skills yet — level up to unlock them!</div>`;
+  return`<div class="agrid">${G.player.skills.map(id=>{
+    const sk=SKILLS[id];if(!sk)return'';
+    const cd=G.combat.cds[id]||0,onCd=cd>0,rc=sk.nc&&combo<sk.nc,rl=sk.nlh&&G.player.hp>G.player.maxHp*.25;
+    const dis=d||onCd||rc||rl;
+    return`<button class="abtn" ${dis?'disabled':''} onclick="act('skill','${id}')" title="${sk.desc}">
+      <span class="ab-ico">${sk.icon}</span>${sk.name}
+      <div class="ab-cd">${onCd?`CD:${cd}`:rc?`⚡${sk.nc}`:rl?'HP<25%':sk.cd>0?`CD:${sk.cd}`:'READY'}</div>
+      ${onCd?`<div class="cd-ov">${cd}</div>`:''}
+    </button>`;
+  }).join('')}</div>`;
+}
+function rItTab(){
+  const items=Object.entries(G.inv).filter(([id,q])=>q>0&&CONS[id]);
+  if(!items.length)return`<div style="color:#555;font-family:'Courier New',monospace;font-size:12px;padding:8px">No items. Buy from the shop!</div>`;
+  return`<div class="agrid">${items.map(([id,qty])=>{const it=CONS[id];return`<button class="abtn" onclick="act('item','${id}')">
+    <span class="ab-ico">${it.icon}</span>${it.name}<div class="ab-cd">×${qty}</div>
+  </button>`;}).join('')}</div>`;
+}
+function rVOv(){
+  const cs=G.combat,isBoss=cs.isBoss;
+  const showClaim=isBoss&&cs.chIdx!=null&&!G.chapsDone.includes(cs.chIdx);
+  return`<div class="ov"><div class="obox win">
+    <div style="font-size:44px;margin-bottom:8px">${isBoss?'🏆':'✅'}</div>
+    <div class="otitle" style="color:#27ae60">${isBoss?'BOSS DOWN!':'VICTORY!'}</div>
+    <div style="font-family:'Courier New',monospace;font-size:13px;color:#888;margin-bottom:14px">${isBoss&&G.enemy.dl?`"${G.enemy.dl}"`:G.enemy.name+' is defeated.'}</div>
+    <div style="display:flex;gap:16px;justify-content:center;font-family:'Courier New',monospace;font-size:14px;margin-bottom:18px">
+      <span style="color:#9b59b6">⭐ +${cs.xpG} XP</span><span style="color:#f1c40f">💰 +${cs.goldG} GOLD</span>
     </div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-      <button class="btn btn-green btn-big" onclick="setPhase('map')">← RETURN</button>
-      ${showClaim?`<button class="btn btn-red btn-big" onclick="completeCh(${cs.chIdx})">🎉 CLAIM REWARD</button>`:''}
+      ${isBoss?`<button class="btn btn-r btn-b" onclick="bossFightWon()">📖 STORY CONTINUES</button>`:`<button class="btn btn-g btn-b" onclick="nextFight()">▶ NEXT ENEMY</button>`}
     </div>
   </div></div>`;
 }
-
-function renderDefeatOverlay(){
-  return`<div class="overlay"><div class="overlay-box defeat">
-    <div style="font-size:44px;margin-bottom:6px">💀</div>
-    <div class="overlay-title" style="color:#c0392b">DEFEATED</div>
-    <p style="font-style:italic;color:#888;margin-bottom:20px;line-height:1.6;font-size:13px">The city's shadows swallow you. But a detective always gets back up.</p>
-    <button class="btn btn-red btn-big" style="width:100%" onclick="G.player.hp=Math.floor(G.player.maxHp*.6);setPhase('map')">🏥 RECOVER (60% HP)</button>
+function rDOv(){
+  return`<div class="ov"><div class="obox lose">
+    <div style="font-size:44px;margin-bottom:8px">💀</div>
+    <div class="otitle" style="color:#c0392b">TAKEN DOWN</div>
+    <p style="font-style:italic;color:#888;margin-bottom:20px;line-height:1.7;font-size:14px">"Every detective takes a beating. The ones that matter get back up."</p>
+    <button class="btn btn-r btn-b" style="width:100%" onclick="G.player.hp=Math.floor(pSt().hp*.65);G.phase='map';render()">🏥 RECOVER & RETURN (65% HP)</button>
   </div></div>`;
 }
-
-function completeCh(i){
-  const ch=CHAPTERS[i],r=ch.reward;
-  G.player.gold+=r.gold||0;
-  if(r.item){G.inv[r.item]=(G.inv[r.item]||0)+1;}
-  if(r.skill&&!G.player.skills.includes(r.skill)){G.player.skills.push(r.skill);notify(`🔓 Skill: ${SKILLS[r.skill]?.name}`);}
-  if(!G.chapDone.includes(i+1))G.chapDone.push(i+1);
-  checkAch();
-  if(i===9){setPhase('victory');}else{notify(`✅ Chapter ${i+1} complete! +${r.gold} gold`);setPhase('map');}
+function bossFightWon(){
+  iA();SFX.click();
+  const ci=G.combat.chIdx,ch=CH[ci];
+  G.player.gold+=ch.rew.gold||0;
+  if(ch.rew.skill&&!G.player.skills.includes(ch.rew.skill)){
+    G.player.skills.push(ch.rew.skill);ntf(`🔓 New Skill: ${SKILLS[ch.rew.skill]?.name}`,'#f1c40f');
+  }
+  if(!G.chapsDone.includes(ci))G.chapsDone.push(ci);
+  G.currentCh=Math.min(9,ci+1);G.storyCh=ci;G.storyStep=0;G.phase='vstory';render();
 }
+function bCombat(){setTimeout(()=>{const cl=document.getElementById('cl');if(cl)cl.scrollTop=cl.scrollHeight;},30);}
 
-// ═══════════════════════════════════════════════════
-// SHOP
-// ═══════════════════════════════════════════════════
-function renderShop(){
-  return`<div style="padding:16px;max-width:900px;margin:0 auto">
-    <p style="font-style:italic;color:#888;font-size:13px;margin-bottom:20px">"I don't ask where it comes from." — The Merchant</p>
-    <div class="grid-auto">
-      ${SHOP.map(id=>{const item=ITEMS[id];if(!item)return'';const can=G.player.gold>=item.price;const owned=G.inv[id]||0;
-      return`<div class="card" style="border-color:${can?'#27ae60':'#1a1a1a'};display:flex;flex-direction:column;gap:7px">
-        <div style="font-size:32px">${item.icon}</div>
-        <div style="font-size:14px;font-weight:700">${item.name}</div>
-        <div style="font-size:10px;color:#888;font-family:monospace;flex:1">${item.desc}</div>
-        ${owned>0?`<div style="font-size:10px;color:#27ae60;font-family:monospace">Owned: ${owned}</div>`:''}
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <span style="color:#f1c40f;font-size:14px;font-weight:700">💰 ${item.price}</span>
-          <button class="btn ${can?'btn-green':'btn-dark'}" style="font-size:11px" onclick="initAudio();${can?`SFX.coin();G.player.gold-=${item.price};G.inv['${id}']=(G.inv['${id}']||0)+1;render();`:''}">
-            ${can?'BUY':'NO GOLD'}
-          </button>
-        </div>
-      </div>`;}).join('')}
-    </div>
+// ── SHOP ─────────────────────────────────
+function rShop(){
+  const btns=[['guns','🔫 GUNS'],['armor','🛡️ ARMOR'],['items','💊 ITEMS']].map(([id,lbl])=>
+    `<button class="atab ${sTab===id?'on':''}" onclick="sTab='${id}';render()">${lbl}</button>`).join('');
+  return`<div style="flex:1;padding:18px;max-width:960px;margin:0 auto;width:100%">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap">
+    <button class="btn btn-d" onclick="G.phase='map';render()">← BACK</button>
+    <div style="font-size:18px;font-weight:900;letter-spacing:3px;text-transform:uppercase">🛒 BLACK MARKET</div>
+    <div style="margin-left:auto;font-family:'Courier New',monospace;font-size:14px;color:#f1c40f;font-weight:700">💰 ${Math.floor(G.player.gold).toLocaleString()}</div>
+  </div>
+  <p style="font-style:italic;color:#777;font-size:13px;margin-bottom:16px">"I don't ask where it goes. I just sell." — The Merchant</p>
+  <div class="tabs" style="margin-bottom:14px">${btns}</div>
+  ${sTab==='guns'?rGunShop():sTab==='armor'?rArmShop():rItShop()}
   </div>`;
 }
-
-// ═══════════════════════════════════════════════════
-// WANTED BOARD
-// ═══════════════════════════════════════════════════
-let wantedSel=null;
-function renderWanted(){
-  const killed=Object.values(G.bossDead).filter(Boolean).length;
-  return`<div style="padding:16px;max-width:1000px;margin:0 auto">
-    <p style="font-style:italic;color:#666;font-size:13px;margin-bottom:20px">Every criminal has a face. Every face has a price.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px">
-      ${CHAPTERS.map((ch,i)=>{const boss=ch.boss,dead=G.bossDead[boss.id],unlocked=G.player.lv>=ch.minLv,sel=wantedSel===i;
-      return`<div onclick="wantedSel=${sel?'null':i};render()" style="background:${dead?'#0a140a':'#111'};border:2px solid ${dead?'#27ae60':unlocked?'#8B0000':'#222'};padding:13px;cursor:pointer;text-align:center;border-radius:4px;opacity:${unlocked?1:.5};position:relative;overflow:hidden;transition:all .2s">
-        <div style="position:absolute;top:5px;right:5px;font-size:8px;font-family:monospace;padding:2px 4px;border:1px solid ${dead?'#27ae60':'#8B0000'};color:${dead?'#27ae60':'#8B0000'};transform:rotate(12deg);background:${dead?'rgba(39,174,96,.1)':'rgba(139,0,0,.1)'}">${dead?'✓ DEAD':unlocked?'WANTED':`LV${ch.minLv}`}</div>
-        <div style="font-size:38px;margin-bottom:6px;filter:${dead?'grayscale(.5)':unlocked?'none':'grayscale(1)'}">${boss.icon}</div>
-        <div style="font-size:12px;font-weight:700;margin-bottom:2px;color:${dead?'#888':'#e8e0d0'}">${boss.name}</div>
-        <div style="font-size:9px;color:#555;font-family:monospace;margin-bottom:4px">${boss.title}</div>
-        <div style="font-size:10px;color:#f1c40f;font-family:monospace">Bounty: ${boss.gold}g</div>
-        ${sel?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid #222;text-align:left">
-          <div style="font-style:italic;font-size:11px;color:#888;line-height:1.5;margin-bottom:8px">${boss.lore}</div>
-          ${!dead&&unlocked?`<button class="btn btn-red" style="width:100%;font-size:11px" onclick="event.stopPropagation();startCombat(${i},0,true)">⚔️ CHALLENGE</button>`:''}
-        </div>`:''}
-      </div>`;}).join('')}
-    </div>
-    <div class="card" style="margin-top:22px">
-      <div style="display:flex;justify-content:space-between;margin-bottom:7px;font-family:monospace;font-size:11px"><span style="color:#888">ELIMINATED</span><span style="color:#27ae60">${killed}/10</span></div>
-      <div class="bar-outer" style="height:8px"><div class="bar-inner" style="width:${(killed/10)*100}%;background:linear-gradient(90deg,#8B0000,#c0392b)"></div></div>
-    </div>
-  </div>`;
-}
-
-// ═══════════════════════════════════════════════════
-// NETWORK (INFORMANTS)
-// ═══════════════════════════════════════════════════
-let netTab='inf';
-function renderNetwork(){
-  const gps=INFORMANTS.reduce((s,i)=>s+(G.informants[i.id]||0)*i.gps,0);
-  return`<div>
-    <div style="background:#0d0d0d;border-bottom:1px solid #1a1a1a;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-      <div style="font-family:monospace;font-size:12px;color:#f39c12">${gps.toFixed(1)} gold/sec</div>
-      <div style="font-family:monospace;font-size:12px;color:#e67e22">👊 ${getClickPwr()} click dmg</div>
-      <div style="font-family:monospace;font-size:12px;color:#9b59b6">Clicks: ${G.stats.clicks.toLocaleString()}</div>
-    </div>
-    <div style="display:flex;border-bottom:1px solid #1a1a1a;background:#080808">
-      <button style="padding:10px 18px;background:${netTab==='inf'?'#f39c12':'transparent'};color:${netTab==='inf'?'#000':'#888'};border:none;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase" onclick="netTab='inf';render()">🤝 INFORMANTS</button>
-      <button style="padding:10px 18px;background:${netTab==='click'?'#e74c3c':'transparent'};color:${netTab==='click'?'#fff':'#888'};border:none;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase" onclick="netTab='click';render()">👊 CLICK UPGRADES</button>
-    </div>
-    <div style="padding:16px;max-width:880px;margin:0 auto">
-    ${netTab==='inf'?`<div class="grid-auto">
-      ${INFORMANTS.map(inf=>{const cnt=G.informants[inf.id]||0,price=Math.round(inf.cost*Math.pow(1.15,cnt)),can=G.player.gold>=price;
-      const unlock=G.chapDone.length>=inf.ch-1||inf.ch===1;
-      return`<div class="card" style="border-color:${cnt>0?'#f39c12':'#1a1a1a'};opacity:${unlock?1:.4}">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">
-          <div style="font-size:28px">${inf.icon}</div>
-          <div style="flex:1"><div style="font-size:14px;font-weight:700">${inf.name}</div><div style="font-size:10px;color:#888;font-family:monospace">${inf.desc}</div></div>
-          ${cnt>0?`<div style="background:#f39c12;color:#000;padding:3px 9px;font-family:monospace;font-size:14px;border-radius:2px;font-weight:700">×${cnt}</div>`:''}
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div style="font-family:monospace;font-size:11px"><span style="color:#f39c12">${inf.gps.toFixed(1)} g/s</span>${cnt>0?`<span style="color:#888;margin-left:6px">(${(cnt*inf.gps).toFixed(1)} total)</span>`:''}</div>
-          <button class="btn ${can&&unlock?'btn-gold':'btn-dark'}" style="font-size:11px" onclick="${unlock&&can?`initAudio();SFX.coin();G.player.gold-=${price};G.informants['${inf.id}']=${cnt}+1;render();`:''}">
-            ${unlock?`💰 ${price.toLocaleString()}`:`Ch.${inf.ch}`}
-          </button>
-        </div>
-        ${cnt>0?`<div style="margin-top:6px;background:#0a0a0a;height:3px;border-radius:1px"><div style="width:${Math.min(100,(cnt/10)*100)}%;height:100%;background:#f39c12;border-radius:1px"></div></div>`:''}
-      </div>`;}).join('')}
-    </div>`:
-    `<div>
-      <div class="card card-orange" style="margin-bottom:14px"><div style="font-size:11px;color:#888;font-family:monospace;margin-bottom:4px">CURRENT CLICK POWER</div><div style="font-size:30px;color:#e74c3c;font-weight:700">${getClickPwr()} dmg/click</div></div>
-      <div class="grid-auto">
-        ${CLICK_UPGRADES.map(u=>{const lv=G.clickUpgrades[u.id]||0,price=Math.round(u.cost*Math.pow(1.5,lv)),maxed=lv>=u.max,can=G.player.gold>=price;
-        return`<div class="card" style="border-color:${lv>0?'#e74c3c':'#1a1a1a'}">
-          <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
-            <div style="font-size:28px">${u.icon}</div>
-            <div><div style="font-size:14px;font-weight:700">${u.name}</div><div style="font-size:10px;color:#e74c3c;font-family:monospace">${u.label}</div></div>
-          </div>
-          <div style="display:flex;gap:3px;margin-bottom:9px">${Array.from({length:u.max}).map((_,i)=>`<div style="flex:1;height:5px;background:${i<lv?'#e74c3c':'#1a1a1a'};border-radius:1px;transition:background .3s"></div>`).join('')}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-family:monospace;font-size:10px;color:#888">Lv ${lv}/${u.max}</span>
-            <button class="btn ${maxed?'btn-green':can?'btn-red':'btn-dark'}" style="font-size:11px" onclick="${!maxed&&can?`initAudio();SFX.unlock();G.player.gold-=${price};G.clickUpgrades['${u.id}']=${lv}+1;render();`:''}">
-              ${maxed?'✓ MAXED':`💰 ${price.toLocaleString()}`}
-            </button>
-          </div>
-        </div>`;}).join('')}
+function rGunShop(){
+  return`<div class="sg2">${Object.values(GUNS).filter(g=>!g.free).map(gun=>{
+    const canB=G.player.gold>=gun.price,eq=G.player.gun===gun.id;
+    return`<div class="sitem ${eq?'eq':canB?'ok':''}">
+      <div style="font-size:30px">${gun.icon}</div>
+      <div style="font-size:14px;font-weight:700;letter-spacing:1px">${gun.name}</div>
+      <div style="font-size:11px;color:#888;font-family:'Courier New',monospace;flex:1;line-height:1.5">${gun.desc}<br>
+        <span style="color:#e74c3c">+${gun.atk} ATK${gun.crit>0?` · +${Math.round(gun.crit*100)}% Crit`:''}${gun.sp?` · <span style="color:#f39c12">${gun.sp.replace('_',' ').toUpperCase()}</span>`:''}</span>
       </div>
-    </div>`}
-    </div>
-  </div>`;
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+        <div style="font-size:14px;color:#f1c40f;font-weight:700;font-family:'Courier New',monospace">💰 ${gun.price.toLocaleString()}</div>
+        ${eq?`<button class="btn btn-gold" style="font-size:11px;padding:5px 12px">✓ EQUIPPED</button>`:
+          `<button class="btn ${canB?'btn-g':'btn-d'}" style="font-size:11px;padding:5px 12px" onclick="buyGun('${gun.id}')">${canB?'BUY':'NO GOLD'}</button>`}
+      </div>
+    </div>`;}).join('')}</div>`;
+}
+function rArmShop(){
+  return`<div class="sg2">${Object.values(ARMOR).filter(a=>!a.free).map(arm=>{
+    const canB=G.player.gold>=arm.price,eq=G.player.armor===arm.id;
+    return`<div class="sitem ${eq?'eq':canB?'ok':''}">
+      <div style="font-size:30px">${arm.icon}</div>
+      <div style="font-size:14px;font-weight:700">${arm.name}</div>
+      <div style="font-size:11px;color:#888;font-family:'Courier New',monospace;flex:1">${arm.desc}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+        <div style="font-size:14px;color:#f1c40f;font-weight:700;font-family:'Courier New',monospace">💰 ${arm.price.toLocaleString()}</div>
+        ${eq?`<button class="btn btn-gold" style="font-size:11px;padding:5px 12px">✓ WEARING</button>`:
+          `<button class="btn ${canB?'btn-g':'btn-d'}" style="font-size:11px;padding:5px 12px" onclick="buyArm('${arm.id}')">${canB?'BUY':'NO GOLD'}</button>`}
+      </div>
+    </div>`;}).join('')}</div>`;
+}
+function rItShop(){
+  return`<div class="sg2">${Object.values(CONS).map(it=>{
+    const canB=G.player.gold>=it.price,owned=G.inv[it.id]||0;
+    return`<div class="sitem ${canB?'ok':''}">
+      <div style="font-size:30px">${it.icon}</div>
+      <div style="font-size:14px;font-weight:700">${it.name}</div>
+      <div style="font-size:11px;color:#888;font-family:'Courier New',monospace;flex:1">${it.desc}</div>
+      ${owned>0?`<div style="font-size:11px;color:#27ae60;font-family:'Courier New',monospace">Owned: ${owned}</div>`:''}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+        <div style="font-size:14px;color:#f1c40f;font-weight:700;font-family:'Courier New',monospace">💰 ${it.price}</div>
+        <button class="btn ${canB?'btn-g':'btn-d'}" style="font-size:11px;padding:5px 12px" onclick="buyIt('${it.id}')">${canB?'BUY':'NO GOLD'}</button>
+      </div>
+    </div>`;}).join('')}</div>`;
+}
+function buyGun(id){const g=GUNS[id];if(!g||G.player.gold<g.price)return;iA();SFX.coin();G.player.gold-=g.price;G.player.gun=id;ntf(`🔫 Equipped: ${g.name}`,'#27ae60');render();}
+function buyArm(id){const a=ARMOR[id];if(!a||G.player.gold<a.price)return;iA();SFX.coin();G.player.gold-=a.price;G.player.armor=id;ntf(`🛡️ Wearing: ${a.name}`,'#3498db');render();}
+function buyIt(id){const it=CONS[id];if(!it||G.player.gold<it.price)return;iA();SFX.coin();G.player.gold-=it.price;G.inv[id]=(G.inv[id]||0)+1;ntf(`📦 Bought: ${it.name}`,'#27ae60');render();}
+
+// ── WIN SCREEN ───────────────────────────
+function rWin(){
+  const conf=Array.from({length:22}).map((_,i)=>`<div style="position:absolute;left:${(i*4.8)%100}%;top:-5%;width:8px;height:8px;background:${['#f1c40f','#c0392b','#27ae60','#3498db','#9b59b6'][i%5]};border-radius:${i%2?'50%':'0'};animation:confetti ${2.2+Math.random()*2.5}s linear ${Math.random()*1.5}s infinite"></div>`).join('');
+  return`<div style="min-height:100vh;background:#0a0a0a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;position:relative;overflow:hidden">
+  ${conf}
+  <div style="font-size:58px;margin-bottom:12px">👑</div>
+  <div style="font-size:clamp(32px,9vw,72px);font-weight:900;letter-spacing:5px;color:#f1c40f;text-shadow:0 0 40px rgba(241,196,15,.7);text-transform:uppercase;margin-bottom:6px">CITY CLEARED</div>
+  <div style="font-size:clamp(14px,3.5vw,22px);color:#8B0000;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:18px">Mafia Mayhem — Complete</div>
+  <div style="width:min(380px,80%);height:2px;background:linear-gradient(90deg,transparent,#f1c40f,transparent);margin:0 auto 18px"></div>
+  <p style="font-style:italic;font-size:clamp(13px,2.8vw,18px);color:#999;max-width:560px;line-height:1.8;margin-bottom:26px">
+    "The city of Redport. For the first time in forty years,<br>the invisible strings go slack."<br><br>
+    <span style="color:#e8e0d0">Marco Vitale. Case closed.</span>
+  </p>
+  <div style="background:#111;border:2px solid #f1c40f;padding:20px 34px;margin-bottom:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;border-radius:4px">
+    ${[['LEVEL',G.player.lv],['GOLD',Math.floor(G.player.gold).toLocaleString()],['WINS',G.stats.wins],['MAX COMBO',G.stats.maxCombo]].map(([l,v])=>`<div><div style="font-size:10px;color:#555;font-family:'Courier New',monospace;letter-spacing:1px">${l}</div><div style="font-size:22px;font-weight:900;color:#f1c40f">${v}</div></div>`).join('')}
+  </div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-gold btn-b" onclick="G.phase='map';render()">🗺️ FREE PLAY</button>
+    <button class="btn btn-d btn-b" onclick="if(confirm('Start a new game? Progress will be lost.')){localStorage.removeItem('${SK}');location.reload()}">🔄 NEW GAME</button>
+  </div></div>`;
 }
 
-// ═══════════════════════════════════════════════════
-// MINIGAMES
-// ═══════════════════════════════════════════════════
-function renderMiniHub(){
-  return`<div style="padding:24px;max-width:800px;margin:0 auto">
-    <p style="font-style:italic;color:#888;font-size:14px;margin-bottom:24px">Between cases, every detective has side hustles.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px">
-      ${[{id:'safe',icon:'🔐',name:'Safe Cracker',desc:'Guess the 4-digit combo. Bulls & Cows. 8 tries.',reward:'Up to 200 Gold + 300 XP',diff:'Medium'},
-         {id:'cards',icon:'🃏',name:'Card Sharp',desc:'Match pairs before time runs out.',reward:'Up to 150 Gold + Items',diff:'Easy'},
-         {id:'chase',icon:'🏃',name:'Street Chase',desc:'Navigate the grid to catch the informant.',reward:'250 Gold + 400 XP',diff:'Hard'},
-         {id:'shooter',icon:'🎯',name:'Gallery Shooter',desc:'Hit targets, avoid civilians.',reward:'180 Gold + Attack Item',diff:'Medium'},
-      ].map(g=>`<div class="card" style="cursor:pointer;transition:all .2s" onmouseenter="this.style.borderColor='#9b59b6'" onmouseleave="this.style.borderColor='#1a1a1a'" onclick="initMiniGame('${g.id}')">
-        <div style="font-size:36px;margin-bottom:10px">${g.icon}</div>
-        <div style="font-size:16px;font-weight:700;letter-spacing:2px;margin-bottom:5px">${g.name}</div>
-        <div style="font-size:11px;color:#888;font-family:monospace;margin-bottom:10px;line-height:1.4">${g.desc}</div>
-        <div style="font-size:11px;color:#f39c12;font-family:monospace;margin-bottom:3px">🏆 ${g.reward}</div>
-        <div style="font-size:10px;color:#555;font-family:monospace">Difficulty: ${g.diff}</div>
-      </div>`).join('')}
-    </div>
-  </div>`;
+// ── NOTIFICATIONS ────────────────────────
+function ntf(txt,col='#8B0000'){
+  const ns=document.getElementById('ns');if(!ns)return;
+  const el=document.createElement('div');el.className='notif';el.style.borderLeftColor=col;el.textContent=txt;
+  ns.appendChild(el);setTimeout(()=>el.remove(),3500);
 }
 
-// ─── SAFE CRACKER ─────────────────────────────────
-let safeCombo=[],safeGuesses=[],safeCur=['','','',''],safeResult=null,safeAttempts=0;
-function initMiniGame(id){
-  if(id==='safe'){safeCombo=Array.from({length:4},()=>Math.floor(Math.random()*10));safeGuesses=[];safeCur=['','','',''];safeResult=null;safeAttempts=0;G.phase='safe';}
-  else if(id==='cards'){initCards();G.phase='cards';}
-  else if(id==='chase'){initChase();G.phase='chase';}
-  else if(id==='shooter'){initShooter();G.phase='shooter';}
-  render();
-}
-
-function renderSafe(){
-  return`<div style="padding:22px;max-width:480px;margin:0 auto">
-    <h2 style="font-size:26px;letter-spacing:4px;margin-bottom:6px;color:#f39c12">🔐 SAFE CRACKER</h2>
-    <p style="font-family:monospace;font-size:11px;color:#888;margin-bottom:14px">Guess the 4-digit combo. 🐂=right digit+position. 🐄=right digit. ${8-safeAttempts} attempts left.</p>
-    <div style="display:flex;gap:7px;margin-bottom:14px">
-      ${safeCur.map((v,i)=>`<input id="sc${i}" type="number" min="0" max="9" value="${v}" oninput="safeCur[${i}]=this.value.slice(-1);this.value=safeCur[${i}];if(safeCur[${i}]&&${i}<3)document.getElementById('sc${i+1}')?.focus()" style="width:55px;height:55px;text-align:center;font-size:26px;font-weight:700;background:#111;border:2px solid #f39c12;color:#e8e0d0;outline:none;border-radius:2px">`).join('')}
-      <button class="btn btn-gold btn-big" onclick="submitSafe()" ${safeResult?'disabled':''}>CRACK</button>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:5px">
-      ${safeGuesses.map(g=>`<div style="display:flex;align-items:center;gap:10px;background:#111;padding:7px 11px;border:1px solid #222;border-radius:3px">
-        <span style="font-family:monospace;letter-spacing:8px;font-size:17px">${g.g.join(' ')}</span>
-        <span style="color:#f1c40f;font-family:monospace">🐂 ${g.bulls}</span>
-        <span style="color:#888;font-family:monospace">🐄 ${g.cows}</span>
-      </div>`).join('')}
-    </div>
-    ${safeResult==='win'?`<div class="card card-green" style="margin-top:16px;text-align:center"><div style="font-size:20px">✅ CRACKED IN ${safeAttempts} ATTEMPTS!</div><div style="font-family:monospace;color:#27ae60;margin-top:5px">+${Math.max(50,200-(safeAttempts-1)*20)} Gold · +300 XP</div></div>`:''}
-    ${safeResult==='lose'?`<div class="card card-red" style="margin-top:16px;text-align:center"><div style="font-size:20px">❌ ALARM TRIGGERED!</div><div style="font-family:monospace;color:#c0392b;margin-top:4px">Combo was: ${safeCombo.join('-')}</div></div>`:''}
-  </div>`;
-}
-function submitSafe(){
-  if(safeCur.some(v=>v==='')||safeResult)return;
-  const g=safeCur.map(Number);
-  const bulls=safeCombo.filter((c,i)=>c===g[i]).length;
-  const cows=safeCombo.filter((c,i)=>c!==g[i]&&g.includes(c)).length;
-  safeGuesses.push({g,bulls,cows});safeAttempts++;safeCur=['','','',''];
-  if(bulls===4){safeResult='win';initAudio();SFX.victory();const gold=Math.max(50,200-(safeAttempts-1)*20);G.player.gold+=gold;G.player.xp+=300;levelUp();G.stats.minigames++;checkAch();}
-  else if(safeAttempts>=8)safeResult='lose';
-  render();setTimeout(()=>document.getElementById('sc0')?.focus(),50);
-}
-
-// ─── CARD SHARP ───────────────────────────────────
-let cardState={cards:[],sel:[],moves:0,timer:60,done:false};
-let cardInterval=null;
-function initCards(){
-  const EMOJIS=['🔫','💣','🔪','🎲','🃏','💰','🕵️','🚔','⛓️','💼'];
-  cardState={cards:[...EMOJIS,...EMOJIS].sort(()=>Math.random()-.5).map((e,i)=>({id:i,emoji:e,flipped:false,matched:false})),sel:[],moves:0,timer:60,done:false};
-  if(cardInterval)clearInterval(cardInterval);
-  cardInterval=setInterval(()=>{
-    if(cardState.done){clearInterval(cardInterval);return;}
-    cardState.timer--;
-    if(cardState.timer<=0){cardState.done=true;clearInterval(cardInterval);}
-    const timerEl=document.getElementById('card-timer');
-    if(timerEl)timerEl.textContent=`⏱ ${cardState.timer}s`;
-    const matched=cardState.cards.filter(c=>c.matched).length/2;
-    const prog=document.getElementById('card-prog');
-    if(prog)prog.textContent=`✅ ${matched}/10`;
-    if(cardState.cards.filter(c=>c.matched).length===20&&!cardState.done){
-      cardState.done=true;clearInterval(cardInterval);
-      const gold=50+Math.round(cardState.timer*1.5)+Math.max(0,(20-cardState.moves)*3);
-      G.player.gold+=Math.min(150,gold);G.player.xp+=250;levelUp();
-      if(cardState.moves<15)G.inv.strength_pill=(G.inv.strength_pill||0)+1;
-      G.stats.minigames++;checkAch();initAudio();SFX.victory();render();
-    }
-  },1000);
-}
-function flipCard(i){
-  if(cardState.done||cardState.cards[i].flipped||cardState.cards[i].matched||cardState.sel.length===2)return;
-  cardState.cards[i].flipped=true;cardState.sel.push(i);initAudio();SFX.click();
-  if(cardState.sel.length===2){
-    cardState.moves++;const[a,b]=cardState.sel;
-    if(cardState.cards[a].emoji===cardState.cards[b].emoji){
-      setTimeout(()=>{cardState.cards[a].matched=true;cardState.cards[b].matched=true;cardState.sel=[];
-        const el=document.getElementById(`card-${a}`);const el2=document.getElementById(`card-${b}`);
-        if(el)el.style.background='#0d1a0d';if(el2)el2.style.background='#0d1a0d';
-      },400);
-    }else{
-      setTimeout(()=>{cardState.cards[a].flipped=false;cardState.cards[b].flipped=false;cardState.sel=[];
-        const el=document.getElementById(`card-${a}`);const el2=document.getElementById(`card-${b}`);
-        if(el){el.textContent='🂠';el.style.background='#1a1a1a';}if(el2){el2.textContent='🂠';el2.style.background='#1a1a1a';}
-      },750);
-    }
-  }
-  const el=document.getElementById(`card-${i}`);if(el){el.textContent=cardState.cards[i].emoji;el.style.background='#1a1a0d';}
-}
-function renderCards(){
-  const matched=cardState.cards.filter(c=>c.matched).length/2;
-  return`<div style="padding:22px;max-width:540px;margin:0 auto">
-    <h2 style="font-size:26px;letter-spacing:3px;margin-bottom:8px;color:#f39c12">🃏 CARD SHARP</h2>
-    <div style="display:flex;gap:16px;font-family:monospace;font-size:13px;margin-bottom:12px">
-      <span id="card-timer">⏱ ${cardState.timer}s</span><span>Moves: ${cardState.moves}</span><span id="card-prog">✅ ${matched}/10</span>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px">
-      ${cardState.cards.map((c,i)=>`<div id="card-${i}" onclick="flipCard(${i})" style="height:74px;display:flex;align-items:center;justify-content:center;font-size:${c.flipped||c.matched?'26px':'22px'};background:${c.matched?'#0d1a0d':c.flipped?'#1a1a0d':'#1a1a1a'};border:1px solid ${c.matched?'#27ae60':c.flipped?'#f39c12':'#333'};cursor:${c.matched||c.flipped?'default':'pointer'};border-radius:4px;user-select:none;transition:all .2s">${c.flipped||c.matched?c.emoji:'🂠'}</div>`).join('')}
-    </div>
-    ${cardState.done&&cardState.timer===0&&matched<10?`<div class="card card-red" style="margin-top:14px;text-align:center">⏰ TIME'S UP! ${matched}/10 pairs.</div>`:''}
-  </div>`;
-}
-
-// ─── STREET CHASE ─────────────────────────────────
-let chaseState={pos:{x:0,y:4},target:{x:11,y:4},obs:new Set(),steps:0,result:null};
-function initChase(){
-  const obs=new Set();
-  for(let i=0;i<22;i++){const x=Math.floor(Math.random()*10)+1,y=Math.floor(Math.random()*8);if(!(x===0&&y===4)&&!(x===11&&y===4))obs.add(`${x},${y}`);}
-  chaseState={pos:{x:0,y:4},target:{x:11,y:4},obs,steps:0,result:null};
-}
-function chaseMove(dx,dy){
-  if(chaseState.result)return;
-  const x=Math.max(0,Math.min(11,chaseState.pos.x+dx)),y=Math.max(0,Math.min(7,chaseState.pos.y+dy));
-  if(chaseState.obs.has(`${x},${y}`))return;
-  chaseState.pos={x,y};chaseState.steps++;initAudio();SFX.click();
-  if(x===chaseState.target.x&&y===chaseState.target.y){
-    chaseState.result='win';const gold=Math.max(80,250-chaseState.steps*5);
-    G.player.gold+=gold;G.player.xp+=400;levelUp();G.inv.smoke_pellet=(G.inv.smoke_pellet||0)+1;
-    G.stats.minigames++;checkAch();initAudio();SFX.victory();
-  }else if(chaseState.steps>=35)chaseState.result='lose';
-  render();
-}
-function renderChase(){
-  const{pos,target,obs,steps,result}=chaseState;
-  const cells=[];
-  for(let y=0;y<8;y++)for(let x=0;x<12;x++){
-    const ip=pos.x===x&&pos.y===y,it=target.x===x&&target.y===y,io=obs.has(`${x},${y}`);
-    cells.push(`<div style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:${io?'#2a1a1a':'#0a0a0a'};border:1px solid ${io?'#4a2a2a':'#1a1a1a'};font-size:18px;border-radius:2px">${ip?'🕵️':it?'🎯':io?'🧱':''}</div>`);
-  }
-  return`<div style="padding:22px;max-width:660px;margin:0 auto">
-    <h2 style="font-size:26px;letter-spacing:3px;margin-bottom:6px;color:#f39c12">🏃 STREET CHASE</h2>
-    <div style="font-family:monospace;font-size:12px;color:#888;margin-bottom:10px">Arrow keys / WASD · Steps: ${steps}/35 · Reach 🎯 · Avoid 🧱</div>
-    <div style="display:grid;grid-template-columns:repeat(12,42px);gap:2px;background:#111;padding:6px;border:1px solid #333;margin-bottom:14px;overflow-x:auto">${cells.join('')}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;max-width:170px;margin:0 auto">
-      <div></div><button class="btn btn-dark" style="padding:11px;font-size:16px" onclick="chaseMove(0,-1)">↑</button><div></div>
-      <button class="btn btn-dark" style="padding:11px;font-size:16px" onclick="chaseMove(-1,0)">←</button>
-      <button class="btn btn-dark" style="padding:11px;font-size:14px" onclick="">·</button>
-      <button class="btn btn-dark" style="padding:11px;font-size:16px" onclick="chaseMove(1,0)">→</button>
-      <div></div><button class="btn btn-dark" style="padding:11px;font-size:16px" onclick="chaseMove(0,1)">↓</button><div></div>
-    </div>
-    ${result==='win'?`<div class="card card-green" style="margin-top:14px;text-align:center"><div style="font-size:20px">✅ CAUGHT IN ${steps} STEPS!</div><div style="font-family:monospace;color:#27ae60;margin-top:5px">+${Math.max(80,250-steps*5)} Gold · +400 XP · +Smoke Pellet</div></div>`:''}
-    ${result==='lose'?`<div class="card card-red" style="margin-top:14px;text-align:center"><div style="font-size:20px">❌ INFORMANT ESCAPED!</div></div>`:''}
-  </div>`;
-}
-
-// ─── GALLERY SHOOTER ──────────────────────────────
-let shootState={targets:[],score:0,shots:12,hits:0,done:false};
-let shootInterval=null;
-function initShooter(){
-  shootState={targets:Array.from({length:8},(_,i)=>({id:i,x:5+Math.random()*85,y:10+Math.random()*70,type:Math.random()<.3?'civilian':'target',active:true,hit:false})),score:0,shots:12,hits:0,done:false};
-  if(shootInterval)clearInterval(shootInterval);
-  shootInterval=setInterval(()=>{
-    if(shootState.done){clearInterval(shootInterval);return;}
-    shootState.targets=shootState.targets.map(t=>({...t,x:t.active?Math.max(5,Math.min(90,t.x+(Math.random()-.5)*15)):t.x,y:t.active?Math.max(10,Math.min(80,t.y+(Math.random()-.5)*8)):t.y}));
-    const gallery=document.getElementById('gallery');
-    if(gallery){
-      shootState.targets.filter(t=>t.active&&!t.hit).forEach(t=>{
-        const el=document.getElementById(`tgt-${t.id}`);
-        if(el){el.style.left=`${t.x}%`;el.style.top=`${t.y}%`;}
-      });
-    }
-  },1400);
-}
-function shoot(id){
-  if(shootState.done||shootState.shots<=0)return;
-  const t=shootState.targets.find(t=>t.id===id);if(!t||!t.active||t.hit)return;
-  shootState.targets=shootState.targets.map(t2=>t2.id===id?{...t2,hit:true,active:false}:t2);
-  const ns=--shootState.shots;initAudio();
-  if(t.type==='target'){shootState.score+=10;shootState.hits++;SFX.punch();}
-  else{shootState.score=Math.max(0,shootState.score-20);SFX.hit();}
-  const sc=document.getElementById('shoot-score');if(sc)sc.textContent=`Score: ${shootState.score}`;
-  const sh=document.getElementById('shoot-shots');if(sh)sh.textContent=`Shots: ${ns}`;
-  if(ns<=0){
-    shootState.done=true;clearInterval(shootInterval);
-    const gold=Math.max(0,Math.round(shootState.score/5));
-    G.player.gold+=gold;G.player.xp+=shootState.hits*30;levelUp();
-    if(shootState.hits>=5)G.inv.strength_pill=(G.inv.strength_pill||0)+1;
-    G.stats.minigames++;checkAch();SFX.victory();render();
-  }
-}
-function renderShooter(){
-  const{targets,score,shots,hits,done}=shootState;
-  return`<div style="padding:22px;max-width:680px;margin:0 auto">
-    <h2 style="font-size:26px;letter-spacing:3px;margin-bottom:6px;color:#f39c12">🎯 GALLERY SHOOTER</h2>
-    <div style="font-family:monospace;font-size:12px;color:#888;margin-bottom:10px">🎯=Target (+10) · 👮=Civilian (-20)</div>
-    <div style="display:flex;gap:16px;font-family:monospace;font-size:13px;margin-bottom:10px">
-      <span id="shoot-score">Score: ${score}</span><span id="shoot-shots">Shots: ${shots}</span><span>Hits: ${hits}</span>
-    </div>
-    <div id="gallery" style="position:relative;width:100%;height:280px;background:linear-gradient(180deg,#0a1a0a,#1a2a1a);border:2px solid #27ae60;overflow:hidden;cursor:crosshair">
-      ${targets.filter(t=>t.active&&!t.hit).map(t=>`<div id="tgt-${t.id}" onclick="shoot(${t.id})" style="position:absolute;left:${t.x}%;top:${t.y}%;font-size:24px;cursor:crosshair;transform:translate(-50%,-50%);transition:left 1.4s,top 1.4s;user-select:none">${t.type==='target'?'🎯':'👮'}</div>`).join('')}
-    </div>
-    ${done?`<div class="card card-green" style="margin-top:14px;text-align:center"><div style="font-size:20px">🏆 RANGE COMPLETE!</div><div style="font-family:monospace;color:#27ae60;margin-top:5px">Score: ${score} · Hits: ${hits}${hits>=5?' · +Adrenaline Shot':''}</div></div>`:''}
-  </div>`;
-}
-
-// ═══════════════════════════════════════════════════
-// VICTORY SCREEN
-// ═══════════════════════════════════════════════════
-let confettiT=null;
-function renderVictory(){
-  if(confettiT)clearTimeout(confettiT);
-  return`<div style="min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;position:relative;overflow:hidden">
-    ${Array.from({length:18}).map((_,i)=>`<div style="position:absolute;left:${(i*5.8)%100}%;top:${Math.random()*100}%;width:7px;height:7px;background:${['#f1c40f','#c0392b','#27ae60','#3498db','#9b59b6'][i%5]};border-radius:${i%2?'50%':'0'};animation:confetti ${2+Math.random()*3}s linear ${Math.random()*2}s infinite;pointer-events:none"></div>`).join('')}
-    <div style="font-size:56px;margin-bottom:12px">👑</div>
-    <div style="font-size:clamp(28px,8vw,64px);font-weight:900;letter-spacing:6px;color:#f1c40f;text-shadow:0 0 40px rgba(241,196,15,.8);margin-bottom:8px">THE CITY IS FREE</div>
-    <div style="width:min(400px,80%);height:2px;background:linear-gradient(90deg,transparent,#f1c40f,transparent);margin:14px auto"></div>
-    <p style="font-style:italic;font-size:clamp(13px,3vw,18px);color:#aaa;max-width:560px;line-height:1.7;margin-bottom:22px">
-      Ten mafias. One hundred enemies. One detective.<br>
-      Vincent Cross stood alone against the darkness<br>
-      and dragged the Architect into the light.<br>
-      <span style="color:#f1c40f">The city breathes again.</span>
-    </p>
-    <div style="background:#111;border:2px solid #f1c40f;padding:22px 34px;margin-bottom:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;border-radius:4px">
-      ${[['Final Level',G.player.lv],['Total Gold',Math.floor(G.player.gold).toLocaleString()],['Chapters','10/10'],['Skills',G.player.skills.length]].map(([l,v])=>`<div><div style="font-size:10px;color:#888;font-family:monospace">${l}</div><div style="font-size:20px;font-weight:700;color:#f1c40f">${v}</div></div>`).join('')}
-    </div>
-    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
-      <button class="btn btn-gold btn-big" onclick="setPhase('map')">🗺️ KEEP PLAYING</button>
-      <button class="btn btn-red btn-big" onclick="if(confirm('Start new game?')){localStorage.removeItem('${SAVE_KEY}');location.reload();}">🔄 NEW GAME</button>
-    </div>
-  </div>`;
-}
-
-// ═══════════════════════════════════════════════════
-// TITLE SCREEN
-// ═══════════════════════════════════════════════════
-function renderTitle(){
-  const hasSave=!!localStorage.getItem(SAVE_KEY);
-  return`<div id="title">
-    <svg class="city-skyline" viewBox="0 0 1200 160" preserveAspectRatio="none">
-      <rect x="50" y="75" width="40" height="85" fill="#111"/><rect x="60" y="55" width="20" height="20" fill="#111"/>
-      <rect x="110" y="45" width="60" height="115" fill="#111"/><rect x="120" y="25" width="40" height="22" fill="#111"/>
-      <rect x="200" y="65" width="50" height="95" fill="#0d0d0d"/><rect x="280" y="35" width="80" height="125" fill="#111"/>
-      <rect x="400" y="55" width="100" height="105" fill="#0a0a0a"/><rect x="420" y="32" width="60" height="25" fill="#0a0a0a"/>
-      <rect x="540" y="28" width="70" height="132" fill="#111"/><rect x="555" y="10" width="40" height="20" fill="#111"/>
-      <rect x="650" y="60" width="90" height="100" fill="#0d0d0d"/><rect x="780" y="40" width="65" height="120" fill="#111"/>
-      <rect x="880" y="62" width="55" height="98" fill="#0a0a0a"/><rect x="970" y="32" width="80" height="128" fill="#111"/>
-      <rect x="1090" y="68" width="60" height="92" fill="#0d0d0d"/>
-      ${Array.from({length:30}).map((_,i)=>`<rect x="${50+i*40}" y="${55+Math.floor(i/3)*15}" width="6" height="6" fill="${Math.random()>.5?'#8B6914':'#1a1a1a'}" opacity=".7"/>`).join('')}
-    </svg>
-    <div style="font-size:clamp(11px,2.5vw,13px);letter-spacing:.5em;color:#8B0000;margin-bottom:14px;font-family:monospace;text-transform:uppercase">A Clicker RPG</div>
-    <div class="title-h1">The Last<br>Detective</div>
-    <div class="title-divider"></div>
-    <p class="title-sub">"Ten mafias. One city. One detective.<br>The math was never in his favor."</p>
-    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
-      <button class="btn btn-red btn-xl" onclick="initAudio();SFX.click();startNewGame()">🔍 NEW GAME</button>
-      ${hasSave?`<button class="btn btn-blue btn-xl" onclick="initAudio();SFX.click();if(load())render();else startNewGame()">📁 CONTINUE</button>`:''}
-    </div>
-  </div>`;
-}
-function startNewGame(){
-  G={phase:'map',player:{name:'Vincent Cross',title:'The Last Detective',maxHp:100,hp:100,atk:12,def:5,spd:10,crit:.08,lv:1,xp:0,xpNext:100,gold:50,combo:0,skills:['punch','dodge','focus'],weapon:null,armor:null},inv:{bandage:3,medkit:1,leather_jacket:1},chapDone:[],bossDead:{},ach:[],informants:{},clickUpgrades:{},stats:{wins:0,losses:0,dmgDealt:0,dmgTaken:0,goldEarned:0,maxCombo:0,noBoss:0,fastWins:0,clicks:0,minigames:0},combat:null,enemy:null,notifications:[]};
-  render();
-}
-
-// ═══════════════════════════════════════════════════
-// KEYBOARD HANDLERS
-// ═══════════════════════════════════════════════════
-document.addEventListener('keydown',e=>{
-  if(G.phase==='chase'){
-    if(e.key==='ArrowUp'||e.key==='w')chaseMove(0,-1);
-    else if(e.key==='ArrowDown'||e.key==='s')chaseMove(0,1);
-    else if(e.key==='ArrowLeft'||e.key==='a')chaseMove(-1,0);
-    else if(e.key==='ArrowRight'||e.key==='d')chaseMove(1,0);
-  }
-});
-
-// ═══════════════════════════════════════════════════
-// BIND HELPERS
-// ═══════════════════════════════════════════════════
-function bindTitle(){}
-function bindCombat(){
-  const log=document.getElementById('combat-log');
-  if(log)log.scrollTop=log.scrollHeight;
-}
-function bindAll(){
-  // re-expand chapter if one was open
-  if(expandedChap!==null&&G.phase==='map'){
-    const el=document.getElementById(`chap-exp-${expandedChap}`);
-    if(el)el.style.display='block';
-  }
-}
-function scrollLog(){
-  setTimeout(()=>{const log=document.getElementById('combat-log');if(log)log.scrollTop=log.scrollHeight;},30);
-}
-function showCombatTab(tab){
-  const skills=document.getElementById('skill-grid-wrap');
-  const items=document.getElementById('items-grid-wrap');
-  if(!skills||!items)return;
-  if(tab==='skills'){skills.style.display='flex';items.style.display='none';}
-  else{skills.style.display='none';items.style.display='flex';}
-}
-
-// override renderMap to handle sub-tabs
-const _origRender=render;
-render=function(){
-  const app=document.getElementById('app');
-  if(G.phase==='title'){app.innerHTML=renderTitle();bindTitle();return;}
-  if(G.phase==='combat'){app.innerHTML=renderCombat();bindCombat();scrollLog();return;}
-  const mapTabs=['map','stats','gear','skills','feats'];
-  let content='';
-  if(mapTabs.includes(G.phase))content=renderMapWrapper();
-  else if(G.phase==='shop')content=renderShop();
-  else if(G.phase==='wanted')content=renderWanted();
-  else if(G.phase==='network')content=renderNetwork();
-  else if(G.phase==='minigame')content=renderMiniHub();
-  else if(G.phase==='victory')content=renderVictory();
-  else if(G.phase==='safe')content=renderSafe();
-  else if(G.phase==='cards')content=renderCards();
-  else if(G.phase==='chase')content=renderChase();
-  else if(G.phase==='shooter')content=renderShooter();
-  app.innerHTML=renderHUD()+renderNav()+`<div id="main-content" style="overflow:auto;flex:1">${content}</div>`+renderNotifs();
-  bindAll();
-};
-
-// ═══════════════════════════════════════════════════
-// BOOT
-// ═══════════════════════════════════════════════════
+// ── BOOT ─────────────────────────────────
+G=newG();if(!ld())G=newG();
 render();
 </script>
 </body>
