@@ -3,104 +3,170 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Mafia Mayhem</title>
+<title>Family Pizza: After Hours</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0a0a0a;color:#e8e0d0;font-family:Georgia,serif;min-height:100vh}
-::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+:root{
+  --crt-green:#3dff7a; --crt-dim:#0d3a1d; --crt-bg:#020805;
+  --warm-bg:#1c140a; --warm-card:#2a1d10; --warm-gold:#d4a544; --warm-red:#a8281e; --warm-cream:#f0e3c8;
+}
+body{background:#000;color:var(--crt-green);font-family:'Courier New',monospace;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#000}::-webkit-scrollbar-thumb{background:#1a1a1a;border-radius:3px}
 button{cursor:pointer;font-family:inherit}
-#app{min-height:100vh;display:flex;flex-direction:column}
-.mono{font-family:'Courier New',monospace}
-/* BUTTONS */
-.btn{padding:9px 18px;border-radius:2px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:2px solid transparent;transition:all .15s;font-family:'Courier New',monospace;cursor:pointer}
-.btn-r{background:#8B0000;color:#fff;border-color:#c0392b}.btn-r:hover{background:#a00}
-.btn-d{background:#1a1a1a;color:#e8e0d0;border-color:#333}.btn-d:hover{background:#222}
-.btn-g{background:#0d2a0d;color:#27ae60;border-color:#27ae60}.btn-g:hover{background:#0f320f}
-.btn-gold{background:#7a5c00;color:#f1c40f;border-color:#f1c40f}
-.btn-b{padding:13px 30px;font-size:15px;letter-spacing:2px}
-.btn-xl{padding:16px 44px;font-size:18px;letter-spacing:3px;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
-/* HUD */
-#hud{background:#111;border-bottom:2px solid #8B0000;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:50;flex-shrink:0}
-.hud-name{font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
-.hud-lv{font-size:10px;color:#8B0000;font-family:'Courier New',monospace;letter-spacing:1px}
-.hbar{display:flex;flex-direction:column;gap:2px;min-width:120px}
-.hbar-lbl{display:flex;justify-content:space-between;font-size:10px;color:#666;font-family:'Courier New',monospace}
-.bar-o{background:#1a1a1a;height:9px;border-radius:2px;overflow:hidden;border:1px solid #1a1a1a}
-.bar-i{height:100%;border-radius:2px;transition:width .4s ease}
-.hud-gold{margin-left:auto;font-size:14px;color:#c9a227;font-weight:700;font-family:'Courier New',monospace}
-/* STORY */
-#story-screen{min-height:100vh;display:flex;flex-direction:column;background:#0a0a0a}
-.story-hdr{background:#111;border-bottom:2px solid #8B0000;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0;flex-wrap:wrap}
-.story-area{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px;max-width:820px;margin:0 auto;width:100%}
-.scene-line{font-size:13px;color:#666;font-style:italic;font-family:'Courier New',monospace;border-left:3px solid #333;padding:8px 14px;line-height:1.7;animation:fi .4s}
-.dlg-box{background:#111;border:1px solid #222;border-radius:3px;overflow:hidden;animation:fi .4s}
-.spk{padding:7px 16px;font-size:11px;font-family:'Courier New',monospace;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:9px;border-bottom:1px solid #222}
-.spk-e{background:#1a0505;color:#c0392b}
-.spk-a{background:#051a05;color:#27ae60}
-.spk-p{background:#05051a;color:#3498db}
-.spk-n{background:#1a1400;color:#f39c12}
-.dlg-txt{padding:14px 18px;font-size:15px;line-height:1.8;color:#e8e0d0}
-.cursor{display:inline-block;width:2px;height:1em;background:#c0392b;margin-left:2px;animation:blink .7s infinite;vertical-align:text-bottom}
-.choices{display:flex;flex-direction:column;gap:8px;margin-top:4px}
-.choice{background:#0d0d0d;border:1px solid #333;color:#e8e0d0;padding:12px 18px;text-align:left;font-size:14px;border-radius:2px;transition:all .15s;cursor:pointer}
-.choice:hover{border-color:#c0392b;background:#1a0808}
-/* COMBAT */
-#combat-screen{min-height:100vh;background:#0a0a0a;display:flex;flex-direction:column}
-.c-hdr{background:#111;border-bottom:2px solid #8B0000;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex-shrink:0}
-.phase-ban{padding:6px 16px;text-align:center;font-size:13px;font-style:italic;color:#c0392b;border-top:1px solid #8B0000;border-bottom:1px solid #8B0000;animation:flicker 1.5s infinite;flex-shrink:0}
-.arena{display:grid;grid-template-columns:1fr 64px 1fr;padding:16px;gap:0;flex:1;align-items:start}
-.fcard{background:#111;border:1px solid #222;border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:9px}
-.fcard.enemy-card{border-color:#4a0000}
-.big-ico{font-size:50px;text-align:center;line-height:1}
-.fname{font-size:16px;font-weight:900;letter-spacing:1px}
-.ftitle{font-size:10px;font-family:'Courier New',monospace;letter-spacing:2px;text-transform:uppercase;color:#888}
-.bwrap{display:flex;flex-direction:column;gap:3px}
-.blbl{display:flex;justify-content:space-between;font-size:11px;font-family:'Courier New',monospace;color:#666}
-.sg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
-.sbox{background:#0d0d0d;border:1px solid #111;padding:6px;text-align:center;border-radius:2px}
-.sv{font-size:15px;font-weight:700}.sl{font-size:8px;color:#555;font-family:'Courier New',monospace;letter-spacing:1px}
-.se-row{display:flex;gap:3px;flex-wrap:wrap;min-height:18px}
-.se-b{font-size:10px;padding:2px 6px;border-radius:2px;font-family:'Courier New',monospace;border:1px solid}
-.vsdiv{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6px}
-/* ACTIONS */
-.act-bar{background:#080808;border-top:2px solid #1a1a1a;padding:12px 14px;display:flex;flex-direction:column;gap:9px;flex-shrink:0}
-.tabs{display:flex;gap:5px}
-.atab{padding:6px 14px;background:#0d0d0d;border:1px solid #333;color:#666;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-family:'Courier New',monospace;border-radius:2px;transition:all .15s;cursor:pointer}
-.atab.on{background:#8B0000;border-color:#c0392b;color:#fff}
-.agrid{display:flex;gap:5px;flex-wrap:wrap}
-.abtn{padding:10px 11px;min-width:86px;background:#111;border:1px solid #8B0000;color:#e8e0d0;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-family:'Courier New',monospace;border-radius:2px;transition:all .15s;text-align:center;position:relative;cursor:pointer}
-.abtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 14px rgba(139,0,0,.4);background:#1a0808}
-.abtn:disabled{background:#0d0d0d;border-color:#111;color:#333;cursor:not-allowed}
-.ab-ico{font-size:17px;margin-bottom:3px;display:block}
-.ab-cd{font-size:8px;color:#555;margin-top:2px}
-.cd-ov{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:20px;color:#c0392b;border-radius:2px}
-.clog{background:#050505;border:1px solid #111;border-radius:2px;padding:9px;height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
-.ll{font-size:10px;font-family:'Courier New',monospace;padding:2px 3px;animation:fi .25s;border-radius:1px}
+#app{min-height:100vh;display:flex;flex-direction:column;position:relative}
+.serif{font-family:Georgia,serif}
+
+/* ───────── SHARED ───────── */
+.btn{padding:10px 20px;border-radius:2px;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:2px solid transparent;transition:all .15s;font-family:'Courier New',monospace}
+.btn-night{background:#0d3a1d;color:#3dff7a;border-color:#3dff7a}.btn-night:hover{background:#114a26;box-shadow:0 0 14px rgba(61,255,122,.3)}
+.btn-day{background:var(--warm-red);color:#fff3e0;border-color:#e8c468}.btn-day:hover{background:#c43328}
+.btn-d{background:#111;color:#999;border-color:#333}.btn-d:hover{background:#1a1a1a}
+.btn-gold{background:#5a4012;color:#f0c64a;border-color:#f0c64a}
+.btn-xl{padding:16px 40px;font-size:17px;letter-spacing:3px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.scanlines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0px,rgba(0,0,0,0) 2px,rgba(0,0,0,.18) 3px,rgba(0,0,0,0) 4px);z-index:5;mix-blend-mode:overlay}
+.vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 140px rgba(0,0,0,.85);z-index:6}
+@keyframes flick{0%,97%,100%{opacity:1}98%{opacity:.82}99%{opacity:.94}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes staticpop{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-2px)}80%{transform:translate(2px,2px)}}
+@keyframes jumpscare{0%{transform:scale(.4);opacity:0}8%{transform:scale(1.15);opacity:1}100%{transform:scale(1.3);opacity:1}}
+@keyframes confetti{from{top:-5%;opacity:1}to{top:108%;opacity:.15}}
+.shake{animation:shake .25s infinite}
+
+/* ───────── TITLE ───────── */
+#title-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;position:relative;overflow:hidden;text-align:center;padding:24px}
+.title-logo{font-family:Georgia,serif;font-weight:900;font-size:clamp(38px,9vw,84px);color:#f0e3c8;text-shadow:0 0 18px rgba(168,40,30,.6),0 0 2px #000;letter-spacing:2px;line-height:1}
+.title-sub2{font-size:clamp(14px,3vw,22px);color:var(--warm-gold);letter-spacing:4px;text-transform:uppercase;margin-top:10px;font-family:'Courier New',monospace}
+.crt-static{position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,rgba(61,255,122,.02),transparent 2px);pointer-events:none}
+
+/* ───────── DAY (management) ───────── */
+#day-screen{min-height:100vh;background:linear-gradient(180deg,#241a0d,#150f08);display:flex;flex-direction:column}
+.day-hdr{background:var(--warm-card);border-bottom:3px solid var(--warm-gold);padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.day-title{font-family:Georgia,serif;font-weight:900;font-size:19px;color:var(--warm-cream);letter-spacing:1px}
+.day-pill{font-size:11px;font-family:'Courier New',monospace;color:#caa;letter-spacing:1px;background:#1a1008;border:1px solid #3a2a14;padding:4px 10px;border-radius:20px}
+.day-body{flex:1;padding:18px;max-width:880px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:18px}
+.day-section{background:var(--warm-card);border:1px solid #3a2a14;border-radius:6px;padding:16px 18px}
+.day-section h3{font-family:Georgia,serif;color:var(--warm-gold);font-size:15px;letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.shop-card{background:#1a1008;border:1px solid #3a2a14;border-radius:5px;padding:11px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s}
+.shop-card.afford{border-color:#5a7a3a}
+.shop-card.owned{border-color:var(--warm-gold);background:#2a2008}
+.stat-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-family:'Courier New',monospace;padding:6px 0;border-bottom:1px solid #2a1f10}
+.stat-row:last-child{border-bottom:none}
+.budget-num{font-size:22px;font-weight:900;color:var(--warm-gold);font-family:'Courier New',monospace}
+.warn-box{background:#2a1010;border:1px solid var(--warm-red);border-radius:5px;padding:10px 14px;font-size:12px;color:#e8a8a0;line-height:1.6}
+
+/* ───────── NIGHT (security office) ───────── */
+#night-screen{min-height:100vh;background:#000;display:flex;flex-direction:column;position:relative;animation:flick 6s infinite}
+.night-hdr{background:#080a08;border-bottom:1px solid #1a3a1a;padding:9px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-family:'Courier New',monospace;font-size:12px;z-index:10;position:relative}
+.power-wrap{display:flex;flex-direction:column;gap:2px;min-width:130px}
+.power-bar-o{background:#0a1a0a;height:10px;border:1px solid #1a3a1a;border-radius:1px;overflow:hidden}
+.power-bar-i{height:100%;transition:width .5s}
+.clock{font-size:20px;font-weight:900;letter-spacing:2px;color:#3dff7a;text-shadow:0 0 8px rgba(61,255,122,.5)}
+.office-view{flex:1;display:flex;flex-direction:column;position:relative;z-index:2;transition:transform .05s}
+.office-room{flex:1;position:relative;max-width:900px;margin:0 auto;width:100%;min-height:480px;display:flex;align-items:flex-end;justify-content:center;padding:0 16px 18px}
+.room-floor{position:absolute;inset:0;background:linear-gradient(180deg,#070b08 0%,#070b08 58%,#0a0f0a 58%,#0a0f0a 100%)}
+.room-floor::before{content:'';position:absolute;left:0;right:0;top:58%;height:2px;background:#1a3a1a;opacity:.5}
+.room-vent{position:absolute;top:6%;width:90px;height:46px;border:2px solid #1a3a1a;border-radius:3px;background:#04100a;opacity:.85}
+.room-vent::before,.room-vent::after{content:'';position:absolute;left:6px;right:6px;height:2px;background:#1a3a1a}
+.room-vent::before{top:14px}.room-vent::after{top:26px}
+.door-wing{position:absolute;bottom:0;width:23%;max-width:230px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3}
+.door-wing.left{left:1%}.door-wing.right{right:1%}
+.door-frame-room{width:100%;aspect-ratio:200/300;background:#030d07;border:3px solid #1a3a1a;border-radius:3px 3px 0 0;position:relative;overflow:hidden;transition:border-color .2s}
+.door-frame-room.closed{border-color:#3dff7a;background:#06160d}
+.door-frame-room.danger{border-color:#ff4444;animation:flick 1.2s infinite}
+.door-stage2{position:absolute;top:10%;left:0;right:0;height:55%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.door-stage2.lit{background:radial-gradient(ellipse at center,rgba(255,225,140,.18),transparent 70%)}
+.door-slab{position:absolute;inset:6%;border:2px solid #142a16;border-radius:2px;background:repeating-linear-gradient(180deg,#04100a,#04100a 38%,#071a0d 38%,#071a0d 42%)}
+.room-controls{display:flex;gap:5px;width:100%}
+.room-controls .btn{flex:1;font-size:10px;padding:6px 4px}
+.desk-wrap{position:relative;width:46%;max-width:340px;display:flex;flex-direction:column;align-items:center;z-index:2;margin-bottom:0}
+.desk-surface{width:130%;height:26px;background:linear-gradient(180deg,#2a1d10,#1a1208);border-radius:3px 3px 0 0;border-top:2px solid #3a2a14;margin-top:-4px}
+.monitor-unit{width:62%;cursor:pointer;transition:transform .12s;position:relative}
+.monitor-unit:hover{transform:translateY(-2px)}
+.monitor-screen{width:100%;aspect-ratio:4/3;background:#020a04;border:6px solid #15110a;border-radius:4px;position:relative;overflow:hidden;box-shadow:0 0 18px rgba(61,255,122,.12)}
+.monitor-screen::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(61,255,122,.05) 3px,rgba(61,255,122,.05) 4px)}
+.monitor-glow{position:absolute;inset:8%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px}
+.monitor-stand{width:14%;height:14px;background:#15110a;margin-top:-2px}
+.monitor-base{width:34%;height:6px;background:#0d0a06;border-radius:2px}
+.monitor-hint{font-size:9px;color:#3dff7a;letter-spacing:1px;font-family:'Courier New',monospace;text-align:center;opacity:.8;animation:blink 2.5s infinite}
+.chair-shape{position:absolute;bottom:0;left:-30px;width:70px;height:90px;opacity:.5;z-index:1}
+.chair-back{position:absolute;bottom:30px;left:14px;width:42px;height:60px;background:#0d0a06;border-radius:8px 8px 2px 2px;border:2px solid #1a140c}
+.chair-seat{position:absolute;bottom:18px;left:6px;width:58px;height:16px;background:#100c08;border-radius:4px}
+.chair-leg{position:absolute;bottom:0;width:4px;height:20px;background:#1a140c}
+
+/* ── FULLSCREEN CAMERA MONITOR ── */
+#cammonitor-screen{position:fixed;inset:0;background:#000;z-index:300;display:flex;flex-direction:column;animation:fi .25s}
+.cm-frame{flex:1;display:flex;flex-direction:column;padding:18px;max-width:760px;margin:0 auto;width:100%;justify-content:center;gap:14px;position:relative}
+.cm-hdr{display:flex;align-items:center;gap:10px;font-family:'Courier New',monospace;font-size:11px;color:#3dff7a}
+.cm-static{position:fixed;inset:0;background:repeating-linear-gradient(0deg,#fff 0,#fff 1px,#000 1px,#000 2px);opacity:0;pointer-events:none;z-index:310}
+.cm-static.on{animation:staticpop .12s linear}
+.cm-grid2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#020a04;border:2px solid #1a3a1a;border-radius:4px;padding:10px}
+.cam-btn{background:#03100a;border:1px solid #1a3a1a;color:#2a8a4a;font-size:10px;font-family:'Courier New',monospace;padding:10px 4px;border-radius:2px;letter-spacing:1px;transition:all .15s;text-align:center}
+.cam-btn.active{background:#0d3a1d;color:#3dff7a;border-color:#3dff7a;box-shadow:0 0 10px rgba(61,255,122,.3)}
+.cam-feed{background:#020a04;border:2px solid #1a3a1a;border-radius:4px;padding:14px;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden}
+.cam-feed::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(61,255,122,.04) 3px,rgba(61,255,122,.04) 4px);pointer-events:none}
+.cam-label{position:absolute;top:8px;left:10px;font-size:10px;color:#3dff7a;letter-spacing:1px}
+.cam-rec{position:absolute;top:8px;right:10px;font-size:10px;color:#ff4444;display:flex;align-items:center;gap:4px}
+.rec-dot{width:6px;height:6px;border-radius:50%;background:#ff4444;animation:blink 1s infinite}
+.intruder-ico{font-size:46px;animation:fi .3s}
+.act-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.night-log{background:#020a04;border:1px solid #1a3a1a;border-radius:3px;padding:8px;height:74px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;font-size:10px;font-family:'Courier New',monospace;max-width:760px;margin:0 auto;width:100%}
+.ll-n{padding:1px 4px;animation:fi .25s}
+.threat-meter{display:flex;flex-direction:column;gap:2px;min-width:120px}
+.vignette-strong{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px rgba(0,0,0,.95),inset 0 0 200px rgba(0,0,0,.5);z-index:7}
+.wiring-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1a0f2a;border:2px solid #8a5cd0;border-radius:4px;padding:10px 18px;font-size:12px;color:#d8c0ff;z-index:150;animation:fi .3s;display:flex;align-items:center;gap:10px}
+
+/* ───────── WIRING MINIGAME ───────── */
+#minigame-screen{min-height:100vh;background:#0a0814;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:20px}
+.mg-title{font-size:15px;color:#b478dc;letter-spacing:1px;font-family:'Courier New',monospace;text-align:center;margin-bottom:6px}
+.mg-progress-o{width:min(320px,80vw);height:14px;background:#1e1e32;border-radius:4px;overflow:hidden;margin-bottom:26px}
+.mg-progress-i{height:100%;background:#7850c8;transition:width .25s}
+.mg-board{position:relative;width:min(420px,88vw);height:min(420px,60vh);min-height:280px}
+.mg-node{position:absolute;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;font-family:'Courier New',monospace;transform:translate(-50%,-50%);transition:all .2s;cursor:pointer;border:none}
+.mg-node.inactive{background:#28203c;color:#564a78}
+.mg-node.next{background:radial-gradient(circle,#ffe678,#dca028);color:#2a1d00;box-shadow:0 0 22px rgba(220,160,40,.6);animation:eyepulse 1s ease-in-out infinite}
+.mg-node.done{background:radial-gradient(circle,#dcc0ff,#9050e0);color:#fff;box-shadow:0 0 16px rgba(150,80,224,.5)}
+.mg-msg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:30px;font-weight:900;font-family:'Courier New',monospace;pointer-events:none;animation:fi .2s}
+.mg-msg.ok{color:#64ff96}
+.mg-msg.bad{color:#ff5050}
+.mg-done-ov{position:absolute;inset:0;background:rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:8px}
+
+@media(max-width:560px){.door-row{grid-template-columns:1fr}.cam-grid{grid-template-columns:repeat(2,1fr)}}
+.jumpscare-ov{position:fixed;inset:0;background:#000;z-index:999;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.jumpscare-ico{font-size:min(50vw,300px);animation:jumpscare .25s ease-out forwards}
+.staticburst{position:fixed;inset:0;z-index:998;background:repeating-linear-gradient(0deg,#fff 0,#fff 1px,#000 1px,#000 2px);opacity:0;animation:staticpop .15s linear}
+
 /* OVERLAYS */
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
-.obox{background:#111;border:2px solid;border-radius:4px;padding:28px 38px;text-align:center;max-width:440px;width:100%;animation:fi .35s}
-.obox.win{border-color:#27ae60}.obox.lose{border-color:#8B0000;background:#1a0505}
-.otitle{font-size:22px;font-weight:900;letter-spacing:4px;margin-bottom:8px;text-transform:uppercase}
-/* SHOP */
-.sg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-.sitem{background:#111;border:1px solid #1a1a1a;border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:7px;transition:border-color .2s}
-.sitem.ok{border-color:#27ae60}.sitem.eq{border-color:#f1c40f;background:#1a1400}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.obox{background:#04100a;border:2px solid;border-radius:4px;padding:30px 38px;text-align:center;max-width:460px;width:100%;animation:fi .3s}
+.obox.win{border-color:#3dff7a}.obox.lose{border-color:#ff4444;background:#140505}
+.otitle{font-size:24px;font-weight:900;letter-spacing:4px;margin-bottom:10px;text-transform:uppercase;font-family:'Courier New',monospace}
+
+/* STORY (reused beat style, recolored) */
+#story-screen{min-height:100vh;display:flex;flex-direction:column;background:#0d0a06}
+.story-hdr{background:var(--warm-card);border-bottom:2px solid var(--warm-gold);padding:12px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0;flex-wrap:wrap}
+.story-area{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px;max-width:780px;margin:0 auto;width:100%}
+.scene-line{font-size:13px;color:#998;font-style:italic;font-family:'Courier New',monospace;border-left:3px solid #3a2a14;padding:8px 14px;line-height:1.7;animation:fi .4s}
+.dlg-box{background:#1a1208;border:1px solid #3a2a14;border-radius:3px;overflow:hidden;animation:fi .4s}
+.spk{padding:7px 16px;font-size:11px;font-family:'Courier New',monospace;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:9px;border-bottom:1px solid #3a2a14}
+.spk-e{background:#2a1010;color:#e85a4a}
+.spk-a{background:#0d2a18;color:#3dff7a}
+.spk-p{background:#10182a;color:#5aa8e8}
+.spk-n{background:#2a2008;color:#e8c468}
+.dlg-txt{padding:14px 18px;font-size:15px;line-height:1.8;color:var(--warm-cream);font-family:Georgia,serif}
+.cursor{display:inline-block;width:2px;height:1em;background:#e85a4a;margin-left:2px;animation:blink .7s infinite;vertical-align:text-bottom}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.choice{background:#150f08;border:1px solid #3a2a14;color:var(--warm-cream);padding:12px 18px;text-align:left;font-size:14px;border-radius:2px;transition:all .15s;font-family:Georgia,serif}
+.choice:hover{border-color:var(--warm-gold);background:#241a0d}
+
 /* NOTIFS */
 .ns{position:fixed;top:14px;right:14px;z-index:400;display:flex;flex-direction:column;gap:6px;pointer-events:none}
-.notif{background:#111;border:1px solid #333;border-left:3px solid #8B0000;padding:8px 14px;font-size:12px;font-family:'Courier New',monospace;animation:fi .3s;border-radius:2px;max-width:260px}
-.fdmg{position:fixed;pointer-events:none;font-size:23px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,.9);animation:fup .95s ease-out forwards;z-index:500;font-family:'Courier New',monospace}
-/* TITLE */
-#title-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a0a0a;position:relative;overflow:hidden;text-align:center;padding:20px}
-.logo{font-size:clamp(52px,14vw,115px);font-weight:900;letter-spacing:4px;line-height:.9;text-transform:uppercase;color:#e8e0d0;text-shadow:3px 3px 0 #8B0000,7px 7px 0 rgba(139,0,0,.35)}
-/* ANIMS */
-@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fup{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-68px) scale(.6);opacity:0}}
-@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
-@keyframes flicker{0%,100%{opacity:1}50%{opacity:.55}}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
-@keyframes confetti{from{top:-3%;opacity:1}to{top:108%;opacity:.2}}
-.shake{animation:shake .32s ease}
-@media(max-width:580px){.arena{grid-template-columns:1fr}.vsdiv{display:none}}
+.notif{background:#0a1a0a;border:1px solid #1a3a1a;border-left:3px solid #3dff7a;color:#cfe;padding:8px 14px;font-size:12px;font-family:'Courier New',monospace;animation:fi .3s;border-radius:2px;max-width:260px}
+
+@media(max-width:560px){.door-row{grid-template-columns:1fr}.cam-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -116,531 +182,578 @@ const AC=()=>{if(!_ac)try{_ac=new(window.AudioContext||window.webkitAudioContext
 const tn=(f,t,d,v=.2,s=0)=>{const ac=AC();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type=t;o.frequency.setValueAtTime(f,ac.currentTime+s);g.gain.setValueAtTime(v,ac.currentTime+s);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+s+d);o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d)};
 const nz=(d,v=.12)=>{const ac=AC();if(!ac)return;const b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),dt=b.getChannelData(0);for(let i=0;i<dt.length;i++)dt[i]=Math.random()*2-1;const src=ac.createBufferSource();src.buffer=b;const g=ac.createGain();src.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);src.start()};
 const SFX={
-  shoot(){nz(.05,.24);tn(170,'sawtooth',.07,.18);tn(85,'square',.1,.14,.04)},
-  hit(){nz(.09,.28);tn(72,'sawtooth',.12,.2)},
-  crit(){nz(.04,.26);tn(310,'square',.05,.28);tn(620,'square',.05,.2,.05)},
-  heal(){tn(523,'sine',.14,.18);tn(659,'sine',.14,.18,.1);tn(784,'sine',.18,.22,.2)},
+  click(){tn(700,'square',.04,.07)},
+  doorClose(){nz(.08,.3);tn(140,'square',.1,.18)},
+  doorOpen(){nz(.06,.2);tn(220,'square',.08,.14)},
+  camSwitch(){tn(1400,'square',.02,.05);tn(900,'square',.02,.04,.02)},
+  staticNoise(){nz(.18,.2)},
+  footstep(){tn(95,'sawtooth',.07,.12)},
+  alarm(){tn(440,'square',.12,.18);tn(330,'square',.12,.14,.12)},
+  jumpscare(){nz(.4,.5);tn(60,'sawtooth',.6,.4);tn(180,'sawtooth',.5,.3,.05)},
+  coin(){tn(1047,'sine',.1,.16);tn(1319,'sine',.1,.12,.05)},
   lvup(){[261,329,392,523,659].forEach((f,i)=>tn(f,'triangle',.22,.26,i*.09))},
   win(){[392,523,659,784,1047].forEach((f,i)=>tn(f,'triangle',.26,.28,i*.1))},
   lose(){[290,230,180,130].forEach((f,i)=>tn(f,'sawtooth',.34,.26,i*.14))},
-  click(){tn(850,'square',.04,.07)},
-  coin(){tn(1047,'sine',.1,.16);tn(1319,'sine',.1,.12,.05)},
-  boss(){nz(.32,.4);tn(95,'sawtooth',.52,.36)},
-  dodge(){tn(880,'sine',.08,.14);tn(640,'sine',.08,.1,.06)},
   txt(){tn(1100,'square',.022,.035)},
   unlock(){[523,659,784,1047].forEach((f,i)=>tn(f,'sine',.14,.18,i*.07))},
+  caught(){nz(.05,.18)},
 };
 const iA=()=>{const ac=AC();if(ac?.state==='suspended')ac.resume()};
 
 // ══════════════════════════════════════════
 // GAME DATA
 // ══════════════════════════════════════════
-const GUNS={
-  fists:   {id:'fists',  name:'Bare Fists',            icon:'👊',atk:0, crit:0,   sp:null,       desc:'Your own two hands.',                     price:0, free:true},
-  sat22:   {id:'sat22',  name:'.22 Saturday Special',  icon:'🔫',atk:6, crit:.02, sp:null,       desc:'Cheap and unreliable. Still a gun.',      price:80},
-  snub38:  {id:'snub38', name:'.38 Snub-Nose',          icon:'🔫',atk:13,crit:.04, sp:null,       desc:'Classic six-shooter. Fits in a pocket.',  price:200},
-  m1911:   {id:'m1911',  name:'M1911 Pistol',           icon:'🔫',atk:22,crit:.06, sp:null,       desc:'Military-grade semi-auto. Dependable.',   price:450},
-  sawdoff: {id:'sawdoff',name:'Sawn-Off Shotgun',       icon:'🔫',atk:36,crit:.02, sp:'blast',    desc:'One pull. Massive damage. Armor pierce.', price:900},
-  uzi:     {id:'uzi',    name:'Uzi SMG',                icon:'🔫',atk:17,crit:.07, sp:'burst2',   desc:'Fires twice each turn.',                  price:1200},
-  deagle:  {id:'deagle', name:'Desert Eagle .50',       icon:'🔫',atk:42,crit:.14, sp:null,       desc:'Enormous stopping power. Very high crit.',price:2500},
-  ak47:    {id:'ak47',   name:'AK-47',                  icon:'🔫',atk:30,crit:.05, sp:'burst3',   desc:'3-round burst. Soviet reliability.',      price:3800},
-  sniper:  {id:'sniper', name:'Dragunov Sniper',        icon:'🎯',atk:62,crit:.18, sp:'acrit',    desc:'Always crits. Long-range precision.',     price:6000},
-  minigun: {id:'minigun',name:'M134 Minigun',           icon:'🔫',atk:22,crit:.04, sp:'burst4',   desc:'4 shots per turn. Pure suppression.',     price:9000},
-  rpg:     {id:'rpg',    name:'RPG-7',                  icon:'💥',atk:95,crit:.08, sp:'blast',    desc:'Rocket launcher. Ignores most armor.',    price:16000},
-};
-const ARMOR={
-  street:   {id:'street',  name:'Street Clothes', icon:'👕',def:0, hp:0,  desc:'What you walked in with.',         price:0,free:true},
-  jacket:   {id:'jacket',  name:'Leather Jacket', icon:'🧥',def:5, hp:0,  desc:'+5 Defense.',                      price:120},
-  vest:     {id:'vest',    name:'Kevlar Vest',     icon:'🦺',def:13,hp:20, desc:'+13 Def +20 HP.',                  price:380},
-  tactical: {id:'tactical',name:'Tactical Armor', icon:'🪖',def:24,hp:45, desc:'+24 Def +45 HP.',                  price:1000},
-  military: {id:'military',name:'Military Plate', icon:'🛡️',def:40,hp:90, desc:'+40 Def +90 HP.',                  price:2800},
-  exo:      {id:'exo',     name:'Exo-Suit',        icon:'🤖',def:65,hp:180,desc:'+65 Def +180 HP. Experimental.',  price:9000},
-};
-const CONS={
-  bandage:    {id:'bandage',   name:'Bandage',       icon:'🩹',eff:'heal',   val:35, desc:'Restore 35 HP.',           price:15},
-  medkit:     {id:'medkit',    name:'Med Kit',        icon:'🏥',eff:'heal',   val:90, desc:'Restore 90 HP.',           price:40},
-  fullheal:   {id:'fullheal',  name:'Field Surgery',  icon:'⚕️',eff:'fullheal',      desc:'Fully restore HP.',         price:120},
-  adrenaline: {id:'adrenaline',name:'Adrenaline',     icon:'💉',eff:'atkbuf', val:18,dur:3,desc:'+18 Atk for 3 turns.',price:60},
-  smoke:      {id:'smoke',     name:'Smoke Grenade',  icon:'💨',eff:'dodge',  dur:1, desc:'Dodge next attack.',        price:45},
-  antidote:   {id:'antidote',  name:'Antidote',       icon:'🧪',eff:'cure',         desc:'Cures burn/poison.',         price:30},
-};
-const SKILLS={
-  headshot:   {id:'headshot',  name:'Headshot',    icon:'🎯',tp:'atk',  mult:2.2, cd:4,ul:3, desc:'2.2x + 40% stun.',  bon:'stun',bp:.4},
-  suppress:   {id:'suppress',  name:'Suppression', icon:'📢',tp:'deb',  eff:'sup',val:.4,dur:2,cd:4,ul:4,desc:'Cut enemy ATK 40% for 2 turns.'},
-  dodge_r:    {id:'dodge_r',   name:'Dodge Roll',  icon:'🤸',tp:'def',  ch:.85,   cd:3,ul:5, desc:'85% dodge next hit.'},
-  fullauto:   {id:'fullauto',  name:'Full Auto',   icon:'⚡',tp:'multi',hits:3,mult:.75,cd:5,ul:6,desc:'3 shots 0.75x each.'},
-  takedown:   {id:'takedown',  name:'Takedown',    icon:'💪',tp:'atk',  mult:1.8, cd:3,ul:7, desc:'1.8x + disarm.',    bon:'disarm',bp:1},
-  molotov:    {id:'molotov',   name:'Molotov',     icon:'🍾',tp:'dot',  eff:'burn',dpct:.12,dur:3,cd:5,ul:8,desc:'Burns 12% HP/turn x3.'},
-  interrogate:{id:'interrogate',name:'Interrogate',icon:'🔍',tp:'deb',  eff:'weak',val:.35,dur:3,cd:4,ul:9,desc:'-35% enemy DEF 3 turns.'},
-  flashbang:  {id:'flashbang', name:'Flashbang',   icon:'💡',tp:'spec', eff:'blind',dur:2, cd:5,ul:10,desc:'Blind enemy 2 turns.'},
-  secondwind: {id:'secondwind',name:'Second Wind', icon:'❤️',tp:'heal', pct:.30,  cd:6,ul:11,desc:'Heal 30% max HP.'},
-  spraypray:  {id:'spraypray', name:'Spray & Pray',icon:'🔫',tp:'multi',hits:5,mult:.55,cd:6,ul:14,desc:'5 shots 0.55x each.'},
-  execution:  {id:'execution', name:'Execution',   icon:'💀',tp:'atk',  mult:4.5, cd:7,ul:15,desc:'4.5x. Needs 4+ combo.',nc:4},
-  finalstand: {id:'finalstand',name:'Final Stand', icon:'☠️',tp:'atk',  mult:6.0, cd:9,ul:20,desc:'6x. HP below 25% only.',nlh:true},
-};
-const XP=[0,120,300,540,840,1200,1650,2200,2900,3700,4700,5900,7300,9000,11000,13500,16500,20000,24000,29000];
+// Rooms: 6 cameras the player can flip to, plus 2 hallway doors (Left/Right) leading directly to the office.
+const ROOMS=[
+  {id:'dining',name:'Dining Room',icon:'🍕'},
+  {id:'stage',name:'Show Stage',icon:'🎤'},
+  {id:'kitchen',name:'Kitchen',icon:'🔪'},
+  {id:'arcade',name:'Arcade',icon:'🕹️'},
+  {id:'backhall',name:'Back Hallway',icon:'🚪'},
+  {id:'storage',name:'Storage Closet',icon:'📦'},
+];
+// Two approach doors directly outside the office.
+const DOORS=['left','right'];
 
-// ══════════════════════════════════════════
-// CHAPTERS — story + enemies + boss
-// ══════════════════════════════════════════
-const CH=[
-{id:1,name:'DEAD MAN\'S DEAL',sub:'The city bleeds from a thousand cuts.',col:'#8B0000',
- intro:[
-  {t:'s',tx:'City of Redport, 1987. The mob runs everything — the docks, the numbers, the politicians. You\'re Marco Vitale, ex-cop turned freelance problem solver. Tonight, someone knocked on your door.'},
-  {t:'d',spk:'ROSA',sd:'a',ic:'👩',tx:'"Marco. They took my brother. The Mancini crew. He owes money he doesn\'t have — they\'re going to make an example of him."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Where are they holding him?"'},
-  {t:'d',spk:'ROSA',sd:'a',ic:'👩',tx:'"The warehouse on Fourth and Canal. Please, Marco. He\'s just a kid."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"I\'ll get him out. But Rosa — after this, he leaves the city for a week."'},
-  {t:'c',tx:'You load your piece and head for the warehouse.',cs:[{tx:'Move in fast and loud.'},{tx:'Scout the perimeter first.'}]},
- ],
- vict:[
-  {t:'d',spk:'ROSA',sd:'a',ic:'👩',tx:'"He\'s safe. Marco, I can\'t believe it. Thank you."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"The Mancinis will come back around. Get him out of the city."'},
-  {t:'d',spk:'ROSA',sd:'a',ic:'👩',tx:'"I found something in the warehouse. Papers. Names — politicians, a judge. There\'s someone above the Mancinis running all of this."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Give me the papers."'},
- ],
- enemies:[
-  {id:'t1',name:'Mancini Thug',icon:'🥊',hp:65,atk:10,def:3,xp:30,gold:15,lore:'Muscle for hire. Nothing personal.'},
-  {id:'t2',name:'Mancini Enforcer',icon:'🔫',hp:90,atk:14,def:5,xp:45,gold:22,lore:'Ten years in the game. Should have quit at five.'},
- ],
- boss:{id:'sal',name:'Salvatore Mancini',icon:'🎩',title:'Street Captain',hp:240,atk:18,def:8,xp:200,gold:80,lore:'Small fish with enormous ego.',
-  il:'"You made a big mistake coming here, pal."',p2hp:120,p2m:'"Fine — you want a fight?! FINE!"',dl:'"All right, all right! Just stop — I\'ll talk!"',drops:[{id:'snub38',c:1}]},
- rew:{gold:100,skill:null}},
-
-{id:2,name:'THE WATERFRONT',sub:'Follow the money. It leads to blood.',col:'#1a3a5c',
- intro:[
-  {t:'s',tx:'The papers lead to the Redport docks — Marinelli family territory for three generations. They run contraband and cash through here every night.'},
-  {t:'d',spk:'RIZZO',sd:'n',ic:'🚬',tx:'"You want intel on the Marinellis? That\'ll cost you. Nothing\'s free on these docks."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"I\'ve got something better than money. One of your captains is talking to the feds. I know which one."'},
-  {t:'d',spk:'RIZZO',sd:'n',ic:'🚬',tx:'"...Tony Marinelli runs the docks personally tonight. Big weapons shipment. He\'ll be there."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Enough to start a war?"'},
-  {t:'d',spk:'RIZZO',sd:'n',ic:'🚬',tx:'"That\'s precisely the idea."'},
- ],
- vict:[
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"The shipment\'s at the bottom of the harbor. Talk."'},
-  {t:'d',spk:'TONY',sd:'e',ic:'🐟',tx:'"You don\'t know what you\'ve started. There\'s someone above all of us."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Give me a name."'},
-  {t:'d',spk:'TONY',sd:'e',ic:'🐟',tx:'"...Conti. Don Gennaro Conti. Knowing his name just made you a dead man."'},
- ],
- enemies:[
-  {id:'d1',name:'Dock Rat',icon:'⚓',hp:105,atk:15,def:6,xp:60,gold:26,lore:'Spent his life on these docks doing bad things.'},
-  {id:'d2',name:'Smuggler',icon:'📦',hp:130,atk:19,def:7,xp:78,gold:32,lore:'Knows what\'s in every crate.'},
-  {id:'d3',name:'Port Guard',icon:'🚢',hp:155,atk:21,def:10,xp:90,gold:38,lore:'Corrupt to the bone.'},
- ],
- boss:{id:'tony',name:"Tony 'The Fish' Marinelli",icon:'🐟',title:'Dock Kingpin',hp:400,atk:25,def:12,xp:380,gold:155,lore:'Runs the docks with an iron fist.',
-  il:'"No one touches my docks. No one who lives to tell it."',p2hp:200,p2m:'"You want a war?! I\'ll give you one!"',dl:'"All right — stop. I\'ll tell you about Conti."',drops:[{id:'snub38',c:1}]},
- rew:{gold:155,skill:'headshot'}},
-
-{id:3,name:'LITTLE ITALY',sub:'Old loyalties die hard. But they do die.',col:'#5c1a1a',
- intro:[
-  {t:'s',tx:'Don Gennaro Conti. Old money. His family built half this city and owns the other half. He runs the restaurant district as a front for loan-sharking and contract work.'},
-  {t:'d',spk:'CONSIGLIERE',sd:'e',ic:'📜',tx:'"Don Conti will see you now, Mr. Vitale. He has been expecting you."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"He was expecting me?"'},
-  {t:'d',spk:'DON CONTI',sd:'e',ic:'🎭',tx:'"Word travels fast. Sit. Eat. We will have a conversation — and then I am afraid I must have you killed."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"I appreciate the honesty."'},
-  {t:'d',spk:'DON CONTI',sd:'e',ic:'🎭',tx:'"You disrupted two of my operations in two weeks. The boy I could forgive. The docks — those weapons were spoken for."'},
-  {t:'c',tx:'What do you say to the Don?',cs:[{tx:'"Who ordered the weapons?"'},{tx:'"You\'re the one who\'s dead."'}]},
- ],
- vict:[
-  {t:'d',spk:'DON CONTI',sd:'e',ic:'🎭',tx:'"You are either very brave or very stupid."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"The weapons. Who were they for?"'},
-  {t:'d',spk:'DON CONTI',sd:'e',ic:'🎭',tx:'"The Volkov Bratva. Russians. New in town and buying everyone. But they answer to someone local — a man called The Architect."'},
-  {t:'d',spk:'DON CONTI',sd:'e',ic:'🎭',tx:'"No one knows his face. He designed the whole network. If you want to burn this city clean, you must find him."'},
- ],
- enemies:[
-  {id:'c1',name:'Restaurant Knife',icon:'🍽️',hp:165,atk:22,def:10,xp:90,gold:42,lore:'The kitchen staff here has a particular skill set.'},
-  {id:'c2',name:'Loan Shark',icon:'💰',hp:195,atk:27,def:12,xp:112,gold:50,lore:'Collects debts — and fingers.'},
-  {id:'c3',name:'Conti Soldier',icon:'🔫',hp:225,atk:31,def:14,xp:135,gold:58,lore:'Sworn to the family since birth.'},
- ],
- boss:{id:'don',name:'Don Gennaro Conti',icon:'🎭',title:'The Old Don',hp:580,atk:33,def:17,xp:560,gold:230,lore:'Seventy-two years old. Hands still steady.',
-  il:'"You come into my house and point a gun at me. Incredible."',p2hp:290,p2m:'"ENOUGH. Kill him."',dl:'"Find The Architect. He built the cage we are all trapped in."',drops:[{id:'m1911',c:1}]},
- rew:{gold:230,skill:'suppress'}},
-
-{id:4,name:'THE CASINO',sub:'The house always wins. Until tonight.',col:'#2d1a5c',
- intro:[
-  {t:'s',tx:'The Golden Ace Casino. A money laundering operation disguised as entertainment. Sonny Russo runs it for The Architect, washing millions every month.'},
-  {t:'d',spk:'DET. MILLS',sd:'a',ic:'🚔',tx:'"Marco. Russo is the key to the Architect. But half the force is on his payroll — I can\'t go in. You go in as a high roller. I cover the exits."'},
-  {t:'d',spk:'SONNY RUSSO',sd:'e',ic:'🎲',tx:'"Mr. Vitale! I heard you\'ve been asking around about me. How flattering."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Just a tourist."'},
-  {t:'d',spk:'SONNY RUSSO',sd:'e',ic:'🎲',tx:'"Of course. Security — escort our guest to the back room."'},
- ],
- vict:[
-  {t:'d',spk:'SONNY RUSSO',sd:'e',ic:'🎲',tx:'"The Architect — I wire money weekly through a cutout."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Who\'s the cutout?"'},
-  {t:'d',spk:'SONNY RUSSO',sd:'e',ic:'🎲',tx:'"Commissioner Black. He runs the transfers. Take him down, you find the account."'},
-  {t:'d',spk:'DET. MILLS',sd:'a',ic:'🚔',tx:'"Commissioner Black. Thirty-five years on the force... all of it dirty."'},
- ],
- enemies:[
-  {id:'ca1',name:'Casino Muscle',icon:'💪',hp:250,atk:31,def:15,xp:132,gold:62,lore:'Bouncer with no morals.'},
-  {id:'ca2',name:'Pit Boss',icon:'🎰',hp:290,atk:35,def:17,xp:155,gold:68,lore:'Manages the floor and the bodies.'},
-  {id:'ca3',name:'Armed Dealer',icon:'🃏',hp:270,atk:39,def:14,xp:165,gold:72,lore:'One hand on the cards, one on the gun.'},
-  {id:'ca4',name:'Underground Champ',icon:'🥋',hp:335,atk:41,def:19,xp:185,gold:80,lore:'Undefeated in 47 fights.'},
- ],
- boss:{id:'sonny',name:"Sonny 'Jackpot' Russo",icon:'🎲',title:'Casino King',hp:720,atk:39,def:21,xp:820,gold:335,lore:'Inherited the casino at 28. Tripled the laundering.',
-  il:'"The house always wins, detective. Always."',p2hp:360,p2m:'"You want to see what REAL losing looks like?!"',dl:'"Commissioner Black runs the transfers. Now get out."',drops:[{id:'sawdoff',c:1}]},
- rew:{gold:335,skill:'dodge_r'}},
-
-{id:5,name:'RED WINTER',sub:'Ice in the veins. Blood on the floor.',col:'#1a1a4a',
- intro:[
-  {t:'s',tx:'The Volkov Bratva arrived from Moscow eight months ago. Viktor Volkov is methodical, ruthless — and currently holding three city councilmen hostage.'},
-  {t:'d',spk:'VOLKOV',sd:'e',ic:'❄️',tx:'"Mr. Vitale. I know what you have done to our business partners. I have three councilmen. Interfere — they die. One per hour."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Where are they, Viktor?"'},
-  {t:'d',spk:'VOLKOV',sd:'e',ic:'❄️',tx:'"Come find them. I will be waiting."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Then I won\'t waste any time."'},
- ],
- vict:[
-  {t:'d',spk:'VIKTOR VOLKOV',sd:'e',ic:'❄️',tx:'"You are... not what I expected."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"The Architect. Tell me what you know."'},
-  {t:'d',spk:'VIKTOR VOLKOV',sd:'e',ic:'❄️',tx:'"I only had a phone number and a location. The old Moretti estate. That is where the strings lead."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Moretti."'},
-  {t:'d',spk:'VIKTOR VOLKOV',sd:'e',ic:'❄️',tx:'"Salvatore Moretti. Commissioner Black enters the estate freely. He is your key."'},
- ],
- enemies:[
-  {id:'b1',name:'Bratva Soldier',icon:'🪖',hp:330,atk:39,def:18,xp:195,gold:88,lore:'Trained in Siberia. Deployed in Hell.'},
-  {id:'b2',name:'Ice Chemist',icon:'🧪',hp:310,atk:37,def:16,xp:205,gold:90,lore:'He makes things that shouldn\'t exist.'},
-  {id:'b3',name:'Sniper Nadia',icon:'🔭',hp:290,atk:58,def:10,xp:238,gold:98,lore:'She hasn\'t missed once. Not yet.'},
-  {id:'b4',name:'Captain Alexei',icon:'⭐',hp:390,atk:47,def:25,xp:265,gold:112,lore:'Volkov\'s right hand. Professional.'},
- ],
- boss:{id:'volkov',name:'Viktor Volkov',icon:'❄️',title:'Pakhan — Bratva',hp:980,atk:57,def:29,xp:1550,gold:680,lore:'15 years Soviet intelligence. 10 in a Siberian prison.',
-  il:'"Men like you are called martyrs in my country. Because they die for nothing."',p2hp:490,p2m:'"You want to die fighting? Fine. This is how we do it."',dl:'"The Moretti estate. Black is the key. Go. Finish this."',drops:[{id:'uzi',c:1}]},
- rew:{gold:680,skill:'fullauto'}},
-
-{id:6,name:'CHINATOWN RISING',sub:'Ancient code. Modern blood.',col:'#1a4a1a',
- intro:[
-  {t:'s',tx:'Dragon Li controls Chinatown and six precincts\' worth of police protection. He arrived from Hong Kong with nothing but a knife and a plan.'},
-  {t:'d',spk:'DRAGON LI',sd:'e',ic:'🐲',tx:'"Vitale. I have watched your progress with admiration. You dismantled the crude elements of this city\'s underworld. But The Architect still stands."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"And so do you."'},
-  {t:'d',spk:'DRAGON LI',sd:'e',ic:'🐲',tx:'"The Architect would control me too — but I refused. So he sent you here to remove me."'},
-  {t:'c',tx:'What\'s your answer?',cs:[{tx:'"He didn\'t send me. This is personal."'},{tx:'"Maybe. Doesn\'t change what happens next."'}]},
- ],
- vict:[
-  {t:'d',spk:'DRAGON LI',sd:'e',ic:'🐲',tx:'"Impressive." *slow breath* "His name is Moretti. Salvatore Moretti. He communicates through intermediaries only. The estate is a fortress."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Commissioner Black gets in freely."'},
-  {t:'d',spk:'DRAGON LI',sd:'e',ic:'🐲',tx:'"Then Black is your key. Take him. But know this — Moretti planned for you. He has always known you were coming."'},
- ],
- enemies:[
-  {id:'tr1',name:'Triad Soldier',icon:'🐉',hp:370,atk:43,def:21,xp:235,gold:102,lore:'Dragon ink covers every scar.'},
-  {id:'tr2',name:'Shadow Assassin',icon:'🥷',hp:330,atk:57,def:12,xp:265,gold:112,lore:'You won\'t see her until it\'s too late.'},
-  {id:'tr3',name:'Jade Enforcer',icon:'💎',hp:455,atk:47,def:29,xp:285,gold:122,lore:'Hard as the jade he\'s named for.'},
-  {id:'tr4',name:'Dragon\'s Fist',icon:'🔥',hp:415,atk:53,def:23,xp:308,gold:132,lore:'Li\'s personal guard. Never failed him.'},
- ],
- boss:{id:'dragon',name:'Dragon Li',icon:'🐲',title:'Master — Jade Triad',hp:1250,atk:62,def:31,xp:2100,gold:920,lore:'Trained since age 4. Never lost. Until tonight.',
-  il:'"I don\'t enjoy killing skilled men. But I will do what I must."',p2hp:625,p2m:'"You force me to stop holding back. That is your final mistake."',dl:'"Black is the key. End this."',drops:[{id:'deagle',c:1}]},
- rew:{gold:920,skill:'takedown'}},
-
-{id:7,name:'CARTEL DE LA MUERTE',sub:'The desert comes to the city.',col:'#3a2a00',
- intro:[
-  {t:'s',tx:'El Diablo\'s cartel turned three neighborhoods into war zones. Two cops dead. A dozen civilians. The feds look away because The Architect pays them to.'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"El Diablo. I know you can hear me."'},
-  {t:'d',spk:'EL DIABLO',sd:'e',ic:'😈',tx:'"Marco Vitale. The man who made the whole city afraid. I respect that."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"It ends tonight."'},
-  {t:'d',spk:'EL DIABLO',sd:'e',ic:'😈',tx:'"I\'ve been told that before. By better men. Their names are on crosses south of the border."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Add mine to the list. Let\'s go."'},
- ],
- vict:[
-  {t:'d',spk:'EL DIABLO',sd:'e',ic:'😈',tx:'*ragged breathing* "You\'re something else, Vitale."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Moretti. Did he ever contact you directly?"'},
-  {t:'d',spk:'EL DIABLO',sd:'e',ic:'😈',tx:'"Once. He said he\'d built this city for forty years. That we were all pieces on his board." *exhales* "Black first. Black opens the door."'},
- ],
- enemies:[
-  {id:'cr1',name:'Sicario',icon:'🌵',hp:430,atk:51,def:22,xp:305,gold:142,lore:'Born into the cartel. Never knew another life.'},
-  {id:'cr2',name:'El Halcón',icon:'🦅',hp:390,atk:62,def:16,xp:328,gold:150,lore:'Eyes like a hawk. Trigger like one too.'},
-  {id:'cr3',name:'Explosives Expert',icon:'💥',hp:470,atk:57,def:20,xp:358,gold:162,lore:'Never met a problem C4 couldn\'t solve.'},
-  {id:'cr4',name:'Cartel Captain',icon:'🎭',hp:535,atk:67,def:29,xp:398,gold:178,lore:'Ran 200 men. Lost them all tonight.'},
- ],
- boss:{id:'diablo',name:'El Diablo',icon:'😈',title:'Jefe — Cartel',hp:1650,atk:74,def:38,xp:2900,gold:1250,lore:'No one knows his real name. No one who asked has lived.',
-  il:'"I respect you. Which is why I\'ll kill you personally."',p2hp:825,p2m:'"NOW we stop playing games!"',dl:'"Black. Then Moretti. Finish it."',drops:[{id:'ak47',c:1}]},
- rew:{gold:1250,skill:'molotov'}},
-
-{id:8,name:'THE RISING SUN',sub:'Honor dies. The deal survives.',col:'#4a1a1a',
- intro:[
-  {t:'s',tx:'Oyabun Kenji Kurosawa. Three judges in his pocket. Half the city council. The Yakuza arrived with silk gloves and left fingerprints in blood.'},
-  {t:'d',spk:'KENJI',sd:'e',ic:'⛩️',tx:'"Mr. Vitale. You dismantled the crude elements of this city. I respect that. But you are now in my district."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"One more stop before Moretti."'},
-  {t:'d',spk:'KENJI',sd:'e',ic:'⛩️',tx:'"Then we begin."'},
- ],
- vict:[
-  {t:'d',spk:'KENJI',sd:'e',ic:'⛩️',tx:'"I am beaten. Fairly." *bow* "Commissioner Black attends the estate every Thursday. Take him. Use him as your key."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"What do you know about Moretti himself?"'},
-  {t:'d',spk:'KENJI',sd:'e',ic:'⛩️',tx:'"He believes he owns this city. He is my grandfather\'s age — and he has never been wrong. Until tonight, perhaps."'},
- ],
- enemies:[
-  {id:'y1',name:'Yakuza Kobun',icon:'⚔️',hp:495,atk:60,def:27,xp:378,gold:168,lore:'Loyalty written in blood.'},
-  {id:'y2',name:'Kunoichi',icon:'🌸',hp:435,atk:74,def:18,xp:408,gold:182,lore:'A flower made of razors.'},
-  {id:'y3',name:'Sumo Guard',icon:'🏋️',hp:640,atk:64,def:46,xp:450,gold:202,lore:'Retired sumo. Very un-retired violence.'},
-  {id:'y4',name:'Waka-gashira',icon:'🗡️',hp:580,atk:77,def:34,xp:492,gold:225,lore:'Second in command. First in kills.'},
- ],
- boss:{id:'kenji',name:'Oyabun Kenji Kurosawa',icon:'⛩️',title:'Oyabun — Kurosawa-gumi',hp:2100,atk:83,def:42,xp:3600,gold:1900,lore:'Sentenced to death in two countries. Never touched.',
-  il:'"I haven\'t drawn this blade in seven years. You will be the last to see it."',p2hp:1050,p2m:'"You forced me to stop holding back. That is your fatal achievement."',dl:'"Commissioner Black. Thursday. The Moretti estate."',drops:[{id:'sniper',c:1}]},
- rew:{gold:1900,skill:'interrogate'}},
-
-{id:9,name:'DIRTY BADGE',sub:'The law is the criminal.',col:'#0a0a2a',
- intro:[
-  {t:'s',tx:'Commissioner Harlan Black. 35 years on the force. He tipped off every raid. Sold every witness. Funneled it all to The Architect.'},
-  {t:'d',spk:'DET. MILLS',sd:'a',ic:'🚔',tx:'"Marco. Two years building a file on Black. Every time I get close it disappears. We take him tonight — at the estate."'},
-  {t:'d',spk:'COMM. BLACK',sd:'e',ic:'🎖️',tx:'"Mr. Vitale. I thought you\'d be dead by now. I gave everyone permission to do it."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"And here I am."'},
-  {t:'d',spk:'COMM. BLACK',sd:'e',ic:'🎖️',tx:'"Indeed. If you want Moretti, you go through me and every man I have left."'},
- ],
- vict:[
-  {t:'d',spk:'COMM. BLACK',sd:'e',ic:'🎖️',tx:'"I built my career on that man\'s money. Thirty-five years..."'},
-  {t:'d',spk:'DET. MILLS',sd:'a',ic:'🚔',tx:'"Harlan Black — you are under arrest." *voice breaks* "You were my mentor."'},
-  {t:'d',spk:'COMM. BLACK',sd:'e',ic:'🎖️',tx:'"The east wing. He\'s in the study. He\'s been waiting for you, Marco. He planned for this. Even for you."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Let him plan."'},
- ],
- enemies:[
-  {id:'p1',name:'Corrupt Detective',icon:'🕵️',hp:575,atk:67,def:31,xp:468,gold:215,lore:'Career built on dirty money.'},
-  {id:'p2',name:'Dirty SWAT',icon:'🪖',hp:660,atk:77,def:44,xp:530,gold:245,lore:'Elite training. Zero loyalty.'},
-  {id:'p3',name:'Black\'s Sniper',icon:'🔭',hp:515,atk:91,def:14,xp:592,gold:265,lore:'Best shot in the department. Worst targets.'},
-  {id:'p4',name:'Chief of Corruption',icon:'⭐',hp:720,atk:82,def:40,xp:635,gold:285,lore:'Twenty years on the take.'},
- ],
- boss:{id:'black',name:'Commissioner Harlan Black',icon:'🎖️',title:'The Corrupt Commissioner',hp:2700,atk:93,def:50,xp:4700,gold:2300,lore:'35 years. Every dollar dirty. Every trust betrayed.',
-  il:'"I AM the law in this city. And you are a ghost I haven\'t erased yet."',p2hp:1350,p2m:'"I\'ll BURN everything before I let you reach him!"',dl:'"East wing. Study. He\'s waiting. He thinks this is all part of his plan."',drops:[{id:'minigun',c:1}]},
- rew:{gold:2300,skill:'flashbang'}},
-
-{id:10,name:'THE ARCHITECT',sub:'The end of everything. Or the beginning.',col:'#111',
- intro:[
-  {t:'s',tx:'The Moretti estate. A fortress built over forty years. Salvatore Moretti is seventy-two years old, immaculately dressed, and has been the invisible hand behind every crime in Redport for two generations.'},
-  {t:'d',spk:'MORETTI\'S GUARD',sd:'e',ic:'🕴️',tx:'"He said to let you through. All the way to the study."'},
-  {t:'d',spk:'SALVATORE MORETTI',sd:'e',ic:'👑',tx:'"Marco Vitale. I\'ve been watching your progress for months. Remarkable. Please — sit."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"I\'m not here to sit."'},
-  {t:'d',spk:'SALVATORE MORETTI',sd:'e',ic:'👑',tx:'"Then hear this first. Everything you\'ve done — dismantling my pieces — I planned it. They were becoming liabilities. You were my instrument of cleanup."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Who sent Rosa to my door?"'},
-  {t:'d',spk:'SALVATORE MORETTI',sd:'e',ic:'👑',tx:'"I did. Every step you took — I placed the next stone. You were never hunting me, Marco. You were working for me."'},
-  {t:'c',tx:'The truth hits like a bullet.',cs:[{tx:'"It doesn\'t matter. It ends now."'},{tx:'"Then you made one mistake — I\'m not done yet."'}]},
- ],
- vict:[
-  {t:'d',spk:'SALVATORE MORETTI',sd:'e',ic:'👑',tx:'*long silence* "Forty years. You dismantled it in... how long?"'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"About three months."'},
-  {t:'d',spk:'SALVATORE MORETTI',sd:'e',ic:'👑',tx:'"Magnificent. I planned for you — but not for what you\'d make me feel. Standing here at the end, I find I am... proud of you."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Save it for the judge."'},
-  {t:'d',spk:'DET. MILLS',sd:'a',ic:'🚔',tx:'"Salvatore Moretti — under arrest. For forty years of everything." *looks around* "My God, Marco. There are files here. The whole city\'s dirty history."'},
-  {t:'d',spk:'MARCO',sd:'p',ic:'🕵️',tx:'"Then start burning it clean."'},
-  {t:'s',tx:'The city of Redport. For the first time in forty years, the invisible strings go slack. The machine is broken. The Architect is in handcuffs. And Marco Vitale drives home alone, in the rain, wondering what comes next.'},
-  {t:'s',tx:'He doesn\'t have an answer yet. But for the first time in a long time — that feels like freedom.'},
- ],
- enemies:[
-  {id:'e1',name:'Moretti Elite',icon:'🕴️',hp:660,atk:82,def:40,xp:595,gold:265,lore:'The best money can buy.'},
-  {id:'e2',name:'The Fixer',icon:'🔧',hp:720,atk:90,def:44,xp:655,gold:290,lore:'Problems disappear when he shows up.'},
-  {id:'e3',name:'Shadow Operative',icon:'👤',hp:638,atk:97,def:31,xp:695,gold:308,lore:'Off the books. Off the grid.'},
-  {id:'e4',name:'The Moretti Twins',icon:'👥',hp:840,atk:87,def:48,xp:738,gold:328,lore:'Two minds. One devastation.'},
- ],
- boss:{id:'moretti',name:"Salvatore 'The Architect' Moretti",icon:'👑',title:'The Godfather',hp:5000,atk:108,def:58,xp:9000,gold:6000,lore:'Never fired a gun in forty years. He never had to.',
-  il:'"I bear you no malice. This is simply the end of the game. And in every game — the Architect wins."',
-  p2hp:2500,p2m:'"Extraordinary. But every extraordinary story ends the same way."',
-  p3hp:800,p3m:'"...I didn\'t plan for this. In forty years — I\'ve never had to improvise. This is new."',
-  dl:'"Checkmate. Well played, Marco. Well played indeed."',drops:[{id:'rpg',c:1}]},
- rew:{gold:6000,skill:'finalstand'}},
+// Mafia "intruders" replacing animatronics. Each has approach speed, pathing style, behavior on door vs vent-style flanking.
+const GOONS=[
+  {id:'knuckles',name:'Knuckles Tony',icon:'🥊',desc:'Slow, loud. You\'ll hear him coming a mile off.',baseSpeed:1,danger:1,lore:'Breaks kneecaps for a living. Subtlety isn\'t his strong suit.'},
+  {id:'whisper',name:'Whisper Lou',icon:'🕴️',desc:'Quiet and quick. Watch the cameras close.',baseSpeed:2,danger:1.3,lore:'Nobody hears Lou until he\'s already behind you.'},
+  {id:'enforcer',name:'The Enforcer',icon:'🔪',desc:'Methodical. Picks one route and commits.',baseSpeed:1.4,danger:1.6,lore:'Sent by the family when a message needs sending.'},
+  {id:'shooter',name:'Trigger Sal',icon:'🔫',desc:'Fast. Goes straight for a door once close.',baseSpeed:2.2,danger:1.8,lore:'Twitchy. Itchy trigger finger, even twitchier feet.'},
+  {id:'boss_goon',name:'The Capo',icon:'🎩',desc:'The night\'s real threat. Smart, relentless, patient.',baseSpeed:1.8,danger:2.4,lore:'Doesn\'t do the dirty work himself — until tonight.'},
 ];
 
+// 10 Nights — story beats (day-intro / night-victory) + which goons spawn + how many, + boss-night flag
+const NIGHTS=[
+{n:1,name:'OPENING NIGHT',sub:'Just a normal pizzeria. For now.',
+ intro:[
+  {t:'s',tx:'Family Pizza, off Route 9. You needed a job; they needed a "night manager" who wouldn\'t ask questions about the cash that moves through the register after close.'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Relax, kid. Lock the doors at eleven, watch the cameras, don\'t let anybody wander in off the street. Easy money."'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"That\'s it?"'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"That\'s it. Mostly."'},
+  {t:'c',tx:'You take the night shift.',cs:[{tx:'"Mostly?"'},{tx:'"I\'ll take the job."'}]},
+ ],
+ vict:[
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"Someone tried the back door at 3 AM. Tried the doors. Just... walked around."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Probably nothing. Lock up tighter tomorrow."'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"...Right. Nothing."'},
+ ],
+ goons:['knuckles'],spawnCount:2,boss:false,startPower:100,drain:1,
+ rew:{cash:180}},
+
+{n:2,name:'THE SECOND VISIT',sub:'They came back. More of them this time.',
+ intro:[
+  {t:'s',tx:'You haven\'t told anyone about the man who circled the building all night. You\'re not sure who you\'d even tell.'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"Mr. Calabrese, I think someone\'s testing the building."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Testing for what?"'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"I don\'t know. Weak points. Cameras. Me."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Then don\'t be weak. Lock the doors. Watch the halls."'},
+ ],
+ vict:[
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"Two of them tonight. They split up — one took the kitchen, one took the arcade."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'*long pause* "Did they get inside the office?"'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"No. I held the doors."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Good. Keep holding them."'},
+ ],
+ goons:['knuckles','whisper'],spawnCount:3,boss:false,startPower:100,drain:1.1,
+ rew:{cash:260}},
+
+{n:3,name:'BAD BLOOD',sub:'This isn\'t random. Someone sent them.',
+ intro:[
+  {t:'s',tx:'You found a name carved into the inside of the storage closet door. Moretti. You recognize it from the news — a name attached to three unsolved disappearances.'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"Who\'s Moretti, and why does he want into this pizzeria?"'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Old business. Before your time. This building used to belong to someone he didn\'t like."'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"And now it belongs to you. And he wants it back."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"He can want all he likes. You just need to survive until sunrise."'},
+ ],
+ vict:[
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"The Enforcer. He came in through the kitchen and didn\'t stop moving all night."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"That one\'s expensive. Moretti\'s spending real money on this. On you."'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"Lucky me."'},
+ ],
+ goons:['knuckles','whisper','enforcer'],spawnCount:4,boss:false,startPower:100,drain:1.2,
+ rew:{cash:340}},
+
+{n:4,name:'CASH FLOW',sub:'Money fixes everything. Almost.',
+ intro:[
+  {t:'s',tx:'You\'ve started fixing up the place between shifts — better locks, a second monitor for the cameras, anything the till can afford. Word is, Moretti is getting impatient.'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Spend what you need on the place. Whatever keeps you breathing keeps the cash moving."'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"That\'s almost touching."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Don\'t get used to it."'},
+ ],
+ vict:[
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"Trigger Sal showed up tonight. Fast. Almost got through the left door before I slammed it."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Sal doesn\'t scout. If Sal\'s here, Moretti\'s done waiting."'},
+ ],
+ goons:['whisper','enforcer','shooter'],spawnCount:4,boss:false,startPower:105,drain:1.3,
+ rew:{cash:430}},
+
+{n:5,name:'MIDPOINT',sub:'Halfway to sunrise. Halfway to something worse.',
+ intro:[
+  {t:'s',tx:'You found blueprints of the building in a drawer you swear you never opened. Someone\'s been inside during the day. Someone\'s been planning.'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"They\'ve got blueprints of this place. They know it better than I do."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Then learn it faster than they remember it."'},
+ ],
+ vict:[
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"Three of them. All at once. I don\'t know how I held both doors."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Because you wanted to see sunrise more than they wanted to stop you. That\'s the whole game, kid."'},
+ ],
+ goons:['whisper','enforcer','shooter'],spawnCount:5,boss:false,startPower:105,drain:1.4,
+ rew:{cash:520}},
+
+{n:6,name:'THE CAPO ARRIVES',sub:'Moretti stops sending soldiers. He sends his right hand.',
+ intro:[
+  {t:'s',tx:'A black car sat outside the pizzeria all afternoon. Nobody got out. Nobody needed to — it was a message.'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"The Capo. Moretti\'s right hand. If he\'s come personally, Moretti\'s done sending boys to do a man\'s job."'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"What do I do differently?"'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Nothing. Everything. Just don\'t open a door he\'s already standing behind."'},
+ ],
+ vict:[
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"He didn\'t rush. He didn\'t panic. He just... waited for me to make a mistake. I almost did."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Almost isn\'t a mistake. You\'re still standing — that\'s the only scorecard that matters."'},
+ ],
+ goons:['enforcer','shooter','boss_goon'],spawnCount:5,boss:true,startPower:110,drain:1.5,
+ rew:{cash:700}},
+
+{n:7,name:'NO MORE WARNINGS',sub:'The locks won\'t be enough much longer.',
+ intro:[
+  {t:'s',tx:'Someone left an envelope of cash on the counter with a note: "Walk away. Last offer." You didn\'t walk away. You bought better locks.'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"They offered you money to quit?"'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"And I kept the money. And the job."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"That\'s either very brave or very stupid, kid."'},
+ ],
+ vict:[
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"Four of them tonight, in waves. They\'re not testing anymore. They\'re trying to overwhelm me."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Then it\'s working, a little. You look terrible."'},
+ ],
+ goons:['enforcer','shooter','boss_goon'],spawnCount:5,boss:false,startPower:110,drain:1.6,
+ rew:{cash:780}},
+
+{n:8,name:'THE LAST KEY',sub:'There\'s a reason they want this building.',
+ intro:[
+  {t:'s',tx:'In the cellar, behind a fake wall: a ledger. Forty years of payoffs, names, dates. Whoever owns this building owns the only copy of Redport\'s entire dirty history.'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"This is why they want the pizzeria. This ledger could put half the city away."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"...Now you understand why Moretti hasn\'t stopped sending men."'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"You knew. This whole time."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"I needed someone who could survive long enough to find it. That was you."'},
+ ],
+ vict:[
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"You used me."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"I gave you a job and you\'re alive to be angry about it. Hold the line one more week — then we burn Moretti to the ground."'},
+ ],
+ goons:['enforcer','shooter','boss_goon'],spawnCount:6,boss:false,startPower:115,drain:1.7,
+ rew:{cash:900}},
+
+{n:9,name:'EVERYTHING AT ONCE',sub:'Moretti is done being patient.',
+ intro:[
+  {t:'s',tx:'Every light on the block went dark except this one. Moretti wants the ledger tonight, by any means, and he\'s sending everyone he has left.'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Tonight\'s the test. He throws everything he has. You hold — tomorrow we end this clean."'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"And if I don\'t hold?"'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Then there is no tomorrow conversation to have. So hold."'},
+ ],
+ vict:[
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"I\'m still here. I don\'t even know how."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Because you wanted sunrise more than they wanted you stopped. Same as every night. Tomorrow, we go to him."'},
+ ],
+ goons:['enforcer','shooter','boss_goon'],spawnCount:7,boss:false,startPower:120,drain:1.85,
+ rew:{cash:1050}},
+
+{n:10,name:'CLOSING TIME',sub:'Moretti himself. The last night.',
+ intro:[
+  {t:'s',tx:'Mr. Calabrese never showed up tonight. Instead, an old man in an immaculate coat let himself in through the front door and sat down at a booth, like he owned the place. He does, or thinks he will by morning.'},
+  {t:'d',spk:'MORETTI',sd:'e',ic:'👑',tx:'"You\'ve cost me a great deal of money and an embarrassing number of men. I came to finish this myself."'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"You could just leave. Go home."'},
+  {t:'d',spk:'MORETTI',sd:'e',ic:'👑',tx:'"This was my building forty years before it was Calabrese\'s. I intend to walk out of here with what\'s mine. One way, or the other."'},
+  {t:'c',tx:'The night begins. There will be no one else after this.',cs:[{tx:'"Then let\'s get this over with."'},{tx:'"Try me."'}]},
+ ],
+ vict:[
+  {t:'d',spk:'MORETTI',sd:'e',ic:'👑',tx:'*sirens approach outside, growing louder* "...Someone called them. Clever. Cleverer than I gave you credit for."'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"The ledger\'s already in their hands. Every name in it. Including yours."'},
+  {t:'d',spk:'MORETTI',sd:'e',ic:'👑',tx:'"Forty years... undone in one night, by a night-shift kid with a flashlight and a grudge." *stands, almost amused* "Worth remembering."'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"You held the line ten nights straight. Most men don\'t last three."'},
+  {t:'d',spk:'YOU',sd:'p',ic:'🧑',tx:'"Does the job pay better now?"'},
+  {t:'d',spk:'MR. CALABRESE',sd:'e',ic:'🎩',tx:'"Kid — you OWN the place now. Get some sleep. Door opens at eleven."'},
+  {t:'s',tx:'Sunrise over Family Pizza. The ovens are cold, the chairs are stacked, and for the first time in ten nights, nobody is watching the cameras. The locks held. The line held. You held.'},
+ ],
+ goons:['enforcer','shooter','boss_goon'],spawnCount:8,boss:true,startPower:130,drain:2.1,
+ rew:{cash:2200}},
+];
+
+// Shop / management items (FNAF6-style: build pizzeria, buy security upgrades)
+const ATTRACTIONS=[
+  {id:'arcade_machine',name:'Arcade Machine',icon:'🕹️',cost:220,rep:6,desc:'Kids love it. Brings in foot traffic.'},
+  {id:'ball_pit',name:'Ball Pit',icon:'🔵',cost:180,rep:4,desc:'Cheap, colorful, surprisingly profitable.'},
+  {id:'photo_booth',name:'Photo Booth',icon:'📸',cost:260,rep:7,desc:'Birthday parties love this. Big upsell.'},
+  {id:'mascot_stage',name:'Mascot Show Stage',icon:'🎤',cost:420,rep:12,desc:'A real stage show draws crowds in.'},
+  {id:'go_karts',name:'Mini Go-Karts',icon:'🏎️',cost:680,rep:18,desc:'Expensive, but the big draw of the block.'},
+  {id:'laser_tag',name:'Laser Tag Arena',icon:'🔫',cost:900,rep:24,desc:'Premium attraction. Big party bookings.'},
+];
+const STAFF=[
+  {id:'cook',name:'Hire a Cook',icon:'👨‍🍳',cost:140,upkeep:30,rep:5,desc:'Better food, better reviews.'},
+  {id:'janitor',name:'Hire a Janitor',icon:'🧹',cost:90,upkeep:18,rep:3,desc:'A clean pizzeria keeps customers coming back.'},
+  {id:'host',name:'Hire a Host',icon:'🙋',cost:120,upkeep:24,rep:5,desc:'Greets guests, books parties.'},
+  {id:'mechanic',name:'Hire a Mechanic',icon:'🔧',cost:160,upkeep:26,rep:0,sec:1,desc:'Keeps the cameras and locks in working order.'},
+];
+const SECURITY=[
+  {id:'cam_upgrade',name:'Camera Upgrade',icon:'📹',cost:200,desc:'Sharper feeds — spot intruders a beat sooner.',sec:1},
+  {id:'door_reinforce',name:'Reinforced Doors',icon:'🚪',cost:260,desc:'Doors hold a little longer before failing.',sec:1},
+  {id:'power_cell',name:'Backup Power Cell',icon:'🔋',cost:320,desc:'+15 starting power every night.',sec:1},
+  {id:'motion_sensor',name:'Motion Sensors',icon:'📡',cost:300,desc:'Get an audio warning when something moves close.',sec:1},
+  {id:'panic_button',name:'Panic Button',icon:'🚨',cost:380,desc:'Once per night: stun every intruder for 8 seconds.',sec:1},
+];
 // ══════════════════════════════════════════
 // STATE
 // ══════════════════════════════════════════
-const SK='mm_v3';
+const SK='fp_after_hours_v1';
 let G=null;
 
 function newG(){
-  return{phase:'title',currentCh:0,chapsDone:[],
-   player:{name:'Marco Vitale',title:'Freelance Detective',maxHp:100,hp:100,baseAtk:14,baseDef:5,lv:1,xp:0,xpNext:120,gold:100,combo:0,skills:[],gun:'fists',armor:'street'},
-   inv:{bandage:3},stats:{wins:0,losses:0,dmgDealt:0,dmgTaken:0,goldEarned:0,maxCombo:0},
-   storyCh:0,storyStep:0,combat:null,enemy:null,combatQ:null};
+  return{
+    phase:'title',
+    night:1, // current night number (1-10)
+    nightsDone:[],
+    cash:150,
+    rep:0, // reputation, unused gate but flavor/score
+    attractions:[], staff:[], security:[],
+    storyStep:0,
+    nightState:null,
+  };
 }
-function sv(){try{localStorage.setItem(SK,JSON.stringify(G));}catch(e){}}
-function ld(){try{const d=localStorage.getItem(SK);if(d){G=JSON.parse(d);return true;}}catch(e){}return false;}
+function sv(){try{localStorage.setItem(SK,JSON.stringify({night:G.night,nightsDone:G.nightsDone,cash:G.cash,rep:G.rep,attractions:G.attractions,staff:G.staff,security:G.security}));}catch(e){}}
+function ld(){try{const d=localStorage.getItem(SK);if(d){const s=JSON.parse(d);G=newG();Object.assign(G,s);G.phase='day';return true;}}catch(e){}return false;}
 
-// ══════════════════════════════════════════
-// ENGINE
-// ══════════════════════════════════════════
-function xpN(lv){return lv<XP.length?XP[lv]:lv*lv*100;}
-function pSt(){
-  const p=G.player;let a=p.baseAtk,d=p.baseDef,h=p.maxHp,c=.08+(GUNS[p.gun]?.crit||0);
-  const gu=GUNS[p.gun];if(gu)a+=gu.atk;
-  const ar=ARMOR[p.armor];if(ar){d+=ar.def;h+=ar.hp;}
-  if(G.combat?.pse)G.combat.pse.forEach(e=>{if(e.tp==='ab')a+=e.val;});
-  return{atk:a,def:d,hp:h,crit:c};
-}
-function doLvUp(){
-  const msgs=[];
-  while(G.player.xp>=xpN(G.player.lv)){
-    G.player.xp-=xpN(G.player.lv);G.player.lv++;
-    G.player.maxHp+=18;G.player.hp=Math.min(G.player.hp+18,G.player.maxHp);
-    G.player.baseAtk+=2;G.player.baseDef+=1;
-    msgs.push(`⬆️ Level Up! Now Lv.${G.player.lv}!`);SFX.lvup();
-    Object.values(SKILLS).filter(s=>s.ul===G.player.lv&&!G.player.skills.includes(s.id)).forEach(s=>{
-      G.player.skills.push(s.id);msgs.push(`🔓 ${s.icon} ${s.name} unlocked!`);SFX.unlock();
-    });
-  }
-  G.player.xpNext=xpN(G.player.lv);return msgs;
-}
-function addFX(arr,fx){return[...(arr||[]).filter(x=>x.tp!==fx.tp),fx];}
-function tickFX(arr){return(arr||[]).map(e=>({...e,dur:e.dur-1})).filter(e=>e.dur>0);}
-function cDmg(atk,def,mult=1,ac=false){
-  const b=Math.max(1,atk-Math.floor(def*.55));
-  const cr=ac||Math.random()<.1;
-  return{dmg:Math.max(1,Math.round(b*mult*(cr?1.9:1)*(.88+Math.random()*.24))),crit:cr};
+function hasSec(id){return G.security.includes(id);}
+function upkeepTotal(){return G.staff.reduce((s,id)=>{const st=STAFF.find(x=>x.id===id);return s+(st?st.upkeep:0);},0);}
+function repTotal(){
+  let r=0;
+  G.attractions.forEach(id=>{const a=ATTRACTIONS.find(x=>x.id===id);if(a)r+=a.rep;});
+  G.staff.forEach(id=>{const s=STAFF.find(x=>x.id===id);if(s)r+=s.rep;});
+  return r;
 }
 
 // ══════════════════════════════════════════
-// COMBAT ENGINE
+// DAY PHASE — buy attractions/staff/security
 // ══════════════════════════════════════════
-function startBattle(eData,isBoss,chIdx){
-  iA();
-  G.enemy={...eData,maxHp:eData.hp,hp:eData.hp,se:[],p2a:false,p3a:false};
-  G.combat={phase:'player',isBoss,chIdx,
-    log:[isBoss?`⚠️ BOSS FIGHT: ${eData.name}`:`⚔️ ${eData.name}!`,`"${eData.lore}"`],
-    pse:[],cds:{},noDmg:true,turns:0,combo:0,xpG:0,goldG:0};
-  if(isBoss&&eData.il)G.combat.log.push(`💬 ${eData.il}`);
-  G.phase='combat';render();
+function buyAttraction(id){
+  const a=ATTRACTIONS.find(x=>x.id===id);if(!a||G.attractions.includes(id)||G.cash<a.cost)return;
+  iA();SFX.coin();G.cash-=a.cost;G.attractions.push(id);G.rep=repTotal();
+  ntf(`${a.icon} Installed: ${a.name}`,'#d4a544');render();
 }
-function startChFight(ci){G.combatQ={ci,ei:0,boss:false};startBattle(CH[ci].enemies[0],false,ci);}
-function nextFight(){
-  const q=G.combatQ,ch=CH[q.ci];q.ei++;
-  if(q.ei<ch.enemies.length)startBattle(ch.enemies[q.ei],false,q.ci);
-  else{q.boss=true;startBattle(ch.boss,true,q.ci);}
+function hireStaff(id){
+  const s=STAFF.find(x=>x.id===id);if(!s||G.staff.includes(id)||G.cash<s.cost)return;
+  iA();SFX.coin();G.cash-=s.cost;G.staff.push(id);G.rep=repTotal();
+  ntf(`${s.icon} Hired: ${s.name}`,'#d4a544');render();
 }
-
-function act(type,id){
-  iA();
-  if(!G.combat||G.combat.phase!=='player')return;
-  const ps=pSt();let dealt=0;
-  if(type==='shoot'){
-    const gun=GUNS[G.player.gun],sp=gun?.sp;
-    if(sp==='burst2'||sp==='burst3'||sp==='burst4'){
-      const h=sp==='burst2'?2:sp==='burst3'?3:4;let tot=0;
-      for(let i=0;i<h;i++){
-        const wk=G.enemy.se?.find(e=>e.tp==='weak')?1+(G.enemy.se.find(e=>e.tp==='weak').val||0):1;
-        const{dmg}=cDmg(ps.atk,G.enemy.def,wk);tot+=dmg;G.enemy.hp=Math.max(0,G.enemy.hp-dmg);
-      }
-      dealt=tot;logA(`🔫 ${gun.name}: ${h}× burst — ${tot} dmg!`);G.combat.combo+=h;
-    }else if(sp==='blast'){
-      const{dmg,crit}=cDmg(ps.atk,G.enemy.def*.42,1.5);dealt=dmg;G.enemy.hp=Math.max(0,G.enemy.hp-dmg);
-      logA(`💥${crit?'CRIT! ':''}${gun.name}: ${dmg} dmg (BLAST)`);G.combat.combo++;if(crit)SFX.crit();
-    }else{
-      const wk=G.enemy.se?.find(e=>e.tp==='weak')?1+(G.enemy.se.find(e=>e.tp==='weak').val||0):1;
-      const{dmg,crit}=cDmg(ps.atk,G.enemy.def,wk,sp==='acrit');
-      dealt=dmg;G.enemy.hp=Math.max(0,G.enemy.hp-dmg);
-      logA(`🔫${crit?'💥CRIT! ':''}${gun.name}: ${dmg} dmg`);G.combat.combo++;if(crit)SFX.crit();
-    }
-    SFX.shoot();fdmg(dealt,dealt>60?'#f1c40f':'#ff6b6b','e');
-  }else if(type==='skill'){
-    const sk=SKILLS[id];if(!sk)return;
-    if((G.combat.cds[id]||0)>0){logA(`⏳ ${sk.name} still on cooldown.`);render();return;}
-    if(sk.nc&&G.combat.combo<sk.nc){logA(`❌ ${sk.name} needs ${sk.nc} combo.`);render();return;}
-    if(sk.nlh&&G.player.hp>G.player.maxHp*.25){logA(`❌ ${sk.name} needs HP below 25%.`);render();return;}
-    Object.keys(G.combat.cds).forEach(k=>{if(G.combat.cds[k]>0)G.combat.cds[k]--;});
-    G.combat.cds[id]=sk.cd;
-    if(sk.tp==='atk'){
-      const wk=G.enemy.se?.find(e=>e.tp==='weak')?1+(G.enemy.se.find(e=>e.tp==='weak').val||0):1;
-      const{dmg,crit}=cDmg(ps.atk,G.enemy.def,sk.mult*wk);dealt=dmg;G.enemy.hp=Math.max(0,G.enemy.hp-dmg);
-      logA(`${sk.icon}${crit?'💥CRIT! ':''}${sk.name}: ${dmg} dmg`);G.combat.combo++;if(crit)SFX.crit();
-      if(sk.bon==='stun'&&Math.random()<sk.bp){G.enemy.se=addFX(G.enemy.se,{tp:'stun',dur:1});logA('😵 Stunned!');}
-      if(sk.bon==='disarm'){G.enemy.se=addFX(G.enemy.se,{tp:'disarm',dur:1});logA('🔇 Disarmed!');}
-      SFX.shoot();fdmg(dealt,'#f1c40f','e');
-    }else if(sk.tp==='multi'){
-      let tot=0;for(let i=0;i<sk.hits;i++){const{dmg}=cDmg(ps.atk,G.enemy.def,sk.mult);tot+=dmg;G.enemy.hp=Math.max(0,G.enemy.hp-dmg);}
-      dealt=tot;logA(`${sk.icon}${sk.name}: ${sk.hits}× = ${tot} dmg`);G.combat.combo+=sk.hits;SFX.shoot();fdmg(tot,'#f39c12','e');
-    }else if(sk.tp==='def'){
-      G.combat.pse=addFX(G.combat.pse,{tp:'dodge',ch:sk.ch,dur:1});logA(`${sk.icon}${sk.name}: Ready!`);SFX.dodge();
-    }else if(sk.tp==='deb'){
-      G.enemy.se=addFX(G.enemy.se,{tp:sk.eff,val:sk.val,dur:sk.dur});logA(`${sk.icon}${sk.name}: Applied!`);
-    }else if(sk.tp==='spec'){
-      G.enemy.se=addFX(G.enemy.se,{tp:sk.eff,dur:sk.dur});logA(`${sk.icon}${sk.name}: ${sk.eff}!`);SFX.boss();
-    }else if(sk.tp==='heal'){
-      const a=Math.round(G.player.maxHp*sk.pct);G.player.hp=Math.min(G.player.maxHp,G.player.hp+a);
-      logA(`${sk.icon}${sk.name}: +${a} HP!`);SFX.heal();fdmg('+'+a,'#2ecc71','p');
-    }else if(sk.tp==='dot'){
-      G.enemy.se=addFX(G.enemy.se,{tp:sk.eff,dpct:sk.dpct,dur:sk.dur});logA(`${sk.icon}${sk.name}: Burning!`);
-    }
-  }else if(type==='item'){
-    const it=CONS[id];if(!it||!G.inv[id]||G.inv[id]<=0)return;
-    G.inv[id]--;if(!G.inv[id])delete G.inv[id];
-    if(it.eff==='heal'){G.player.hp=Math.min(G.player.maxHp,G.player.hp+it.val);logA(`${it.icon}+${it.val} HP`);SFX.heal();fdmg('+'+it.val,'#2ecc71','p');}
-    else if(it.eff==='fullheal'){G.player.hp=G.player.maxHp;logA(`${it.icon}Full HP!`);SFX.heal();}
-    else if(it.eff==='atkbuf'){G.combat.pse=addFX(G.combat.pse,{tp:'ab',val:it.val,dur:it.dur});logA(`${it.icon}+${it.val} ATK!`);}
-    else if(it.eff==='dodge'){G.combat.pse=addFX(G.combat.pse,{tp:'dodge',ch:1,dur:1});logA(`${it.icon}Dodge ready!`);}
-    else if(it.eff==='cure'){G.combat.pse=G.combat.pse.filter(e=>e.tp!=='burn');logA(`${it.icon}Cured!`);}
-    render();return;
-  }
-  G.stats.dmgDealt+=dealt;
-  if(G.enemy.hp<=0){eDied();return;}
-  eTurn();
+function buySecurity(id){
+  const s=SECURITY.find(x=>x.id===id);if(!s||G.security.includes(id)||G.cash<s.cost)return;
+  iA();SFX.coin();G.cash-=s.cost;G.security.push(id);
+  ntf(`${s.icon} Installed: ${s.name}`,'#3dff7a');render();
+}
+function startTheNight(){
+  iA();SFX.click();
+  G.storyStep=0;G.phase='story';render();
 }
 
-function eTurn(){
-  const e=G.enemy;
-  if(e.p2hp&&e.hp<=e.p2hp&&!e.p2a){e.p2a=true;logA(`⚡ PHASE 2: ${e.p2m||'Enraged!'}`);SFX.boss();}
-  if(e.p3hp&&e.hp<=e.p3hp&&!e.p3a){e.p3a=true;logA(`💀 FINAL: ${e.p3m||'Last stand!'}`);SFX.boss();}
-  const dot=e.se?.find(x=>x.tp==='burn');
-  if(dot){const dd=Math.round(e.maxHp*dot.dpct);e.hp=Math.max(0,e.hp-dd);logA(`🔥${e.name}: ${dd} burn dmg!`);if(e.hp<=0){eDied();return;}}
-  if(e.se?.find(x=>x.tp==='stun')){logA(`😵${e.name} is stunned — can't move!`);postE();return;}
-  if(e.se?.find(x=>x.tp==='blind')){logA(`👁️${e.name} is blinded — misses!`);postE();return;}
-  if(e.se?.find(x=>x.tp==='disarm')){logA(`🔇${e.name} is disarmed — misses!`);postE();return;}
-  let m=1+(e.p2a?.3:0)+(e.p3a?.35:0)+((e.hp/e.maxHp<.3)?.2:0);
-  if(e.se?.find(x=>x.tp==='sup'))m*=.6;
-  const crit=Math.random()<.1;
-  const dmg=Math.round(Math.max(1,e.atk-2)*(.85+Math.random()*.3)*m*(crit?1.7:1));
-  logA(crit?`💥${e.name} CRITS for ${dmg}!`:`${e.name} attacks for ${dmg}.`);
-  const dg=G.combat.pse.find(x=>x.tp==='dodge');
-  if(dg&&Math.random()<dg.ch){logA('💨 You dodge!');G.combat.pse=G.combat.pse.filter(x=>x.tp!=='dodge');SFX.dodge();}
-  else{
-    const ps=pSt();const r=Math.max(1,dmg-Math.floor(ps.def*.45));
-    G.player.hp=Math.max(0,G.player.hp-r);G.combat.noDmg=false;G.stats.dmgTaken+=r;
-    SFX.hit();fdmg('-'+r,'#ff4444','p');
-    const pp=document.getElementById('pp');if(pp){pp.classList.add('shake');setTimeout(()=>pp.classList.remove('shake'),320);}
-  }
-  postE();
-}
-function postE(){
-  G.combat.pse=tickFX(G.combat.pse);G.enemy.se=tickFX(G.enemy.se);G.combat.turns++;
-  if(G.player.hp<=0){logA('💀 You\'ve been beaten down...');G.combat.phase='defeat';G.stats.losses++;SFX.lose();}
+// ══════════════════════════════════════════
+// NIGHT PHASE — security survival sim
+// ══════════════════════════════════════════
+// Each goon instance: {id, defId, room (index into ROOMS or 'door:left'/'door:right'/'caught'/'gone'),
+//                      progress (0-100 toward moving to next node), path[], speed, state:'roaming'|'atdoor'|'breaking'}
+let _nightTimer=null;
+const PATH_TO_LEFT=['dining','stage','backhall']; // ends at door:left
+const PATH_TO_RIGHT=['kitchen','arcade','storage']; // ends at door:right
+const CAM_ORDER=['dining','stage','kitchen','arcade','backhall','storage'];
+
+function startNight(nightNum){
+  const nd=NIGHTS[nightNum-1];
+  const startPower=nd.startPower+(hasSec('power_cell')?15:0);
+  G.nightState={
+    n:nightNum,nd,
+    power:startPower,maxPower:startPower,
+    time:0, // seconds elapsed, night = 360s (6 in-game hours, displayed 12-6AM)
+    nightLenSec:240+nightNum*8, // gets slightly longer-feeling as nights progress (more spawns, not literally longer)
+    doors:{left:false,right:false}, // true = closed
+    lights:{left:false,right:false}, // true = light on, reveals anyone waiting at that door
+    doorHeat:{left:0,right:0}, // how long held closed (drains power faster the longer both shut)
+    activeCam:null,
+    goons:[],
+    spawnQueue:buildSpawnQueue(nd),
+    nextSpawnAt:8+Math.random()*8,
+    log:[`🌙 Night ${nightNum}: ${nd.name}`,`"${nd.sub}"`],
+    panicUsed:false,
+    panicStun:0,
+    result:null,
+    flashTimer:0,
+    shakeMag:0, // current screen-shake magnitude (0-1), decays each tick
+    mg:null, // wiring minigame state, null when not active
+    mgNextAt:50+Math.random()*60, // first minigame event timing
+    mgAvailable:false,
+    viewingCams:false, // true while player has leaned into the desk monitor (fullscreen cam view)
+  };
+  G.phase='night';
   render();
+  runNightLoop();
 }
-function eDied(){
-  logA(`✅ ${G.enemy.name} is down!`);
-  G.player.xp+=G.enemy.xp;G.player.gold+=G.enemy.gold;G.stats.goldEarned+=G.enemy.gold;
-  G.stats.maxCombo=Math.max(G.stats.maxCombo,G.combat.combo);
-  if(G.enemy.drops)G.enemy.drops.forEach(d=>{
-    if(Math.random()<d.c){
-      const g=GUNS[d.id];if(g&&!G.player.gun===d.id)logA(`📦 Dropped: ${g.name}!`);
+function buildSpawnQueue(nd){
+  const q=[];
+  for(let i=0;i<nd.spawnCount;i++){
+    let pool=nd.goons;
+    if(nd.boss&&i===nd.spawnCount-1)q.push('boss_goon');
+    else q.push(pool[Math.floor(Math.random()*pool.length)]);
+  }
+  return q;
+}
+function nlog(m){if(G.nightState)G.nightState.log.push(m);}
+
+function runNightLoop(){
+  if(_nightTimer)clearInterval(_nightTimer);
+  _nightTimer=setInterval(()=>{
+    if(!G.nightState||(G.phase!=='night'&&G.phase!=='minigame')){clearInterval(_nightTimer);return;}
+    tickNight();
+  },1000);
+}
+function tickNight(){
+  const ns=G.nightState;
+  ns.time++;
+  if(ns.flashTimer>0)ns.flashTimer--;
+  if(ns.panicStun>0){ns.panicStun--;}
+
+  // shake decays toward 0 every tick (visual juice tied to imminent danger)
+  ns.shakeMag=Math.max(0,ns.shakeMag-0.18);
+
+  // power drain — mirrors reference: light+door costs most, dark+open costs least
+  let drain=0;
+  ['left','right'].forEach(side=>{
+    const d=ns.doors[side],l=ns.lights[side];
+    if(d&&l)drain+=0.62;
+    else if(d)drain+=0.40;
+    else if(l)drain+=0.46;
+    else drain+=0.10;
+  });
+  drain*=ns.nd.drain*0.62;
+  if(ns.activeCam)drain+=0.12;
+  if(hasSec('cam_upgrade'))drain*=0.92;
+  if(hasSec('door_reinforce'))drain*=0.94;
+  ns.power=Math.max(0,ns.power-drain);
+
+  // mini-game availability: a wiring fault becomes fixable partway through the night (skip if already done once and on cooldown)
+  if(!ns.mgAvailable&&!ns.mg&&ns.time>=ns.mgNextAt&&ns.time<ns.nightLenSec-30){
+    ns.mgAvailable=true;
+    nlog('🔧 Wiring fault detected — fix it before it drains more power.');
+  }
+
+  // spawn goons
+  if(ns.spawnQueue.length&&ns.time>=ns.nextSpawnAt){
+    const defId=ns.spawnQueue.shift();
+    spawnGoon(defId);
+    ns.nextSpawnAt=ns.time+(9+Math.random()*10)/(1+ns.n*0.04);
+  }
+
+  // move goons
+  ns.goons.forEach(g=>{
+    if(g.state==='gone'||g.state==='caught')return;
+    if(ns.panicStun>0)return; // stunned, no movement
+    const def=GOONS.find(x=>x.id===g.defId);
+    let spd=def.baseSpeed*(0.5+ns.n*0.07);
+    g.progress+=spd*(0.7+Math.random()*0.6);
+    if(g.progress>=100){
+      g.progress=0;g.pathIdx++;
+      if(g.pathIdx>=g.path.length){
+        // reached a door
+        g.state='atdoor';
+        if(!g.announced){nlog(`⚠️ ${def.icon} ${def.name} is at the ${g.door.toUpperCase()} door!`);g.announced=true;}
+      }else{
+        g.room=g.path[g.pathIdx];
+        if(hasSec('motion_sensor')){nlog(`📡 Motion detected — ${ROOMS.find(r=>r.id===g.room)?.name}`);}
+      }
     }
   });
-  doLvUp().forEach(m=>logA(m));
-  G.stats.wins++;G.combat.xpG=G.enemy.xp;G.combat.goldG=G.enemy.gold;G.combat.phase='victory';
-  SFX.win();render();
-}
-function logA(m){if(G.combat)G.combat.log.push(m);}
-function fdmg(txt,col,side){
-  const el=document.createElement('div');el.className='fdmg';el.textContent=txt;el.style.color=col;
-  el.style.left=side==='e'?`${38+Math.random()*26}%`:`${5+Math.random()*20}%`;
-  el.style.top=`${22+Math.random()*30}%`;
-  document.body.appendChild(el);setTimeout(()=>el.remove(),960);
+
+  // resolve door breaches + screen shake build-up when something is waiting outside an open/unlit door
+  ns.goons.forEach(g=>{
+    if(g.state!=='atdoor')return;
+    if(ns.doors[g.door]){
+      // door closed -> goon waits, door "heat" builds; small chance they give up after a while
+      ns.doorHeat[g.door]+=1;
+      ns.shakeMag=Math.min(1,ns.shakeMag+0.05);
+      if(ns.doorHeat[g.door]>=14+Math.random()*8){
+        g.state='gone';nlog(`🚶 ${GOONS.find(x=>x.id===g.defId).name} gave up and left.`);
+        ns.doorHeat[g.door]=0;
+      }
+    }else{
+      // door open -> caught! jumpscare (light on or off, doesn't matter once the door's open)
+      triggerCaught(g);
+    }
+  });
+
+  // power depleted -> doors fail open, lights die, much higher risk
+  if(ns.power<=0){
+    ns.doors.left=false;ns.doors.right=false;
+    ns.lights.left=false;ns.lights.right=false;
+    ns.shakeMag=Math.min(1,ns.shakeMag+0.03);
+    if(Math.random()<0.02)nlog('🔌 Power is out. Doors won\'t hold.');
+  }
+
+  if(ns.result){clearInterval(_nightTimer);return;}
+
+  // win condition: time elapsed
+  if(ns.time>=ns.nightLenSec){
+    finishNightWin();return;
+  }
+  render();
 }
 
-// ══════════════════════════════════════════
-// STORY ENGINE
-// ══════════════════════════════════════════
-let _ti=null;
-function advStory(){if(_ti)clearInterval(_ti);G.storyStep++;render();}
-function doChoice(){SFX.click();G.storyStep++;render();}
-function goFight(){SFX.click();startChFight(G.storyCh);}
-function afterVStory(){
-  SFX.click();
-  if(G.storyCh>=9){G.phase='win';render();}
-  else{G.currentCh=Math.min(9,G.storyCh+1);G.phase='map';ntf(`✅ Chapter ${G.storyCh+1} complete!`,'#27ae60');render();}
+function spawnGoon(defId){
+  const ns=G.nightState;
+  const toLeft=Math.random()<0.5;
+  const path=toLeft?[...PATH_TO_LEFT]:[...PATH_TO_RIGHT];
+  const g={id:Math.random().toString(36).slice(2),defId,path,pathIdx:0,room:path[0],progress:0,
+    door:toLeft?'left':'right',state:'roaming',announced:false,justWarned:false};
+  ns.goons.push(g);
+  const def=GOONS.find(x=>x.id===defId);
+  nlog(`👤 Movement spotted: ${def.icon} ${def.name} (${ROOMS.find(r=>r.id===g.room).name})`);
 }
 
+function triggerCaught(g){
+  const ns=G.nightState;
+  const def=GOONS.find(x=>x.id===g.defId);
+  g.state='caught';
+  ns.result='lose';
+  ns.loseBy=def;
+  if(G.phase==='minigame')G.phase='night'; // pull the player back to see what got them
+  ns.viewingCams=false;
+  SFX.jumpscare();SFX.caught();
+  render();
+}
+function finishNightWin(){
+  const ns=G.nightState;
+  ns.result='win';
+  if(G.phase==='minigame')G.phase='night';
+  ns.viewingCams=false;
+  SFX.win();
+  if(!G.nightsDone.includes(ns.n))G.nightsDone.push(ns.n);
+  const nd=NIGHTS[ns.n-1];
+  G.cash+=nd.rew.cash;
+  render();
+}
+
+function toggleDoor(side){
+  if(!G.nightState||G.nightState.result)return;
+  iA();const ns=G.nightState;
+  ns.doors[side]=!ns.doors[side];
+  SFX[ns.doors[side]?'doorClose':'doorOpen']();
+  if(!ns.doors[side])ns.doorHeat[side]=0;
+  render();
+}
+function toggleLight(side){
+  if(!G.nightState||G.nightState.result)return;
+  iA();const ns=G.nightState;
+  ns.lights[side]=!ns.lights[side];
+  SFX.camSwitch();
+  render();
+}
+function openCams(){
+  if(!G.nightState||G.nightState.result)return;
+  iA();SFX.camSwitch();
+  G.nightState.viewingCams=true;
+  if(!G.nightState.activeCam)G.nightState.activeCam=CAM_ORDER[0];
+  render();
+}
+function closeCams(){
+  if(!G.nightState)return;
+  iA();SFX.click();
+  G.nightState.viewingCams=false;
+  render();
+}
+function switchCam(camId){
+  if(!G.nightState||G.nightState.result)return;
+  iA();SFX.camSwitch();
+  G.nightState.activeCam=G.nightState.activeCam===camId?null:camId;
+  render();
+}
+function usePanic(){
+  const ns=G.nightState;if(!ns||ns.result||!hasSec('panic_button')||ns.panicUsed)return;
+  iA();SFX.alarm();
+  ns.panicUsed=true;ns.panicStun=8;
+  nlog('🚨 Panic button: all movement halted for 8 seconds!');
+  render();
+}
+
+// ── WIRING MINIGAME ──────────────────────
+const MG_NODE_COUNT=6;
+const MG_POS=[[20,72],[50,84],[80,72],[20,32],[50,18],[80,32]]; // percent positions within board
+function openMinigame(){
+  const ns=G.nightState;if(!ns||ns.result||!ns.mgAvailable)return;
+  iA();SFX.click();
+  const pool=[1,2,3,4,5,6];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  ns.mg={sequence:pool,progress:0,complete:false,message:'',nodes:MG_POS.map((p,i)=>({id:i+1,x:p[0],y:p[1],lit:false}))};
+  G.phase='minigame';
+  render();
+}
+function mgTapNode(nodeId){
+  const ns=G.nightState;if(!ns||!ns.mg||ns.mg.complete)return;
+  const mg=ns.mg;
+  const nextId=mg.sequence[mg.progress];
+  if(nodeId===nextId){
+    iA();SFX.click();
+    mg.nodes.find(n=>n.id===nodeId).lit=true;
+    mg.progress++;
+    mg.message='ok';
+    if(mg.progress>=MG_NODE_COUNT){
+      mg.complete=true;
+      SFX.unlock();
+      ns.mgAvailable=false;
+      ns.power=Math.min(ns.maxPower,ns.power+18);
+      ns.mgNextAt=ns.time+90+Math.random()*70;
+      nlog('🔧 Wiring fixed — power restored a little.');
+    }
+  }else{
+    iA();SFX.staticNoise();
+    mg.message='bad';
+    mg.progress=0;
+    mg.nodes.forEach(n=>n.lit=false);
+  }
+  render();
+  if(mg.message){setTimeout(()=>{if(ns.mg){ns.mg.message='';render();}},500);}
+}
+function closeMinigame(){
+  iA();SFX.click();
+  G.phase='night';
+  render();
+}
+function afterNightContinue(){
+  iA();SFX.click();
+  if(_nightTimer)clearInterval(_nightTimer);
+  G.storyStep=0;
+  G.phase='vstory';
+  render();
+}
+function retryNight(){
+  iA();SFX.click();
+  if(_nightTimer)clearInterval(_nightTimer);
+  G.phase='day';render();
+}
+function afterVictoryStory(){
+  iA();SFX.click();
+  if(G.night>=10){G.phase='win';render();return;}
+  G.night=Math.min(10,G.night+1);
+  G.phase='day';
+  sv();
+  render();
+}
 // ══════════════════════════════════════════
-// RENDER
+// RENDER ROOT
 // ══════════════════════════════════════════
-let aTab='skills',sTab='guns';
 function render(){
   const a=document.getElementById('app');if(!a)return;
   switch(G.phase){
     case'title':a.innerHTML=rTitle();break;
+    case'day':a.innerHTML=rDay();break;
     case'story':case'vstory':a.innerHTML=rStory();bStory();break;
-    case'combat':a.innerHTML=rCombat();bCombat();break;
-    case'map':a.innerHTML=rHUD()+rMap();break;
-    case'shop':a.innerHTML=rHUD()+rShop();break;
+    case'night':a.innerHTML=rNight();bNightScroll();break;
+    case'minigame':a.innerHTML=rMinigame();break;
     case'win':a.innerHTML=rWin();break;
   }
 }
@@ -649,28 +762,116 @@ function render(){
 function rTitle(){
   const hs=!!localStorage.getItem(SK);
   return`<div id="title-screen">
-  <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(139,0,0,.025) 2px,rgba(139,0,0,.025) 4px);pointer-events:none"></div>
-  <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#8B0000,transparent)"></div>
-  <div style="font-size:clamp(10px,2vw,13px);letter-spacing:.45em;color:#8B0000;font-family:'Courier New',monospace;text-transform:uppercase;margin-bottom:14px">A Mob Story · Redport 1987</div>
-  <div class="logo">Mafia<br>Mayhem</div>
-  <div style="width:min(360px,78%);height:2px;background:linear-gradient(90deg,transparent,#8B0000,#c0392b,#8B0000,transparent);margin:18px auto"></div>
-  <p style="font-style:italic;color:#888;font-size:clamp(13px,2.5vw,17px);max-width:460px;line-height:1.75;margin-bottom:32px">"In this city, everyone works for someone.<br>The question is — who works for you?"</p>
+  <div class="crt-static"></div>
+  <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#a8281e,transparent)"></div>
+  <div style="font-size:clamp(10px,2vw,13px);letter-spacing:.4em;color:#3dff7a;font-family:'Courier New',monospace;text-transform:uppercase;margin-bottom:16px">Ten Nights · One Pizzeria</div>
+  <div class="title-logo">Family Pizza</div>
+  <div class="title-sub2">After Hours</div>
+  <div style="width:min(360px,78%);height:2px;background:linear-gradient(90deg,transparent,#a8281e,#d4a544,#a8281e,transparent);margin:20px auto"></div>
+  <p style="font-style:italic;color:#998;font-size:clamp(13px,2.5vw,17px);max-width:460px;line-height:1.75;margin-bottom:34px;font-family:Georgia,serif">"Lock the doors. Watch the halls.<br>Whatever you do — don't let them in."</p>
   <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
-    <button class="btn btn-r btn-xl" onclick="iA();SFX.click();G=newG();G.phase='story';G.storyCh=0;G.storyStep=0;render()">🔍 NEW GAME</button>
+    <button class="btn btn-day btn-xl" onclick="iA();SFX.click();G=newG();G.phase='story';G.night=1;G.storyStep=0;render()">🍕 NEW SHIFT</button>
     ${hs?`<button class="btn btn-d btn-xl" onclick="iA();SFX.click();if(ld())render();else{G=newG();render()}">📁 CONTINUE</button>`:''}
   </div>
-  <div style="position:absolute;bottom:18px;font-size:11px;font-family:'Courier New',monospace;color:#2a2a2a;letter-spacing:.2em">10 CHAPTERS · 11 GUNS · FULL STORY · TURN-BASED</div>
+  <div style="position:absolute;bottom:18px;font-size:11px;font-family:'Courier New',monospace;color:#333;letter-spacing:.2em">10 NIGHTS · BUILD YOUR PIZZERIA · SURVIVE 'TIL SUNRISE</div>
   </div>`;
 }
 
-// ── STORY ────────────────────────────────
+// ── DAY (management) ────────────────────
+let dTab='attractions';
+function rDay(){
+  const nd=NIGHTS[G.night-1];
+  const upkeep=upkeepTotal();
+  const tabs=[['attractions','🎡 ATTRACTIONS'],['staff','👥 STAFF'],['security','🔒 SECURITY']].map(([id,lbl])=>
+    `<button class="atab ${dTab===id?'on':''}" style="background:${dTab===id?'#a8281e':'#1a1008'};border-color:${dTab===id?'#e8c468':'#3a2a14'};color:${dTab===id?'#fff':'#caa'};padding:6px 14px;font-size:11px;font-weight:700;letter-spacing:1px;border-radius:2px;text-transform:uppercase;font-family:'Courier New',monospace;border-width:1px;border-style:solid" onclick="dTab='${id}';render()">${lbl}</button>`).join('');
+
+  return`<div id="day-screen">
+  <div class="day-hdr">
+    <div class="day-title">🍕 Family Pizza</div>
+    <div class="day-pill">DAY ${G.night} — PREP TIME</div>
+    <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
+      <div class="budget-num">💰 $${Math.floor(G.cash).toLocaleString()}</div>
+      <button class="btn btn-d" style="font-size:11px;padding:6px 11px" onclick="sv();ntf('💾 Saved.','#3dff7a')">SAVE</button>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="day-section">
+      <h3>📋 Tonight's Shift — Night ${G.night} of 10</h3>
+      <div style="font-family:Georgia,serif;font-size:16px;color:#f0e3c8;margin-bottom:4px">${nd.name}</div>
+      <div style="font-style:italic;color:#998;font-size:13px;margin-bottom:12px">${nd.sub}</div>
+      ${nd.boss?`<div class="warn-box" style="margin-bottom:12px">⚠️ Word is The Capo himself is coming tonight. This one will be harder.</div>`:''}
+      <button class="btn btn-night btn-b" onclick="startTheNight()" style="width:100%;padding:13px">🌙 START NIGHT SHIFT</button>
+    </div>
+
+    <div class="day-section">
+      <h3>💵 Daily Ledger</h3>
+      <div class="stat-row"><span>Cash on hand</span><span style="color:#d4a544;font-weight:700">$${Math.floor(G.cash).toLocaleString()}</span></div>
+      <div class="stat-row"><span>Staff upkeep / night</span><span style="color:#e85a4a">-$${upkeep}</span></div>
+      <div class="stat-row"><span>Reputation</span><span style="color:#5aa8e8">${G.rep} ⭐</span></div>
+      <div class="stat-row"><span>Security upgrades owned</span><span>${G.security.length} / ${SECURITY.length}</span></div>
+    </div>
+
+    <div class="day-section">
+      <h3>🛒 The Pizzeria — Build & Hire</h3>
+      <div class="tabs" style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">${tabs}</div>
+      ${dTab==='attractions'?rAttrShop():dTab==='staff'?rStaffShop():rSecShop()}
+    </div>
+  </div>
+  </div>`;
+}
+function rAttrShop(){
+  return`<div class="shop-grid">${ATTRACTIONS.map(a=>{
+    const owned=G.attractions.includes(a.id),canB=G.cash>=a.cost&&!owned;
+    return`<div class="shop-card ${owned?'owned':canB?'afford':''}">
+      <div style="font-size:26px">${a.icon}</div>
+      <div style="font-size:13px;font-weight:700;color:#f0e3c8">${a.name}</div>
+      <div style="font-size:11px;color:#998;flex:1;line-height:1.5">${a.desc}</div>
+      <div style="font-size:11px;color:#5aa8e8">+${a.rep} ⭐ reputation</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <span style="color:#d4a544;font-weight:700;font-size:13px">$${a.cost}</span>
+        ${owned?`<span style="color:#3dff7a;font-size:11px;font-weight:700">✓ BUILT</span>`:
+          `<button class="btn ${canB?'btn-day':'btn-d'}" style="font-size:10px;padding:4px 10px" onclick="buyAttraction('${a.id}')">${canB?'BUILD':'NO CASH'}</button>`}
+      </div>
+    </div>`;}).join('')}</div>`;
+}
+function rStaffShop(){
+  return`<div class="shop-grid">${STAFF.map(s=>{
+    const owned=G.staff.includes(s.id),canB=G.cash>=s.cost&&!owned;
+    return`<div class="shop-card ${owned?'owned':canB?'afford':''}">
+      <div style="font-size:26px">${s.icon}</div>
+      <div style="font-size:13px;font-weight:700;color:#f0e3c8">${s.name}</div>
+      <div style="font-size:11px;color:#998;flex:1;line-height:1.5">${s.desc}</div>
+      <div style="font-size:11px;color:#e85a4a">Upkeep: $${s.upkeep}/night</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <span style="color:#d4a544;font-weight:700;font-size:13px">$${s.cost}</span>
+        ${owned?`<span style="color:#3dff7a;font-size:11px;font-weight:700">✓ HIRED</span>`:
+          `<button class="btn ${canB?'btn-day':'btn-d'}" style="font-size:10px;padding:4px 10px" onclick="hireStaff('${s.id}')">${canB?'HIRE':'NO CASH'}</button>`}
+      </div>
+    </div>`;}).join('')}</div>`;
+}
+function rSecShop(){
+  return`<div class="shop-grid">${SECURITY.map(s=>{
+    const owned=hasSec(s.id),canB=G.cash>=s.cost&&!owned;
+    return`<div class="shop-card ${owned?'owned':canB?'afford':''}">
+      <div style="font-size:26px">${s.icon}</div>
+      <div style="font-size:13px;font-weight:700;color:#f0e3c8">${s.name}</div>
+      <div style="font-size:11px;color:#998;flex:1;line-height:1.5">${s.desc}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <span style="color:#d4a544;font-weight:700;font-size:13px">$${s.cost}</span>
+        ${owned?`<span style="color:#3dff7a;font-size:11px;font-weight:700">✓ INSTALLED</span>`:
+          `<button class="btn ${canB?'btn-night':'btn-d'}" style="font-size:10px;padding:4px 10px" onclick="buySecurity('${s.id}')">${canB?'INSTALL':'NO CASH'}</button>`}
+      </div>
+    </div>`;}).join('')}</div>`;
+}
+
+// ── STORY (shared intro/victory beats) ──
 function rStory(){
-  const isV=G.phase==='vstory';const ch=CH[G.storyCh];const beats=isV?ch.vict:ch.intro;const step=G.storyStep;
+  const isV=G.phase==='vstory';const nd=NIGHTS[G.night-1];const beats=isV?nd.vict:nd.intro;const step=G.storyStep;
   let h=`<div id="story-screen">
   <div class="story-hdr">
-    <div style="font-size:11px;font-family:'Courier New',monospace;color:#555;letter-spacing:2px">CHAPTER ${G.storyCh+1} OF 10</div>
-    <div style="font-size:18px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#c0392b">${ch.name}</div>
-    <div style="font-size:13px;color:#888;font-style:italic;margin-left:auto">${ch.sub}</div>
+    <div style="font-size:11px;font-family:'Courier New',monospace;color:#776;letter-spacing:2px">NIGHT ${G.night} OF 10</div>
+    <div style="font-size:18px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#e85a4a;font-family:Georgia,serif">${nd.name}</div>
+    <div style="font-size:13px;color:#998;font-style:italic;margin-left:auto;font-family:Georgia,serif">${nd.sub}</div>
   </div>
   <div class="story-area" id="sa">`;
   for(let i=0;i<Math.min(step,beats.length);i++)h+=rBeat(beats[i],true);
@@ -678,15 +879,16 @@ function rStory(){
   h+=`</div>`;
   if(step<beats.length){
     const b=beats[step];
-    if(b.t!=='c')h+=`<div style="padding:12px 22px;display:flex;justify-content:flex-end;flex-shrink:0"><button class="btn btn-r" onclick="advStory()">CONTINUE ›</button></div>`;
+    if(b.t!=='c')h+=`<div style="padding:12px 22px;display:flex;justify-content:flex-end;flex-shrink:0"><button class="btn btn-day" onclick="advStory()">CONTINUE ›</button></div>`;
   }else{
     h+=`<div style="padding:12px 22px;display:flex;justify-content:flex-end;flex-shrink:0">
-      <button class="btn btn-r btn-b" onclick="${isV?'afterVStory()':'goFight()'}">
-        ${isV?(G.storyCh>=9?'🏆 EPILOGUE':`CHAPTER ${G.storyCh+2} ›`):'⚔️ BEGIN FIGHT'}
+      <button class="btn btn-night btn-b" onclick="${isV?'afterVictoryStory()':'goToNightFromStory()'}">
+        ${isV?(G.night>=10?'🏆 EPILOGUE':'☀️ BACK TO THE PIZZERIA'):'🌙 BEGIN THE NIGHT SHIFT'}
       </button></div>`;
   }
   return h+`</div>`;
 }
+function goToNightFromStory(){iA();SFX.click();startNight(G.night);}
 function rBeat(b,done){
   if(b.t==='s')return`<div class="scene-line">[ ${b.tx} ]</div>`;
   if(b.t==='d'){
@@ -698,8 +900,11 @@ function rBeat(b,done){
     <div class="dlg-txt"><div class="choices">${b.cs.map(c=>`<button class="choice" onclick="doChoice()">${c.tx}</button>`).join('')}</div></div></div>`;
   return'';
 }
+let _ti=null;
+function advStory(){if(_ti)clearInterval(_ti);G.storyStep++;render();}
+function doChoice(){SFX.click();G.storyStep++;render();}
 function bStory(){
-  const isV=G.phase==='vstory';const ch=CH[G.storyCh];const beats=isV?ch.vict:ch.intro;const b=beats[G.storyStep];
+  const isV=G.phase==='vstory';const nd=NIGHTS[G.night-1];const beats=isV?nd.vict:nd.intro;const b=beats[G.storyStep];
   if(!b||b.t!=='d')return;
   const span=document.getElementById('ts');if(!span)return;
   let i=0;const full=b.tx;
@@ -707,302 +912,235 @@ function bStory(){
   _ti=setInterval(()=>{
     if(i<full.length){span.textContent+=full[i];i++;if(i%3===0)SFX.txt();}
     else{clearInterval(_ti);const c=span.parentElement?.querySelector('.cursor');if(c)c.remove();}
-  },26);
+  },24);
   const sa=document.getElementById('sa');
   if(sa)sa.onclick=()=>{if(i<full.length){clearInterval(_ti);span.textContent=full;i=full.length;const c=span.parentElement?.querySelector('.cursor');if(c)c.remove();}};
   setTimeout(()=>{const s=document.getElementById('sa');if(s)s.scrollTop=s.scrollHeight;},80);
 }
 
-// ── HUD ──────────────────────────────────
-function rHUD(){
-  const p=G.player,ps=pSt();
-  const hp=(p.hp/ps.hp)*100,xp=(p.xp/p.xpNext)*100,hc=hp>55?'#27ae60':hp>28?'#f39c12':'#c0392b';
-  return`<div id="hud">
-  <div><div class="hud-name">🕵️ ${p.name}</div><div class="hud-lv">LV.${p.lv} · ${p.title}</div></div>
-  <div class="hbar">
-    <div class="hbar-lbl"><span>HP</span><span style="color:${hp<30?'#c0392b':'inherit'}">${p.hp}/${ps.hp}</span></div>
-    <div class="bar-o"><div class="bar-i" style="width:${hp}%;background:${hc};box-shadow:0 0 6px ${hc}55"></div></div>
-  </div>
-  <div class="hbar">
-    <div class="hbar-lbl"><span style="color:#666">XP</span><span style="color:#9b59b6">${p.xp}/${p.xpNext}</span></div>
-    <div class="bar-o"><div class="bar-i" style="width:${xp}%;background:#9b59b6"></div></div>
-  </div>
-  <div style="font-size:11px;font-family:'Courier New',monospace;color:#888">🔫 ${GUNS[p.gun]?.name?.split(' ')[0]||'Fists'}</div>
-  <div class="hud-gold">💰 ${Math.floor(p.gold).toLocaleString()}</div>
-  <button class="btn btn-d" style="font-size:11px;padding:6px 11px" onclick="sv();ntf('💾 Game saved.','#27ae60')">SAVE</button>
-  <button class="btn btn-d" style="font-size:11px;padding:6px 11px" onclick="G.phase='shop';sTab='guns';render()">🛒 SHOP</button>
-  </div>`;
+// ── NIGHT (security office) ─────────────
+function fmtClock(t,len){
+  // map 0..len seconds to 12:00 AM .. 6:00 AM
+  const hr=Math.floor((t/len)*6);
+  const h12=hr===0?12:hr;
+  return`${h12}:00 ${hr===0?'AM':'AM'}`;
 }
+function rNight(){
+  const ns=G.nightState;if(!ns)return'';
+  if(ns.viewingCams&&!ns.result)return rCamMonitor();
 
-// ── MAP ──────────────────────────────────
-function rMap(){
-  const ci=G.currentCh,ch=CH[ci];
-  let h=`<div style="flex:1;padding:18px;max-width:820px;margin:0 auto;width:100%">
-  <div style="margin-bottom:22px">
-    <div style="font-size:10px;font-family:'Courier New',monospace;color:#555;letter-spacing:2px;margin-bottom:8px">CURRENT OBJECTIVE</div>
-    <div style="background:#111;border:1px solid #8B0000;border-left:4px solid #8B0000;padding:16px 20px;border-radius:3px">
-      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-        <div style="font-size:38px">${ch.boss.icon}</div>
-        <div>
-          <div style="font-size:10px;font-family:'Courier New',monospace;color:#555;letter-spacing:2px">CHAPTER ${ci+1} OF 10</div>
-          <div style="font-size:19px;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin:3px 0">${ch.name}</div>
-          <div style="font-size:13px;color:#888;font-style:italic">${ch.sub}</div>
+  const powerPct=Math.max(0,(ns.power/ns.maxPower)*100);
+  const pc=powerPct>50?'#3dff7a':powerPct>20?'#e8c468':'#ff4444';
+  const clock=fmtClock(ns.time,ns.nightLenSec);
+
+  let ov='';
+  if(ns.result==='win')ov=rNightWinOv();
+  else if(ns.result==='lose')ov=rJumpscareOv();
+
+  // shake offset derived from current magnitude (re-rolled each render for a jittery feel)
+  const sm=ns.shakeMag||0;
+  const sx=(Math.random()*2-1)*sm*6, sy=(Math.random()*2-1)*sm*6;
+  const shakeStyle=sm>0.02?`transform:translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`:'';
+
+  return`<div id="night-screen" style="${sm>0.4?'animation:shake .25s infinite':''}">
+  <div class="scanlines"></div><div class="vignette-strong"></div>
+  <div class="night-hdr">
+    <div class="clock">🕐 ${clock}</div>
+    <div class="power-wrap">
+      <div style="display:flex;justify-content:space-between;color:#789"><span>POWER</span><span style="color:${pc}">${Math.round(powerPct)}%</span></div>
+      <div class="power-bar-o"><div class="power-bar-i" style="width:${powerPct}%;background:${pc};box-shadow:0 0 8px ${pc}66"></div></div>
+    </div>
+    <div style="color:#567;font-size:11px">NIGHT ${ns.n} / 10</div>
+    <div style="margin-left:auto;display:flex;gap:8px">
+      ${hasSec('panic_button')?`<button class="btn ${ns.panicUsed?'btn-d':'btn-night'}" style="font-size:10px;padding:5px 10px" ${ns.panicUsed?'disabled':''} onclick="usePanic()">🚨 PANIC${ns.panicUsed?' (USED)':''}</button>`:''}
+    </div>
+  </div>
+
+  <div class="office-view" style="${shakeStyle}">
+    <div class="office-room">
+      <div class="room-floor"></div>
+      <div class="room-vent" style="left:50%;transform:translateX(-50%)"></div>
+
+      ${DOORS.map(side=>rDoorWing(ns,side)).join('')}
+
+      <div class="desk-wrap">
+        <div class="chair-shape">
+          <div class="chair-back"></div><div class="chair-seat"></div>
+          <div class="chair-leg" style="left:6px"></div><div class="chair-leg" style="right:6px"></div>
         </div>
-        <div style="margin-left:auto;display:flex;flex-direction:column;gap:7px">
-          <button class="btn btn-r btn-b" onclick="G.storyCh=${ci};G.storyStep=0;G.phase='story';render()">▶ STORY + FIGHT</button>
-          <button class="btn btn-d" style="font-size:12px" onclick="startChFight(${ci})">⚔️ SKIP TO FIGHT</button>
+        <div class="monitor-unit" onclick="openCams()">
+          <div class="monitor-screen">
+            <div class="monitor-glow">
+              <div style="font-size:9px;color:#3dff7a;font-family:'Courier New',monospace;letter-spacing:2px">● CAM SYS</div>
+              <div style="font-size:22px;opacity:.5">🖥️</div>
+            </div>
+          </div>
+          <div class="monitor-stand"></div>
+          <div class="monitor-base"></div>
+          <div class="monitor-hint">TAP MONITOR TO VIEW CAMERAS</div>
         </div>
+        <div class="desk-surface"></div>
       </div>
-    </div>
-  </div>`;
 
-  if(G.chapsDone.length>0){
-    h+=`<div style="margin-bottom:16px">
-      <div style="font-size:10px;font-family:'Courier New',monospace;color:#555;letter-spacing:2px;margin-bottom:8px">COMPLETED (${G.chapsDone.length}/10)</div>`;
-    G.chapsDone.slice().reverse().forEach(idx=>{
-      const c=CH[idx];
-      h+=`<div style="background:#0d1a0d;border:1px solid #1a3a1a;border-radius:3px;padding:9px 16px;display:flex;align-items:center;gap:12px;margin-bottom:6px;opacity:.75">
-        <div style="font-size:22px">${c.boss.icon}</div>
-        <div><div style="font-size:12px;font-weight:700;letter-spacing:1px">${c.name}</div><div style="font-size:11px;color:#555;font-family:'Courier New',monospace">${c.sub}</div></div>
-        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
-          <div style="font-size:11px;color:#27ae60;font-family:'Courier New',monospace">✓ DONE</div>
-          <button class="btn btn-d" style="font-size:10px;padding:4px 10px" onclick="G.storyCh=${idx};G.storyStep=0;G.phase='story';render()">REPLAY</button>
-        </div>
-      </div>`;
-    });
-    h+=`</div>`;
-  }
-
-  const prog=Math.round((G.chapsDone.length/10)*100);
-  h+=`<div style="background:#111;border:1px solid #1a1a1a;border-radius:3px;padding:12px 16px">
-    <div style="display:flex;justify-content:space-between;font-family:'Courier New',monospace;font-size:10px;color:#555;margin-bottom:5px">
-      <span>CASE PROGRESS</span><span style="color:#27ae60">${G.chapsDone.length}/10 CHAPTERS</span>
-    </div>
-    <div class="bar-o" style="height:8px"><div class="bar-i" style="width:${prog}%;background:linear-gradient(90deg,#8B0000,#c0392b)"></div></div>
-  </div></div>`;
-  return h;
-}
-
-// ── COMBAT ───────────────────────────────
-const SIC={stun:'😵',blind:'👁️',weak:'📉',burn:'🔥',sup:'📢',disarm:'🔇',ab:'💪',dodge:'💨'};
-const SCC={stun:'#e67e22',blind:'#9b59b6',weak:'#c0392b',burn:'#e74c3c',sup:'#3498db',disarm:'#f39c12',ab:'#e74c3c',dodge:'#1abc9c'};
-function rSE(arr){return(arr||[]).map(e=>{const c=SCC[e.tp]||'#888';return`<span class="se-b" style="color:${c};border-color:${c}22;background:${c}11">${SIC[e.tp]||'?'} ${e.tp}${e.dur?` (${e.dur})`:''}</span>`;}).join('');}
-
-function rCombat(){
-  const p=G.player,e=G.enemy,cs=G.combat;if(!e||!cs)return'';
-  const ps=pSt();
-  const hpP=Math.max(0,(p.hp/ps.hp)*100),ehpP=Math.max(0,(e.hp/e.maxHp)*100);
-  const hc=hpP>55?'#27ae60':hpP>28?'#f39c12':'#c0392b';const ec=ehpP<30?'#8B0000':ehpP<60?'#e67e22':'#c0392b';
-  const ch=CH[cs.chIdx];const combo=cs.combo||0;
-  let ov='';if(cs.phase==='victory')ov=rVOv();else if(cs.phase==='defeat')ov=rDOv();
-  return`<div id="combat-screen">
-  <div class="c-hdr">
-    <div style="font-size:11px;font-family:'Courier New',monospace;letter-spacing:2px;color:${cs.isBoss?'#c0392b':'#666'}">${cs.isBoss?'⚠️ BOSS':'⚔️ FIGHT'} — CH.${cs.chIdx+1} — TURN ${cs.turns+1}</div>
-    ${combo>0?`<div style="font-size:14px;font-weight:700;color:${combo>=4?'#f1c40f':'#f39c12'};font-family:'Courier New',monospace">⚡ COMBO ×${combo}</div>`:''}
-    <div style="margin-left:auto;font-family:'Courier New',monospace;font-size:13px;color:#c9a227;font-weight:700">💰 ${Math.floor(p.gold).toLocaleString()}</div>
-  </div>
-  ${e.p2a&&!e.p3a?`<div class="phase-ban">⚡ PHASE 2 — ${e.p2m||''}</div>`:''}
-  ${e.p3a?`<div class="phase-ban" style="color:#e67e22;border-color:#e67e22">💀 FINAL PHASE — ${e.p3m||''}</div>`:''}
-  <div class="arena">
-    <div class="fcard" id="pp">
-      <div style="display:flex;gap:11px;align-items:center"><div class="big-ico">🕵️</div>
-        <div><div class="fname">${p.name}</div><div class="ftitle">LV.${p.lv} — ${p.title}</div></div></div>
-      <div class="bwrap"><div class="blbl"><span>HP</span><span style="color:${hpP<30?'#c0392b':'inherit'}">${p.hp}/${ps.hp}</span></div>
-        <div class="bar-o"><div class="bar-i" style="width:${hpP}%;background:${hc};box-shadow:0 0 7px ${hc}55"></div></div></div>
-      <div class="sg">${[['⚔️','ATK',ps.atk],['🛡️','DEF',ps.def],['🔫',GUNS[p.gun]?.name?.split(' ')[0]||'Fists',GUNS[p.gun]?.atk||0]].map(([ic,lb,v])=>`<div class="sbox"><div class="sv">${v}</div><div class="sl">${lb}</div></div>`).join('')}</div>
-      <div class="se-row">${rSE(cs.pse)}</div>
-    </div>
-    <div class="vsdiv">
-      <div style="font-size:26px;font-weight:900;color:#8B0000">VS</div>
-      <div style="width:2px;height:50px;background:linear-gradient(180deg,transparent,#8B0000,transparent);margin:7px auto"></div>
-      <div style="font-size:9px;color:#555;font-family:'Courier New',monospace;letter-spacing:2px;text-align:center">TURN<br>${cs.turns+1}</div>
-    </div>
-    <div class="fcard enemy-card" id="ep" style="border-color:${ch?.col||'#4a0000'}44">
-      <div style="display:flex;gap:11px;align-items:center"><div class="big-ico">${e.icon}</div>
-        <div><div class="fname" style="color:${cs.isBoss?'#c0392b':'#e8e0d0'}">${e.name}</div>
-        ${cs.isBoss&&e.title?`<div class="ftitle" style="color:${ch?.col||'#c0392b'}">${e.title}</div>`:''}</div></div>
-      <div class="bwrap"><div class="blbl"><span style="color:#888">HP</span><span style="color:#c0392b">${Math.max(0,e.hp)}/${e.maxHp}</span></div>
-        <div class="bar-o"><div class="bar-i" style="width:${ehpP}%;background:${ec};box-shadow:0 0 7px ${ec}55"></div></div></div>
-      ${cs.isBoss&&e.p2hp?`<div style="display:flex;gap:3px"><div style="flex:1;height:3px;background:${e.hp>e.p2hp?ch?.col||'#c0392b':'#1a1a1a'};transition:background .5s;border-radius:1px"></div>${e.p3hp?`<div style="flex:1;height:3px;background:${e.hp>e.p3hp?'#e67e22':'#1a1a1a'};border-radius:1px"></div>`:''}</div>`:''}
-      <div class="se-row">${rSE(e.se)}</div>
-      <div style="font-style:italic;color:#555;font-size:12px;line-height:1.5">"${e.lore}"</div>
+      ${ns.mgAvailable?`<button class="btn btn-gold" style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:11px;padding:8px 16px;z-index:5;white-space:nowrap" onclick="openMinigame()">🔧 WIRING FAULT — REPAIR</button>`:''}
     </div>
   </div>
-  <div class="act-bar">
-    <div class="tabs">
-      <button class="atab ${aTab==='shoot'?'on':''}" onclick="aTab='shoot';render()">🔫 SHOOT</button>
-      <button class="atab ${aTab==='skills'?'on':''}" onclick="aTab='skills';render()">⚡ SKILLS</button>
-      <button class="atab ${aTab==='items'?'on':''}" onclick="aTab='items';render()">🎒 ITEMS</button>
-      <div style="margin-left:auto;font-family:'Courier New',monospace;font-size:9px;color:#555">T${cs.turns+1}·C${combo}</div>
-    </div>
-    ${aTab==='shoot'?rShTab(cs):aTab==='skills'?rSkTab(cs):rItTab()}
-    <div class="clog" id="cl">${cs.log.map((l,i)=>{
-      const n=i>=cs.log.length-4,g=l.includes('HP')||l.includes('dodge')||l.includes('Level')||l.includes('✅');
-      const b=l.includes('attacks for')||l.includes('CRITS')||l.includes('beaten');
-      const s=l.includes('CRIT')||l.includes('PHASE')||l.includes('Level')||l.includes('down!')||l.includes('BOSS');
-      return`<div class="ll" style="color:${s?'#f1c40f':g?'#2ecc71':b?'#c0392b':'#555'};background:${s&&n?'rgba(241,196,15,.04)':'transparent'}">${l}</div>`;
-    }).join('')}</div>
-  </div>
+  <div class="night-log" id="nl">${ns.log.slice(-30).map(l=>`<div class="ll-n" style="color:${l.includes('⚠️')?'#ff6655':l.includes('🚶')?'#789':'#4a9'}">${l}</div>`).join('')}</div>
   ${ov}</div>`;
 }
-function rShTab(cs){
-  const d=cs.phase!=='player';const gun=GUNS[G.player.gun];
-  return`<div class="agrid"><button class="abtn" ${d?'disabled':''} onclick="act('shoot',null)" style="min-width:130px;padding:13px 22px;font-size:14px;letter-spacing:2px">
-    <span class="ab-ico">🔫</span>SHOOT
-    <div style="font-size:9px;color:#888;margin-top:3px;font-family:'Courier New',monospace">${gun?.name||'Bare Fists'}${gun?.sp?` [${gun.sp.replace('_',' ').toUpperCase()}]`:''}</div>
-  </button></div>`;
-}
-function rSkTab(cs){
-  const d=cs.phase!=='player',combo=cs.combo||0;
-  if(!G.player.skills.length)return`<div style="color:#555;font-family:'Courier New',monospace;font-size:12px;padding:8px">No skills yet — level up to unlock them!</div>`;
-  return`<div class="agrid">${G.player.skills.map(id=>{
-    const sk=SKILLS[id];if(!sk)return'';
-    const cd=G.combat.cds[id]||0,onCd=cd>0,rc=sk.nc&&combo<sk.nc,rl=sk.nlh&&G.player.hp>G.player.maxHp*.25;
-    const dis=d||onCd||rc||rl;
-    return`<button class="abtn" ${dis?'disabled':''} onclick="act('skill','${id}')" title="${sk.desc}">
-      <span class="ab-ico">${sk.icon}</span>${sk.name}
-      <div class="ab-cd">${onCd?`CD:${cd}`:rc?`⚡${sk.nc}`:rl?'HP<25%':sk.cd>0?`CD:${sk.cd}`:'READY'}</div>
-      ${onCd?`<div class="cd-ov">${cd}</div>`:''}
-    </button>`;
-  }).join('')}</div>`;
-}
-function rItTab(){
-  const items=Object.entries(G.inv).filter(([id,q])=>q>0&&CONS[id]);
-  if(!items.length)return`<div style="color:#555;font-family:'Courier New',monospace;font-size:12px;padding:8px">No items. Buy from the shop!</div>`;
-  return`<div class="agrid">${items.map(([id,qty])=>{const it=CONS[id];return`<button class="abtn" onclick="act('item','${id}')">
-    <span class="ab-ico">${it.icon}</span>${it.name}<div class="ab-cd">×${qty}</div>
-  </button>`;}).join('')}</div>`;
-}
-function rVOv(){
-  const cs=G.combat,isBoss=cs.isBoss;
-  const showClaim=isBoss&&cs.chIdx!=null&&!G.chapsDone.includes(cs.chIdx);
-  return`<div class="ov"><div class="obox win">
-    <div style="font-size:44px;margin-bottom:8px">${isBoss?'🏆':'✅'}</div>
-    <div class="otitle" style="color:#27ae60">${isBoss?'BOSS DOWN!':'VICTORY!'}</div>
-    <div style="font-family:'Courier New',monospace;font-size:13px;color:#888;margin-bottom:14px">${isBoss&&G.enemy.dl?`"${G.enemy.dl}"`:G.enemy.name+' is defeated.'}</div>
-    <div style="display:flex;gap:16px;justify-content:center;font-family:'Courier New',monospace;font-size:14px;margin-bottom:18px">
-      <span style="color:#9b59b6">⭐ +${cs.xpG} XP</span><span style="color:#f1c40f">💰 +${cs.goldG} GOLD</span>
+function rDoorWing(ns,side){
+  const atDoor=ns.goons.some(g=>g.state==='atdoor'&&g.door===side);
+  const lit=ns.lights[side];
+  const reveal=lit&&atDoor;
+  const goonHere=atDoor?ns.goons.find(g=>g.state==='atdoor'&&g.door===side):null;
+  const def=goonHere?GOONS.find(x=>x.id===goonHere.defId):null;
+  return`<div class="door-wing ${side}">
+    <div class="door-frame-room ${ns.doors[side]?'closed':''} ${atDoor&&!ns.doors[side]?'danger':''}">
+      <div class="door-slab"></div>
+      <div class="door-stage2 ${lit?'lit':''}">
+        ${reveal?
+          (ns.doors[side]?`<div class="silhouette">${def.icon}</div>`:`<div class="eye-pair"><div class="eye-glow"></div><div class="eye-glow"></div></div>`)
+          :lit?`<div style="font-size:10px;color:#564;opacity:.7">— nothing there —</div>`:''}
+      </div>
     </div>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-      ${isBoss?`<button class="btn btn-r btn-b" onclick="bossFightWon()">📖 STORY CONTINUES</button>`:`<button class="btn btn-g btn-b" onclick="nextFight()">▶ NEXT ENEMY</button>`}
+    ${atDoor&&!lit?`<div style="font-size:10px;color:#ff6655;text-align:center">Something's out there</div>`:''}
+    <div class="room-controls">
+      <button class="btn ${ns.doors[side]?'btn-night':'btn-d'}" onclick="toggleDoor('${side}')">${ns.doors[side]?'OPEN':'CLOSE'}</button>
+      <button class="btn light-btn ${lit?'btn-light-on':'btn-d'}" onclick="toggleLight('${side}')">💡</button>
     </div>
-  </div></div>`;
-}
-function rDOv(){
-  return`<div class="ov"><div class="obox lose">
-    <div style="font-size:44px;margin-bottom:8px">💀</div>
-    <div class="otitle" style="color:#c0392b">TAKEN DOWN</div>
-    <p style="font-style:italic;color:#888;margin-bottom:20px;line-height:1.7;font-size:14px">"Every detective takes a beating. The ones that matter get back up."</p>
-    <button class="btn btn-r btn-b" style="width:100%" onclick="G.player.hp=Math.floor(pSt().hp*.65);G.phase='map';render()">🏥 RECOVER & RETURN (65% HP)</button>
-  </div></div>`;
-}
-function bossFightWon(){
-  iA();SFX.click();
-  const ci=G.combat.chIdx,ch=CH[ci];
-  G.player.gold+=ch.rew.gold||0;
-  if(ch.rew.skill&&!G.player.skills.includes(ch.rew.skill)){
-    G.player.skills.push(ch.rew.skill);ntf(`🔓 New Skill: ${SKILLS[ch.rew.skill]?.name}`,'#f1c40f');
-  }
-  if(!G.chapsDone.includes(ci))G.chapsDone.push(ci);
-  G.currentCh=Math.min(9,ci+1);G.storyCh=ci;G.storyStep=0;G.phase='vstory';render();
-}
-function bCombat(){setTimeout(()=>{const cl=document.getElementById('cl');if(cl)cl.scrollTop=cl.scrollHeight;},30);}
-
-// ── SHOP ─────────────────────────────────
-function rShop(){
-  const btns=[['guns','🔫 GUNS'],['armor','🛡️ ARMOR'],['items','💊 ITEMS']].map(([id,lbl])=>
-    `<button class="atab ${sTab===id?'on':''}" onclick="sTab='${id}';render()">${lbl}</button>`).join('');
-  return`<div style="flex:1;padding:18px;max-width:960px;margin:0 auto;width:100%">
-  <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap">
-    <button class="btn btn-d" onclick="G.phase='map';render()">← BACK</button>
-    <div style="font-size:18px;font-weight:900;letter-spacing:3px;text-transform:uppercase">🛒 BLACK MARKET</div>
-    <div style="margin-left:auto;font-family:'Courier New',monospace;font-size:14px;color:#f1c40f;font-weight:700">💰 ${Math.floor(G.player.gold).toLocaleString()}</div>
-  </div>
-  <p style="font-style:italic;color:#777;font-size:13px;margin-bottom:16px">"I don't ask where it goes. I just sell." — The Merchant</p>
-  <div class="tabs" style="margin-bottom:14px">${btns}</div>
-  ${sTab==='guns'?rGunShop():sTab==='armor'?rArmShop():rItShop()}
   </div>`;
 }
-function rGunShop(){
-  return`<div class="sg2">${Object.values(GUNS).filter(g=>!g.free).map(gun=>{
-    const canB=G.player.gold>=gun.price,eq=G.player.gun===gun.id;
-    return`<div class="sitem ${eq?'eq':canB?'ok':''}">
-      <div style="font-size:30px">${gun.icon}</div>
-      <div style="font-size:14px;font-weight:700;letter-spacing:1px">${gun.name}</div>
-      <div style="font-size:11px;color:#888;font-family:'Courier New',monospace;flex:1;line-height:1.5">${gun.desc}<br>
-        <span style="color:#e74c3c">+${gun.atk} ATK${gun.crit>0?` · +${Math.round(gun.crit*100)}% Crit`:''}${gun.sp?` · <span style="color:#f39c12">${gun.sp.replace('_',' ').toUpperCase()}</span>`:''}</span>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
-        <div style="font-size:14px;color:#f1c40f;font-weight:700;font-family:'Courier New',monospace">💰 ${gun.price.toLocaleString()}</div>
-        ${eq?`<button class="btn btn-gold" style="font-size:11px;padding:5px 12px">✓ EQUIPPED</button>`:
-          `<button class="btn ${canB?'btn-g':'btn-d'}" style="font-size:11px;padding:5px 12px" onclick="buyGun('${gun.id}')">${canB?'BUY':'NO GOLD'}</button>`}
-      </div>
-    </div>`;}).join('')}</div>`;
+
+// ── FULLSCREEN CAMERA MONITOR ────────────
+function rCamMonitor(){
+  const ns=G.nightState;
+  const powerPct=Math.max(0,(ns.power/ns.maxPower)*100);
+  const pc=powerPct>50?'#3dff7a':powerPct>20?'#e8c468':'#ff4444';
+  const clock=fmtClock(ns.time,ns.nightLenSec);
+  return`<div id="cammonitor-screen">
+  <div class="scanlines"></div>
+  <div class="cm-frame">
+    <div class="cm-hdr">
+      <span>🕐 ${clock}</span><span style="margin-left:auto;color:${pc}">⚡ ${Math.round(powerPct)}%</span>
+      <button class="btn btn-d" style="font-size:10px;padding:5px 12px" onclick="closeCams()">✕ BACK TO OFFICE</button>
+    </div>
+    ${ns.activeCam?rCamFeed(ns):''}
+    <div class="cm-grid2">
+      ${CAM_ORDER.map(id=>{
+        const room=ROOMS.find(r=>r.id===id);
+        return`<button class="cam-btn ${ns.activeCam===id?'active':''}" onclick="switchCam('${id}')">${room.icon} ${room.name}</button>`;
+      }).join('')}
+    </div>
+    ${ns.mgAvailable?`<button class="btn btn-gold" style="font-size:11px;padding:9px" onclick="closeCams();openMinigame()">🔧 WIRING FAULT — REPAIR</button>`:''}
+  </div>
+  </div>`;
 }
-function rArmShop(){
-  return`<div class="sg2">${Object.values(ARMOR).filter(a=>!a.free).map(arm=>{
-    const canB=G.player.gold>=arm.price,eq=G.player.armor===arm.id;
-    return`<div class="sitem ${eq?'eq':canB?'ok':''}">
-      <div style="font-size:30px">${arm.icon}</div>
-      <div style="font-size:14px;font-weight:700">${arm.name}</div>
-      <div style="font-size:11px;color:#888;font-family:'Courier New',monospace;flex:1">${arm.desc}</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
-        <div style="font-size:14px;color:#f1c40f;font-weight:700;font-family:'Courier New',monospace">💰 ${arm.price.toLocaleString()}</div>
-        ${eq?`<button class="btn btn-gold" style="font-size:11px;padding:5px 12px">✓ WEARING</button>`:
-          `<button class="btn ${canB?'btn-g':'btn-d'}" style="font-size:11px;padding:5px 12px" onclick="buyArm('${arm.id}')">${canB?'BUY':'NO GOLD'}</button>`}
-      </div>
-    </div>`;}).join('')}</div>`;
+function rCamFeed(ns){
+  const room=ROOMS.find(r=>r.id===ns.activeCam);
+  const inRoom=ns.goons.filter(g=>g.state==='roaming'&&g.room===ns.activeCam);
+  return`<div class="cam-feed">
+    <div class="cam-label">CAM — ${room.name.toUpperCase()}</div>
+    <div class="cam-rec"><span class="rec-dot"></span>LIVE</div>
+    ${inRoom.length?inRoom.map(g=>{const def=GOONS.find(x=>x.id===g.defId);return`<div class="intruder-ico">${def.icon}</div><div style="font-size:12px;color:#ff8866">${def.name} detected</div>`;}).join(''):
+      `<div style="font-size:40px;opacity:.3">${room.icon}</div><div style="font-size:11px;color:#456">— no movement —</div>`}
+  </div>`;
 }
-function rItShop(){
-  return`<div class="sg2">${Object.values(CONS).map(it=>{
-    const canB=G.player.gold>=it.price,owned=G.inv[it.id]||0;
-    return`<div class="sitem ${canB?'ok':''}">
-      <div style="font-size:30px">${it.icon}</div>
-      <div style="font-size:14px;font-weight:700">${it.name}</div>
-      <div style="font-size:11px;color:#888;font-family:'Courier New',monospace;flex:1">${it.desc}</div>
-      ${owned>0?`<div style="font-size:11px;color:#27ae60;font-family:'Courier New',monospace">Owned: ${owned}</div>`:''}
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
-        <div style="font-size:14px;color:#f1c40f;font-weight:700;font-family:'Courier New',monospace">💰 ${it.price}</div>
-        <button class="btn ${canB?'btn-g':'btn-d'}" style="font-size:11px;padding:5px 12px" onclick="buyIt('${it.id}')">${canB?'BUY':'NO GOLD'}</button>
-      </div>
-    </div>`;}).join('')}</div>`;
+function bNightScroll(){setTimeout(()=>{const nl=document.getElementById('nl');if(nl)nl.scrollTop=nl.scrollHeight;},20);}
+
+// ── WIRING MINIGAME RENDER ───────────────
+function rMinigame(){
+  const ns=G.nightState;if(!ns||!ns.mg)return'';
+  const mg=ns.mg;
+  const powerPct=Math.max(0,(ns.power/ns.maxPower)*100);
+  const pc=powerPct>50?'#3dff7a':powerPct>20?'#e8c468':'#ff4444';
+  return`<div id="minigame-screen">
+  <div class="scanlines"></div>
+  <div style="position:absolute;top:14px;left:14px;font-family:'Courier New',monospace;font-size:11px;color:${pc}">⚡ PWR ${Math.round(powerPct)}%</div>
+  <button class="btn btn-d" style="position:absolute;top:10px;right:14px;font-size:10px;padding:5px 10px" onclick="closeMinigame()">← BACK TO OFFICE</button>
+  <div class="mg-title">REPAIR WIRING — tap the glowing node, then the next, in order</div>
+  <div class="mg-progress-o"><div class="mg-progress-i" style="width:${(mg.progress/MG_NODE_COUNT)*100}%"></div></div>
+  <div class="mg-board">
+    ${mg.nodes.map((n,i)=>{
+      const nextId=mg.sequence[mg.progress];
+      const cls=n.lit?'done':(n.id===nextId?'next':'inactive');
+      const order=n.lit?mg.sequence.indexOf(n.id)+1:(n.id===nextId?mg.progress+1:'');
+      return`<button class="mg-node ${cls}" style="left:${n.x}%;top:${100-n.y}%" onclick="mgTapNode(${n.id})">${order||''}</button>`;
+    }).join('')}
+    ${mg.message==='ok'?`<div class="mg-msg ok">✓</div>`:''}
+    ${mg.message==='bad'?`<div class="mg-msg bad">WRONG</div>`:''}
+    ${mg.complete?`<div class="mg-done-ov">
+        <div style="font-size:30px;color:#9050e0;font-weight:900;font-family:'Courier New',monospace">WIRING FIXED!</div>
+        <button class="btn btn-night" onclick="closeMinigame()">RETURN TO OFFICE</button>
+      </div>`:''}
+  </div>
+  <div style="margin-top:18px;font-size:11px;color:#564a78;font-family:'Courier New',monospace;text-align:center;max-width:340px">⚠️ The night doesn't pause — doors and power are still live while you work.</div>
+  </div>`;
 }
-function buyGun(id){const g=GUNS[id];if(!g||G.player.gold<g.price)return;iA();SFX.coin();G.player.gold-=g.price;G.player.gun=id;ntf(`🔫 Equipped: ${g.name}`,'#27ae60');render();}
-function buyArm(id){const a=ARMOR[id];if(!a||G.player.gold<a.price)return;iA();SFX.coin();G.player.gold-=a.price;G.player.armor=id;ntf(`🛡️ Wearing: ${a.name}`,'#3498db');render();}
-function buyIt(id){const it=CONS[id];if(!it||G.player.gold<it.price)return;iA();SFX.coin();G.player.gold-=it.price;G.inv[id]=(G.inv[id]||0)+1;ntf(`📦 Bought: ${it.name}`,'#27ae60');render();}
+
+function rNightWinOv(){
+  const ns=G.nightState,nd=ns.nd;
+  return`<div class="ov"><div class="obox win">
+    <div style="font-size:44px;margin-bottom:8px">☀️</div>
+    <div class="otitle" style="color:#3dff7a">6:00 AM</div>
+    <div style="font-family:Georgia,serif;font-size:14px;color:#cde;margin-bottom:14px">You made it through Night ${ns.n}.</div>
+    <div style="display:flex;gap:16px;justify-content:center;font-family:'Courier New',monospace;font-size:14px;margin-bottom:18px">
+      <span style="color:#d4a544">💰 +$${nd.rew.cash}</span>
+    </div>
+    <button class="btn btn-night btn-b" onclick="afterNightContinue()">📖 CONTINUE</button>
+  </div></div>`;
+}
+function rJumpscareOv(){
+  const ns=G.nightState;const def=ns.loseBy;
+  return`<div class="jumpscare-ov">
+    <div class="staticburst"></div>
+    <div class="jumpscare-ico">${def.icon}</div>
+    <div style="position:absolute;bottom:10%;text-align:center;width:100%;animation:fi .6s .3s both">
+      <div style="font-size:22px;font-weight:900;letter-spacing:3px;color:#ff4444;font-family:'Courier New',monospace;margin-bottom:6px">CAUGHT</div>
+      <div style="font-style:italic;color:#caa;font-size:13px;font-family:Georgia,serif;max-width:380px;margin:0 auto 18px;padding:0 20px">"${def.lore}"</div>
+      <button class="btn btn-night" onclick="retryNight()">↻ TRY NIGHT ${ns.n} AGAIN</button>
+    </div>
+  </div>`;
+}
 
 // ── WIN SCREEN ───────────────────────────
 function rWin(){
-  const conf=Array.from({length:22}).map((_,i)=>`<div style="position:absolute;left:${(i*4.8)%100}%;top:-5%;width:8px;height:8px;background:${['#f1c40f','#c0392b','#27ae60','#3498db','#9b59b6'][i%5]};border-radius:${i%2?'50%':'0'};animation:confetti ${2.2+Math.random()*2.5}s linear ${Math.random()*1.5}s infinite"></div>`).join('');
-  return`<div style="min-height:100vh;background:#0a0a0a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;position:relative;overflow:hidden">
+  const conf=Array.from({length:22}).map((_,i)=>`<div style="position:absolute;left:${(i*4.8)%100}%;top:-5%;width:8px;height:8px;background:${['#d4a544','#a8281e','#3dff7a','#5aa8e8','#e8c468'][i%5]};border-radius:${i%2?'50%':'0'};animation:confetti ${2.2+Math.random()*2.5}s linear ${Math.random()*1.5}s infinite"></div>`).join('');
+  return`<div style="min-height:100vh;background:#0d0a06;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;position:relative;overflow:hidden">
   ${conf}
-  <div style="font-size:58px;margin-bottom:12px">👑</div>
-  <div style="font-size:clamp(32px,9vw,72px);font-weight:900;letter-spacing:5px;color:#f1c40f;text-shadow:0 0 40px rgba(241,196,15,.7);text-transform:uppercase;margin-bottom:6px">CITY CLEARED</div>
-  <div style="font-size:clamp(14px,3.5vw,22px);color:#8B0000;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:18px">Mafia Mayhem — Complete</div>
-  <div style="width:min(380px,80%);height:2px;background:linear-gradient(90deg,transparent,#f1c40f,transparent);margin:0 auto 18px"></div>
-  <p style="font-style:italic;font-size:clamp(13px,2.8vw,18px);color:#999;max-width:560px;line-height:1.8;margin-bottom:26px">
-    "The city of Redport. For the first time in forty years,<br>the invisible strings go slack."<br><br>
-    <span style="color:#e8e0d0">Marco Vitale. Case closed.</span>
+  <div style="font-size:58px;margin-bottom:12px">🍕</div>
+  <div style="font-size:clamp(28px,8vw,60px);font-weight:900;letter-spacing:3px;color:#d4a544;text-shadow:0 0 40px rgba(212,165,68,.6);text-transform:uppercase;margin-bottom:6px;font-family:Georgia,serif">Doors Open at Eleven</div>
+  <div style="font-size:clamp(13px,3.2vw,19px);color:#a8281e;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:18px">Family Pizza — Ten Nights Survived</div>
+  <div style="width:min(380px,80%);height:2px;background:linear-gradient(90deg,transparent,#d4a544,transparent);margin:0 auto 18px"></div>
+  <p style="font-style:italic;font-size:clamp(13px,2.8vw,17px);color:#998;max-width:540px;line-height:1.8;margin-bottom:26px;font-family:Georgia,serif">
+    "Sunrise over Family Pizza. The ovens are cold, the chairs are stacked,<br>and for the first time in ten nights, nobody is watching the cameras."<br><br>
+    <span style="color:#f0e3c8">The line held. You held.</span>
   </p>
-  <div style="background:#111;border:2px solid #f1c40f;padding:20px 34px;margin-bottom:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;border-radius:4px">
-    ${[['LEVEL',G.player.lv],['GOLD',Math.floor(G.player.gold).toLocaleString()],['WINS',G.stats.wins],['MAX COMBO',G.stats.maxCombo]].map(([l,v])=>`<div><div style="font-size:10px;color:#555;font-family:'Courier New',monospace;letter-spacing:1px">${l}</div><div style="font-size:22px;font-weight:900;color:#f1c40f">${v}</div></div>`).join('')}
+  <div style="background:#1a1208;border:2px solid #d4a544;padding:20px 34px;margin-bottom:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;border-radius:4px">
+    ${[['CASH EARNED','$'+Math.floor(G.cash).toLocaleString()],['NIGHTS SURVIVED',G.nightsDone.length+'/10'],['ATTRACTIONS BUILT',G.attractions.length],['SECURITY UPGRADES',G.security.length]].map(([l,v])=>`<div><div style="font-size:10px;color:#776;font-family:'Courier New',monospace;letter-spacing:1px">${l}</div><div style="font-size:20px;font-weight:900;color:#d4a544">${v}</div></div>`).join('')}
   </div>
   <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
-    <button class="btn btn-gold btn-b" onclick="G.phase='map';render()">🗺️ FREE PLAY</button>
-    <button class="btn btn-d btn-b" onclick="if(confirm('Start a new game? Progress will be lost.')){localStorage.removeItem('${SK}');location.reload()}">🔄 NEW GAME</button>
+    <button class="btn btn-day btn-b" onclick="if(confirm('Start a new game? Progress will be lost.')){localStorage.removeItem('${SK}');location.reload()}">🔄 NEW GAME</button>
   </div></div>`;
 }
 
 // ── NOTIFICATIONS ────────────────────────
-function ntf(txt,col='#8B0000'){
+function ntf(txt,col='#3dff7a'){
   const ns=document.getElementById('ns');if(!ns)return;
   const el=document.createElement('div');el.className='notif';el.style.borderLeftColor=col;el.textContent=txt;
   ns.appendChild(el);setTimeout(()=>el.remove(),3500);
 }
 
+// ── KEYBOARD: ESC closes cam monitor / minigame ──
+document.addEventListener('keydown',(e)=>{
+  if(e.key!=='Escape')return;
+  if(G.phase==='minigame'){closeMinigame();return;}
+  if(G.nightState&&G.nightState.viewingCams){closeCams();}
+});
+
 // ── BOOT ─────────────────────────────────
-G=newG();if(!ld())G=newG();
+G=newG();
 render();
+
 </script>
 </body>
 </html>
